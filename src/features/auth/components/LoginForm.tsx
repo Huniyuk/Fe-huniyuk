@@ -14,6 +14,7 @@ import { loginSchema, type LoginFormValues } from '@/features/auth/schemas/login
 
 interface LoginLocationState {
   registered?: boolean;
+  passwordReset?: boolean;
   email?: string;
 }
 
@@ -45,9 +46,9 @@ export function LoginForm() {
           Masuk ke akun KosPedia untuk kelola pencarian dan booking kos impianmu dengan cepat.
         </AuthHeading>
 
-        {state.registered && (
+        {(state.registered || state.passwordReset) && (
           <div role="status" className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">
-            Akun berhasil dibuat. Silakan masuk.
+            {state.passwordReset ? 'Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.' : 'Akun berhasil dibuat. Silakan masuk.'}
           </div>
         )}
 
@@ -68,9 +69,9 @@ export function LoginForm() {
             label="Kata Sandi"
             error={errors.password?.message}
             aside={
-              <a href="#" className="text-xs font-semibold text-teal-600 hover:underline">
+              <Link to={PATHS.forgotPassword} className="text-xs font-semibold text-teal-600 hover:underline">
                 Lupa kata sandi?
-              </a>
+              </Link>
             }
           >
             <PasswordInput

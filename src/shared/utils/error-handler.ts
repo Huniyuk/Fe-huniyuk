@@ -15,6 +15,8 @@ export function getErrorMessage(error: unknown): string {
       return 'Tidak dapat terhubung ke server. Pastikan backend menyala dan VITE_API_BASE_URL di .env benar.';
     }
     const status = error.response.status;
+    // Throttle Laravel membalas "Too Many Attempts." (bahasa Inggris).
+    if (status === 429) return 'Terlalu banyak percobaan. Tunggu sekitar 1 menit lalu coba lagi.';
     if (error.response.data?.message) return error.response.data.message;
     if (status === 403) return 'Anda tidak memiliki akses untuk tindakan ini.';
     if (status === 404) return 'Data tidak ditemukan.';
