@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
-const phone = z
-  .string()
-  .trim()
-  .min(1, 'Nomor WhatsApp wajib diisi.')
-  .regex(/^(\+62|62|0)8[0-9\s-]{7,14}$/, 'Gunakan format nomor Indonesia, mis. +62 812-xxxx.');
+// Selain nama & email, field profil boleh dikosongkan (tidak semua user sudah mengisi data bank/HP).
+const optional = (schema: z.ZodString) => z.union([z.literal(''), schema]);
+
+const phone = optional(z.string().trim().regex(/^(\+62|62|0)[\s-]?8[0-9\s-]{7,14}$/, 'Gunakan format nomor Indonesia, mis. +62 812-xxxx.'));
 
 const base = {
   name: z.string().trim().min(3, 'Nama lengkap minimal 3 karakter.'),
@@ -13,8 +12,8 @@ const base = {
 };
 
 const bank = {
-  bankName: z.string().min(1, 'Pilih bank.'),
-  accountNumber: z.string().trim().regex(/^[0-9]{6,20}$/, 'Nomor rekening 6–20 digit angka.'),
+  bankName: z.string(),
+  accountNumber: optional(z.string().trim().regex(/^[0-9]{6,20}$/, 'Nomor rekening 6–20 digit angka.')),
 };
 
 export const tenantProfileSchema = z.object({ ...base, ...bank });
@@ -23,8 +22,8 @@ export type TenantProfileValues = z.infer<typeof tenantProfileSchema>;
 export const ownerProfileSchema = z.object({
   ...base,
   ...bank,
-  businessName: z.string().trim().min(3, 'Nama usaha minimal 3 karakter.'),
-  accountHolder: z.string().trim().min(3, 'Nama pemilik rekening wajib diisi.'),
+  businessName: optional(z.string().trim().min(3, 'Nama usaha minimal 3 karakter.')),
+  accountHolder: optional(z.string().trim().min(3, 'Nama pemilik rekening minimal 3 karakter.')),
 });
 export type OwnerProfileValues = z.infer<typeof ownerProfileSchema>;
 
@@ -43,17 +42,15 @@ export const adminProfileSchema = z
   });
 export type AdminProfileValues = z.infer<typeof adminProfileSchema>;
 
+// PUT /auth/change-password — min 8 mengikuti aturan sandi backend (register/reset).
 export const newPasswordSchema = z
   .object({
-    password: z
-      .string()
-      .min(8, 'Password minimal 8 karakter.')
-      .regex(/[A-Z]/, 'Harus mengandung huruf besar.')
-      .regex(/[0-9]/, 'Harus mengandung angka.'),
+    current_password: z.string().min(1, 'Masukkan kata sandi saat ini.'),
+    password: z.string().min(8, 'Password baru minimal harus 8 karakter.'),
     password_confirmation: z.string().min(1, 'Konfirmasi password wajib diisi.'),
   })
   .refine((d) => d.password === d.password_confirmation, {
-    message: 'Konfirmasi password tidak cocok.',
+    message: 'Konfirmasi password baru tidak cocok.',
     path: ['password_confirmation'],
   });
 export type NewPasswordValues = z.infer<typeof newPasswordSchema>;

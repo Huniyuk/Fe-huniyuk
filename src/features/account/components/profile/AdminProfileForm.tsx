@@ -1,27 +1,26 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ROLES } from '@/shared/types/role.type';
-import { PROFILE_DEFAULTS } from '@/features/account/data/profile.data';
 import { adminProfileSchema, type AdminProfileValues } from '@/features/account/schemas/profile.schema';
 import { Field, FormActions, SectionHeading } from '@/features/account/components/profile/FormField';
 import { inputClass } from '@/features/account/components/profile/field-styles';
 import type { ProfileFormProps } from '@/features/account/components/profile/profile-form.type';
 
-export function AdminProfileForm({ initial, onSubmit, onCancel }: ProfileFormProps<AdminProfileValues>) {
+export function AdminProfileForm({ initial, onSubmit, onCancel, saving }: ProfileFormProps<AdminProfileValues>) {
   const {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<AdminProfileValues>({
     resolver: zodResolver(adminProfileSchema),
-    defaultValues: { name: initial.name, email: initial.email, phone: PROFILE_DEFAULTS.phone[ROLES.ADMIN], currentPassword: '', newPassword: '', twoFactor: true },
+    values: { name: initial.name, email: initial.email, phone: initial.phone, currentPassword: '', newPassword: '', twoFactor: true },
+    resetOptions: { keepDirtyValues: true },
   });
 
-  const submit = handleSubmit(async (values) => {
-    await onSubmit(values);
-    reset({ ...values, currentPassword: '', newPassword: '' });
-  });
+  const submit = handleSubmit((values) =>
+    onSubmit(values, (f, message) => setError(f as keyof AdminProfileValues, { type: 'server', message })),
+  );
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
@@ -69,7 +68,7 @@ export function AdminProfileForm({ initial, onSubmit, onCancel }: ProfileFormPro
         </label>
       </div>
 
-      <FormActions onCancel={() => { reset(); onCancel(); }} submitting={isSubmitting} />
+      <FormActions onCancel={() => { reset(); onCancel(); }} submitting={isSubmitting || Boolean(saving)} />
     </form>
   );
 }

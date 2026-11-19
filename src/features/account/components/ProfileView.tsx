@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { ROLES } from '@/shared/types/role.type';
@@ -12,10 +12,12 @@ import { TenantProfileForm } from '@/features/account/components/profile/TenantP
 import { OwnerProfileForm } from '@/features/account/components/profile/OwnerProfileForm';
 import { AdminProfileForm } from '@/features/account/components/profile/AdminProfileForm';
 import { PasswordModal } from '@/features/account/components/password/PasswordModal';
-import { PROFILE_DEFAULTS, PROFILE_SUMMARY } from '@/features/account/data/profile.data';
+import { PROFILE_SUMMARY } from '@/features/account/data/profile.data';
 import { useProfileSave } from '@/features/account/hooks/useProfileSave';
+import type { ProfileInitial } from '@/features/account/components/profile/profile-form.type';
 
-const maskPhone = (p: string) => p.replace(/(\d{3})-(\d{4})-(\d{2,})/, (_m, a: string, _b: string, c: string) => `${a}-••••-${c}`);
+/** budi.santoso@mail.com → bu•••@mail.com */
+const maskEmail = (email: string) => email.replace(/^(.{2})[^@]*(@.*)$/, '$1•••$2');
 
 interface ProfileViewProps {
   /** true saat dibuka lewat /profil/ubah-sandi → modal ubah sandi langsung tampil. */
@@ -24,19 +26,31 @@ interface ProfileViewProps {
 
 export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useAuthStore((s) => s.user);
   const role = user?.role ?? ROLES.USER;
-  const { saved, close, save } = useProfileSave();
-  const [passwordChanged, setPasswordChanged] = useState(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const profile = useProfileSave(avatarFile);
+  // /profil/ubah-sandi dan /profil adalah halaman berbeda (komponen di-mount ulang),
+  // jadi status sukses ganti sandi dibawa lewat location.state.
+  const passwordChanged = Boolean((location.state as { passwordChanged?: boolean } | null)?.passwordChanged);
 
   useEffect(() => {
     document.title = passwordOpen ? 'Ubah Kata Sandi | HuniYuk' : 'Profil Saya | HuniYuk';
   }, [passwordOpen]);
 
-  const initial = { name: user?.name ?? '', email: user?.email ?? '' };
+  const initial: ProfileInitial = {
+    name: user?.name ?? '',
+    email: user?.email ?? '',
+    phone: user?.phone ?? '',
+    businessName: user?.businessName ?? '',
+    bankName: user?.bankName ?? '',
+    accountNumber: user?.accountNumber ?? '',
+    accountHolder: user?.accountHolder ?? '',
+  };
   const home = dashboardPathFor(role);
-  const backHome = () => navigate(home);
-  const formProps = { initial, onSubmit: save, onCancel: backHome };
+  const destination = user?.email ? `email ${maskEmail(user.email)}` : 'email akun Anda';
+  const formProps = { initial, onSubmit: profile.save, onCancel: () => navigate(home), saving: profile.saving };
 
   return (
     <AppShell>
@@ -48,7 +62,13 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
         </nav>
 
         <section className="flex flex-col gap-6 rounded-3xl border border-line/50 bg-white p-5 shadow-[0_20px_40px_-20px_rgba(0,104,95,0.25)] sm:p-8">
-          <ProfileHeaderCard name={initial.name || 'Pengguna'} email={initial.email} avatarUrl={user?.avatarUrl ?? null} summary={PROFILE_SUMMARY[role]} />
+          <ProfileHeaderCard
+            name={initial.name || 'Pengguna'}
+            email={initial.email}
+            avatarUrl={user?.avatarUrl ?? null}
+            summary={PROFILE_SUMMARY[role]}
+            onFileChange={setAvatarFile}
+          />
           {role === ROLES.OWNER && <OwnerProfileForm {...formProps} />}
           {role === ROLES.ADMIN && <AdminProfileForm {...formProps} />}
           {role === ROLES.USER && <TenantProfileForm {...formProps} />}
@@ -62,7 +82,7 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
               </span>
               <div>
                 <h2 className="text-base font-bold text-ink">Kata Sandi &amp; Keamanan</h2>
-                <p className="text-xs text-body">Ganti kata sandi dengan verifikasi kode OTP ke WhatsApp Anda.</p>
+                <p className="text-xs text-body">Ganti kata sandi dengan verifikasi kode OTP ke email akun Anda.</p>
               </div>
             </div>
             <Link to={PATHS.changePassword} className="flex items-center justify-center gap-2 rounded-xl border border-brand px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand/5">
@@ -73,26 +93,27 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
         )}
       </div>
 
+      {/* OTP sebelum simpan profil (middleware otp.verified) */}
+      <PasswordModal purpose="profile" open={profile.otpOpen} destination={destination} onClose={profile.cancelOtp} onSuccess={profile.onOtpVerified} />
+
       <PasswordModal
+        purpose="password"
         open={passwordOpen}
-        destination={`WhatsApp ${maskPhone(PROFILE_DEFAULTS.phone[role])}`}
+        destination={destination}
         onClose={() => navigate(PATHS.profile, { replace: true })}
-        onSuccess={() => {
-          navigate(PATHS.profile, { replace: true });
-          setPasswordChanged(true);
-        }}
+        onSuccess={() => navigate(PATHS.profile, { replace: true, state: { passwordChanged: true } })}
       />
 
       <ResultDialog
-        open={saved}
-        onClose={close}
+        open={profile.saved}
+        onClose={profile.closeSaved}
         variant="saved"
         title="Profil berhasil disimpan!"
         description="Perubahan data profil Anda telah tersimpan dan langsung diterapkan pada akun."
       />
       <ResultDialog
         open={passwordChanged}
-        onClose={() => setPasswordChanged(false)}
+        onClose={() => navigate(PATHS.profile, { replace: true, state: null })}
         variant="secured"
         title="Kata sandi berhasil diubah!"
         description="Gunakan kata sandi baru Anda saat masuk berikutnya. Jaga kerahasiaannya, ya."

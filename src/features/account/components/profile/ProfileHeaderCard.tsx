@@ -17,16 +17,20 @@ interface ProfileHeaderCardProps {
   email: string;
   avatarUrl: string | null;
   summary: ProfileSummary;
+  /** File foto baru (null = batal/hapus pilihan). Diunggah bersama simpan profil. */
+  onFileChange: (file: File | null) => void;
 }
 
-/** Bagian atas kartu profil: foto + identitas + tombol unggah/hapus foto (preview lokal). */
-export function ProfileHeaderCard({ name, email, avatarUrl, summary }: ProfileHeaderCardProps) {
+/** Bagian atas kartu profil: foto + identitas + tombol unggah/hapus foto (pratinjau sebelum disimpan). */
+export function ProfileHeaderCard({ name, email, avatarUrl, summary, onFileChange }: ProfileHeaderCardProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [photo, setPhoto] = useState<string | null>(avatarUrl);
+  // Pratinjau file yang baru dipilih; selain itu tampilkan foto dari server (ikut berubah saat /auth/me diperbarui).
+  const [preview, setPreview] = useState<string | null>(null);
+  const photo = preview ?? avatarUrl;
 
   useEffect(() => () => {
-    if (photo?.startsWith('blob:')) URL.revokeObjectURL(photo);
-  }, [photo]);
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
 
   const onPick = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -40,8 +44,9 @@ export function ProfileHeaderCard({ name, email, avatarUrl, summary }: ProfileHe
       toast.error('Ukuran foto maksimal 2 MB.');
       return;
     }
-    setPhoto(URL.createObjectURL(file));
-    toast.success('Foto profil diperbarui (pratinjau).');
+    setPreview(URL.createObjectURL(file));
+    onFileChange(file);
+    toast.info('Foto dipilih. Tekan "Edit profil" untuk menyimpan.');
   };
 
   const initials = name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
@@ -89,8 +94,13 @@ export function ProfileHeaderCard({ name, email, avatarUrl, summary }: ProfileHe
           </button>
           <button
             type="button"
-            disabled={!photo}
-            onClick={() => setPhoto(null)}
+            // Belum ada endpoint hapus foto di backend → hanya membatalkan foto yang baru dipilih.
+            disabled={!preview}
+            title={preview ? undefined : 'Hanya untuk membatalkan foto yang baru dipilih'}
+            onClick={() => {
+              setPreview(null);
+              onFileChange(null);
+            }}
             className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Icon icon="material-symbols:delete-outline" className="size-4" aria-hidden="true" />

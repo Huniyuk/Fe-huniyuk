@@ -92,6 +92,19 @@ Auth memakai **token Bearer Laravel Sanctum**; interceptor Axios menambahkan hea
 | POST   | `/api/auth/register` | `name`, `email`, `password` (min 8), `password_confirmation`, `role` (`penghuni_kos` / `owner_kos`) |
 | GET    | `/api/auth/me`       | — (butuh token)                                              |
 | POST   | `/api/auth/logout`   | — (butuh token)                                              |
+| POST   | `/api/auth/forgot-password`  | `email` (harus terdaftar; throttle 6×/menit) — halaman `/lupa-sandi` |
+| POST   | `/api/auth/verify-reset-otp` | `email`, `otp` (tepat 6 digit)                       |
+| POST   | `/api/auth/reset-password`   | `email`, `otp`, `password` (min 8), `password_confirmation` |
+| POST   | `/api/auth/otp/send`         | — (butuh token) — dipanggil otomatis saat modal OTP dibuka |
+| POST   | `/api/auth/otp/verify`       | `otp` (butuh token)                                  |
+| PUT/POST | `/api/auth/profile`        | `name`, `email`, `phone`, `bank_name`, `account_number`, `account_holder`, `business_name`; + `avatar` (multipart via POST) — wajib lolos OTP |
+| PUT    | `/api/auth/change-password`  | `current_password`, `password`, `password_confirmation` — wajib lolos OTP |
+
+Alur OTP keamanan (`features/account/hooks/useProfileSave.ts`): simpan profil pertama di halaman
+membuka modal OTP → verifikasi → permintaan diulang otomatis. Bila server membalas 403/423/428
+(sesi OTP habis), modal OTP muncul lagi. Field profil & ubah sandi di atas belum dikonfirmasi
+dari backend (butuh token untuk dicek) — sesuaikan `toProfilePayload` di
+`features/account/utils/profile-errors.ts` bila nama field berbeda.
 
 Penanganan error (SOP §7B, `src/shared/utils/error-handler.ts`):
 
@@ -103,7 +116,7 @@ Respons login sukses dibaca dari `token`/`access_token` dan `user` (langsung ata
 `data`). Kalau format backend berbeda, sesuaikan `parseAuthResponse` di
 `src/features/auth/api/auth.api.ts`.
 
-Belum ada di backend: verifikasi OTP / kirim ulang kode, login Google, lupa kata sandi,
+Belum ada di backend: verifikasi OTP saat daftar, login Google, kontak, notifikasi,
 serta data kos/kamar/tagihan — karena itu dashboard penyewa masih memakai
 `features/tenant-dashboard/data/tenant-dashboard.mock.ts`.
 

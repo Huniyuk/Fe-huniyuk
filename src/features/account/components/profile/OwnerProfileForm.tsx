@@ -1,32 +1,29 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ROLES } from '@/shared/types/role.type';
-import { BANKS, PROFILE_DEFAULTS } from '@/features/account/data/profile.data';
+import { BANKS } from '@/features/account/data/profile.data';
 import { ownerProfileSchema, type OwnerProfileValues } from '@/features/account/schemas/profile.schema';
 import { Field, FormActions, SectionHeading, SelectChevron } from '@/features/account/components/profile/FormField';
 import { inputClass, selectClass } from '@/features/account/components/profile/field-styles';
 import type { ProfileFormProps } from '@/features/account/components/profile/profile-form.type';
 
-export function OwnerProfileForm({ initial, onSubmit, onCancel }: ProfileFormProps<OwnerProfileValues>) {
+export function OwnerProfileForm({ initial, onSubmit, onCancel, saving }: ProfileFormProps<OwnerProfileValues>) {
   const {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<OwnerProfileValues>({
     resolver: zodResolver(ownerProfileSchema),
-    defaultValues: {
-      name: initial.name,
-      email: initial.email,
-      phone: PROFILE_DEFAULTS.phone[ROLES.OWNER],
-      businessName: PROFILE_DEFAULTS.businessName,
-      ...PROFILE_DEFAULTS.ownerBank,
-      accountHolder: initial.name,
-    },
+    // `values` = data server; ikut diperbarui saat GET /auth/me berubah tanpa menimpa isian yang sedang diketik.
+    values: { ...initial },
+    resetOptions: { keepDirtyValues: true },
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
+    <form
+      onSubmit={handleSubmit((v) => onSubmit(v, (f, message) => setError(f as keyof OwnerProfileValues, { type: 'server', message })))}
+      noValidate className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
         <SectionHeading icon="material-symbols:badge-outline" title="Data Utama Pemilik" badge="Data resmi verifikasi kos" />
         <Field id="name" label="Nama Lengkap Pemilik" error={errors.name?.message}>
@@ -55,6 +52,8 @@ export function OwnerProfileForm({ initial, onSubmit, onCancel }: ProfileFormPro
         <Field id="bankName" label="Pilihan Bank Pencairan" error={errors.bankName?.message}>
           <div className="relative">
             <select id="bankName" className={selectClass} {...register('bankName')}>
+              <option value="">Pilih bank</option>
+              {initial.bankName && !BANKS.some((b) => b === initial.bankName) && <option>{initial.bankName}</option>}
               {BANKS.map((b) => (
                 <option key={b}>{b}</option>
               ))}
@@ -72,7 +71,7 @@ export function OwnerProfileForm({ initial, onSubmit, onCancel }: ProfileFormPro
         </div>
       </div>
 
-      <FormActions onCancel={() => { reset(); onCancel(); }} submitting={isSubmitting} />
+      <FormActions onCancel={() => { reset(); onCancel(); }} submitting={isSubmitting || Boolean(saving)} />
     </form>
   );
 }
