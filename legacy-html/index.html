@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — HuniYuk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="auth">
+
+    <aside class="auth__aside">
+      <a href="index.html" class="brand">
+        <span class="brand__logo"><i data-lucide="house"></i></span>
+        <span class="brand__text">
+          <strong>HuniYuk</strong>
+          <small>Manajemen Hunian</small>
+        </span>
+      </a>
+
+      <div>
+        <h1>Ngekos lebih tenang, kelola hunian lebih mudah.</h1>
+        <p>Satu portal untuk penyewa, pemilik kos, dan admin. Pantau tagihan, laporan, dan informasi hunian di satu tempat.</p>
+        <ul class="auth__points">
+          <li><i data-lucide="circle-check"></i>Bayar tagihan via QRIS &amp; Virtual Account</li>
+          <li><i data-lucide="circle-check"></i>Lapor kerusakan dan pantau progresnya</li>
+          <li><i data-lucide="circle-check"></i>Data kamar &amp; penyewa selalu terbarui</li>
+        </ul>
+      </div>
+
+      <span class="muted-xs" style="color: rgba(255,255,255,.7)">© 2025 KosPedia Manajemen Hunian.</span>
+    </aside>
+
+    <main class="auth__main">
+      <form class="auth__form" data-login-form novalidate>
+        <div>
+          <h2>Masuk ke akun</h2>
+          <p>Pilih peran kamu, lalu masukkan email dan kata sandi.</p>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Pilih peran">
+          <button type="button" role="tab" class="is-active" aria-selected="true" data-target="user/dashboard.html">Penyewa</button>
+          <button type="button" role="tab" aria-selected="false" data-target="owner/dashboard.html">Pemilik</button>
+          <button type="button" role="tab" aria-selected="false" data-target="admin/dashboard.html">Admin</button>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <div class="field__control">
+            <i data-lucide="mail"></i>
+            <input id="email" type="email" placeholder="nama@email.com" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Kata Sandi</label>
+          <div class="field__control">
+            <i data-lucide="lock"></i>
+            <input id="password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password">
+          </div>
+        </div>
+
+        <div class="auth__row">
+          <label class="checkbox"><input type="checkbox"> Ingat saya</label>
+          <a href="#">Lupa sandi?</a>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--lg btn--block">Masuk</button>
+
+        <p class="auth__alt">Belum punya akun? <a href="#">Daftar sekarang</a></p>
+      </form>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

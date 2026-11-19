@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Pemilik — HuniYuk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a href="dashboard.html" class="brand">
+        <span class="brand__logo"><i data-lucide="house"></i></span>
+        <span class="brand__text">
+          <strong>HuniYuk</strong>
+          <small>Owner Portal</small>
+        </span>
+      </a>
+
+      <nav class="nav" id="mainNav" aria-label="Navigasi utama">
+        <a href="#" class="nav__link is-active">Dashboard</a>
+        <a href="#kamar" class="nav__link">Kamar &amp; Penyewa</a>
+        <a href="#pembayaran" class="nav__link">Tagihan</a>
+        <a href="#laporan" class="nav__link">Laporan</a>
+      </nav>
+
+      <div class="navbar__actions">
+        <label class="search">
+          <i data-lucide="search"></i>
+          <input type="search" placeholder="Cari kamar, penyewa...">
+        </label>
+        <button class="icon-btn notif" type="button" aria-label="Notifikasi">
+          <i data-lucide="bell"></i>
+          <span class="notif__dot"></span>
+        </button>
+        <button class="profile" type="button">
+          <span class="avatar">H</span>
+          <span class="profile__name">Hendra</span>
+          <i data-lucide="chevron-down"></i>
+        </button>
+        <a href="../index.html" class="icon-btn" aria-label="Keluar" title="Keluar"><i data-lucide="log-out"></i></a>
+        <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="mainNav">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="hero__text">
+        <h1>Halo, Pak Hendra</h1>
+        <p>Pantau okupansi, tagihan penyewa, dan laporan kerusakan Kos Griya Asri Harmoni dalam satu tampilan.</p>
+      </div>
+      <div class="hero__actions">
+        <a href="#" class="btn btn--ghost-dark"><i data-lucide="send"></i>Kirim Pengingat</a>
+        <a href="#" class="btn btn--light"><i data-lucide="plus"></i>Tambah Penyewa</a>
+      </div>
+    </section>
+
+    <!-- ================= STAT CARDS ================= -->
+    <section class="stats">
+      <article class="card stat-card">
+        <div class="stat-card__top">
+          <span class="icon-box icon-box--green"><i data-lucide="door-open"></i></span>
+          <span class="badge badge--green"><span class="dot"></span>20 Terisi</span>
+        </div>
+        <p class="eyebrow">Total Kamar</p>
+        <h3 class="stat-card__value">24 Kamar</h3>
+        <p class="stat-card__desc">4 kamar kosong siap disewakan</p>
+        <a href="#kamar" class="link-sm">Lihat Kamar <i data-lucide="arrow-right"></i></a>
+      </article>
+
+      <article class="card stat-card">
+        <div class="stat-card__top">
+          <span class="icon-box icon-box--blue"><i data-lucide="chart-pie"></i></span>
+          <span class="stat-card__meta">Juni 2025</span>
+        </div>
+        <p class="eyebrow">Tingkat Okupansi</p>
+        <h3 class="stat-card__value">83%</h3>
+        <p class="stat-card__desc">Naik 4% dari bulan lalu</p>
+        <div class="progress" role="progressbar" aria-valuenow="83" aria-valuemin="0" aria-valuemax="100">
+          <span style="width: 83%"></span>
+        </div>
+      </article>
+
+      <article class="card stat-card">
+        <div class="stat-card__top">
+          <span class="icon-box icon-box--green"><i data-lucide="wallet"></i></span>
+          <span class="badge badge--green">16 Lunas</span>
+        </div>
+        <p class="eyebrow">Pendapatan Bulan Ini</p>
+        <h3 class="stat-card__value stat-card__value--primary">Rp29.600.000</h3>
+        <p class="stat-card__desc">Dari target Rp37.000.000</p>
+        <a href="#pembayaran" class="link-sm">Lihat Pembayaran <i data-lucide="arrow-right"></i></a>
+      </article>
+
+      <article class="card stat-card">
+        <div class="stat-card__top">
+          <span class="icon-box icon-box--red"><i data-lucide="receipt"></i></span>
+          <span class="badge badge--red">4 Penyewa</span>
+        </div>
+        <p class="eyebrow">Tagihan Belum Dibayar</p>
+        <h3 class="stat-card__value">Rp7.400.000</h3>
+        <p class="stat-card__desc">Jatuh tempo 15 Juni 2025</p>
+        <a href="#" class="link-sm link-sm--blue">Kirim Pengingat <i data-lucide="send"></i></a>
+      </article>
+    </section>
+
+    <!-- ================= ROW 1: Kamar & Penyewa + Laporan ================= -->
+    <section class="grid-main">
+      <article class="card panel" id="kamar">
+        <header class="panel__head">
+          <span class="icon-box icon-box--green icon-box--sm"><i data-lucide="bed-double"></i></span>
+          <div>
+            <h2 class="panel__title">Kamar &amp; Penyewa</h2>
+            <p class="panel__sub">Status sewa dan pembayaran tiap kamar</p>
+          </div>
+          <a href="#" class="link-xs panel__badge">Lihat Semua</a>
+        </header>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Kamar</th>
+                <th>Penyewa</th>
+                <th>Tipe</th>
+                <th>Status Bayar</th>
+                <th class="num">Sewa / Bulan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>204</strong></td>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar avatar--green">SK</span>
+                    <div><strong>Satriya Kumara</strong><span>s/d 15 Jul 2025</span></div>
+                  </div>
+                </td>
+                <td class="muted">Eksklusif</td>
+                <td><span class="badge badge--red">Belum Dibayar</span></td>
+                <td class="num">Rp1.850.000</td>
+              </tr>
+              <tr>
+                <td><strong>201</strong></td>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar avatar--blue">DA</span>
+                    <div><strong>Dinda Ayu</strong><span>s/d 02 Jan 2026</span></div>
+                  </div>
+                </td>
+                <td class="muted">Eksklusif</td>
+                <td><span class="badge badge--green">Lunas</span></td>
+                <td class="num">Rp1.850.000</td>
+              </tr>
+              <tr>
+                <td><strong>105</strong></td>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar avatar--amber">RF</span>
+                    <div><strong>Rizky Fadillah</strong><span>s/d 20 Agu 2025</span></div>
+                  </div>
+                </td>
+                <td class="muted">Standar</td>
+                <td><span class="badge badge--amber">Jatuh Tempo 3 Hari</span></td>
+                <td class="num">Rp1.400.000</td>
+              </tr>
+              <tr>
+                <td><strong>103</strong></td>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar avatar--blue">ML</span>
+                    <div><strong>Maria Lestari</strong><span>s/d 30 Nov 2025</span></div>
+                  </div>
+                </td>
+                <td class="muted">Standar</td>
+                <td><span class="badge badge--green">Lunas</span></td>
+                <td class="num">Rp1.400.000</td>
+              </tr>
+              <tr>
+                <td><strong>207</strong></td>
+                <td class="muted">— Kamar kosong —</td>
+                <td class="muted">Eksklusif</td>
+                <td><span class="badge badge--blue">Tersedia</span></td>
+                <td class="num">Rp1.850.000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card panel" id="laporan">
+        <header class="panel__head">
+          <span class="icon-box icon-box--red icon-box--sm"><i data-lucide="wrench"></i></span>
+          <div>
+            <h2 class="panel__title">Laporan Masuk</h2>
+            <p class="panel__sub">3 laporan perlu ditindaklanjuti</p>
+          </div>
+        </header>
+
+        <ul class="info-list">
+          <li class="info-item">
+            <i data-lucide="snowflake" class="info-item__icon info-item__icon--blue"></i>
+            <div class="info-item__body">
+              <strong>AC Kurang Dingin — Kamar 204</strong>
+              <p>Tiket #KP-2041 • Teknisi dijadwalkan besok 10:00 WIB</p>
+            </div>
+            <span class="badge badge--blue">Terjadwal</span>
+          </li>
+          <li class="info-item">
+            <i data-lucide="droplets" class="info-item__icon info-item__icon--red"></i>
+            <div class="info-item__body">
+              <strong>Keran Bocor — Kamar 105</strong>
+              <p>Tiket #KP-2043 • Dilaporkan hari ini, 08:12</p>
+            </div>
+            <span class="badge badge--red">Baru</span>
+          </li>
+          <li class="info-item">
+            <i data-lucide="lightbulb" class="info-item__icon info-item__icon--green"></i>
+            <div class="info-item__body">
+              <strong>Lampu Koridor Lt. 2 Mati</strong>
+              <p>Tiket #KP-2039 • Menunggu suku cadang</p>
+            </div>
+            <span class="badge badge--amber">Diproses</span>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ================= ROW 2: Pembayaran + Okupansi ================= -->
+    <section class="grid-main">
+      <article class="card panel" id="pembayaran">
+        <header class="panel__head">
+          <span class="icon-box icon-box--green icon-box--sm"><i data-lucide="history"></i></span>
+          <div>
+            <h2 class="panel__title">Pembayaran Terbaru</h2>
+            <p class="panel__sub">Transaksi yang masuk ke rekening kos</p>
+          </div>
+          <a href="#" class="link-xs panel__badge">Lihat Semua</a>
+        </header>
+
+        <ul class="activity">
+          <li class="activity__item">
+            <span class="icon-box icon-box--green icon-box--sm"><i data-lucide="circle-check"></i></span>
+            <div class="activity__body">
+              <h4>Dinda Ayu — Kamar 201</h4>
+              <p>Sewa Juni 2025 via QRIS • INV/KP/202506/0031</p>
+            </div>
+            <div class="activity__meta">
+              <span class="muted-xs">Hari ini, 09:41</span>
+              <strong class="activity__amount">Rp1.850.000</strong>
+            </div>
+          </li>
+          <li class="activity__item">
+            <span class="icon-box icon-box--green icon-box--sm"><i data-lucide="circle-check"></i></span>
+            <div class="activity__body">
+              <h4>Maria Lestari — Kamar 103</h4>
+              <p>Sewa Juni 2025 via BCA Virtual Account • INV/KP/202506/0030</p>
+            </div>
+            <div class="activity__meta">
+              <span class="muted-xs">Kemarin, 19:05</span>
+              <strong class="activity__amount">Rp1.400.000</strong>
+            </div>
+          </li>
+          <li class="activity__item">
+            <span class="icon-box icon-box--blue icon-box--sm"><i data-lucide="clock"></i></span>
+            <div class="activity__body">
+              <h4>Rizky Fadillah — Kamar 105</h4>
+              <p>Menunggu pembayaran • Pengingat otomatis terkirim</p>
+            </div>
+            <div class="activity__meta">
+              <span class="muted-xs">Due 15 Jun</span>
+              <span class="badge badge--amber">Menunggu</span>
+            </div>
+          </li>
+        </ul>
+      </article>
+
+      <article class="card panel">
+        <header class="panel__head">
+          <span class="icon-box icon-box--blue icon-box--sm"><i data-lucide="building-2"></i></span>
+          <div>
+            <h2 class="panel__title">Okupansi per Lantai</h2>
+          </div>
+        </header>
+
+        <div class="meter">
+          <div>
+            <div class="meter__head">Lantai 1 <span>10 / 12 kamar</span></div>
+            <div class="progress"><span style="width: 83%"></span></div>
+          </div>
+          <div>
+            <div class="meter__head">Lantai 2 <span>8 / 10 kamar</span></div>
+            <div class="progress progress--blue"><span style="width: 80%"></span></div>
+          </div>
+          <div>
+            <div class="meter__head">Lantai 3 (Rooftop) <span>2 / 2 kamar</span></div>
+            <div class="progress progress--amber"><span style="width: 100%"></span></div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a href="#" class="brand brand--sm">
+          <span class="brand__logo"><i data-lucide="house"></i></span>
+          <strong>KosPedia</strong>
+        </a>
+        <span class="muted-xs">© 2025 KosPedia Manajemen Hunian. Hak Cipta Dilindungi.</span>
+      </div>
+      <nav class="footer__links">
+        <a href="#">Kebijakan Hunian</a>
+        <a href="#">Pusat Bantuan</a>
+        <a href="#">Kontak Darurat Kos</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

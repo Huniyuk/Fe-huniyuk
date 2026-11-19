@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Penyewa — HuniYuk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a href="#" class="brand">
+        <span class="brand__logo"><i data-lucide="house"></i></span>
+        <span class="brand__text">
+          <strong>HuniYuk</strong>
+          <small>Tenant Portal</small>
+        </span>
+      </a>
+
+      <nav class="nav" id="mainNav" aria-label="Navigasi utama">
+        <a href="#" class="nav__link">Kamar Saya</a>
+        <a href="#" class="nav__link">Tagihan &amp; Pembayaran</a>
+        <a href="#" class="nav__link">Laporan &amp; Keluhan</a>
+        <a href="#" class="nav__link">Bantuan</a>
+      </nav>
+
+      <div class="navbar__actions">
+        <label class="search">
+          <i data-lucide="search"></i>
+          <input type="search" placeholder="Cari tagihan, tiket...">
+        </label>
+        <button class="icon-btn notif" type="button" aria-label="Notifikasi">
+          <i data-lucide="bell"></i>
+          <span class="notif__dot"></span>
+        </button>
+        <button class="profile" type="button">
+          <span class="avatar">S</span>
+          <span class="profile__name">Satriya</span>
+          <i data-lucide="chevron-down"></i>
+        </button>
+        <a href="../index.html" class="icon-btn" aria-label="Keluar" title="Keluar"><i data-lucide="log-out"></i></a>
+        <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="mainNav">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="hero__text">
+        <h1>Halo, Satriya kumara R R</h1>
+        <p>Temukan kos yang sesuai, pantau informasi hunian, dan kelola kebutuhan selama tinggal dengan mudah untuk pengalaman ngekos yang lebih nyaman.</p>
+      </div>
+      <div class="hero__actions">
+        <a href="#tagihan" class="btn btn--ghost-dark"><i data-lucide="credit-card"></i>Bayar Tagihan</a>
+        <a href="#" class="btn btn--light"><i data-lucide="wrench"></i>Ajukan Laporan</a>
+      </div>
+    </section>
+
+    <!-- ================= STAT CARDS ================= -->
+    <section class="stats">
+      <article class="card stat-card">
+        <div class="stat-card__top">
+          <span class="icon-box icon-box--green"><i data-lucide="bed-double"></i></span>
+          <span class="badge badge--green"><span class="dot"></span>Aktif</span>
+        </div>
+        <p class="eyebrow">Status Kamar</p>
+        <h3 class="stat-card__value">Aktif Terverifikasi</h3>
+        <p class="stat-card__desc">Kos Griya Asri Harmoni, Lt. 2 - No. 204</p>
+        <span class="tag tag--blue">Tipe Eksklusif (AC + KM Dalam)</span>
+      </article>
+
+      <article class="card stat-card">
+        <div class="stat-card__top">
+          <span class="icon-box icon-box--blue"><i data-lucide="clock"></i></span>
+          <span class="stat-card__meta">Periode 2024/2025</span>
+        </div>
+        <p class="eyebrow">Sisa Masa Sewa</p>
+        <h3 class="stat-card__value">42 Hari Lagi</h3>
+        <p class="stat-card__desc">Jatuh tempo: 15 Juli 2025</p>
+        <div class="progress" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100">
+          <span style="width: 72%"></span>
+        </div>
+        <div class="stat-card__foot">
+          <span class="muted-xs">Terlewati: 72%</span>
+          <a href="#" class="link-xs">Perpanjang Sewa →</a>
+        </div>
+      </article>
+
+      <article class="card stat-card">
+        <div class="stat-card__top">
+          <span class="icon-box icon-box--red"><i data-lucide="receipt"></i></span>
+          <span class="badge badge--red">Belum Dibayar</span>
+        </div>
+        <p class="eyebrow">Tagihan Bulan Ini</p>
+        <h3 class="stat-card__value stat-card__value--primary">Rp1.850.000</h3>
+        <p class="stat-card__desc">Sewa Juni + Listrik &amp; Air (Due in 5 days)</p>
+        <a href="#tagihan" class="link-sm">Bayar Sekarang <i data-lucide="arrow-right"></i></a>
+      </article>
+
+      <article class="card stat-card">
+        <div class="stat-card__top">
+          <span class="icon-box icon-box--green"><i data-lucide="hammer"></i></span>
+          <span class="badge badge--blue"><span class="dot"></span>Sedang Ditangani</span>
+        </div>
+        <p class="eyebrow">Tiket Layanan Aktif</p>
+        <h3 class="stat-card__value">1 Laporan Diproses</h3>
+        <p class="stat-card__desc">Perbaikan AC Kamar (Teknisi dijadwalkan)</p>
+        <a href="#" class="link-sm link-sm--blue">Lihat Detail Laporan <i data-lucide="external-link"></i></a>
+      </article>
+    </section>
+
+    <!-- ================= ROW 1: Detail Hunian + Rincian Tagihan ================= -->
+    <section class="grid-main">
+      <article class="card panel">
+        <header class="panel__head">
+          <span class="icon-box icon-box--green icon-box--sm"><i data-lucide="door-open"></i></span>
+          <div>
+            <h2 class="panel__title">Detail Hunian &amp; Kamar Saya</h2>
+            <p class="panel__sub">Informasi unit tempat tinggal dan inventaris aktif</p>
+          </div>
+          <span class="badge badge--solid-green panel__badge">Kamar 204</span>
+        </header>
+
+        <div class="room">
+          <figure class="room-photo">
+            <img src="../assets/img/kamar-204.jpg" alt="Foto Kamar 204" data-fallback>
+            <figcaption class="room-photo__label"><i data-lucide="circle-check"></i>100% Sesuai Unit</figcaption>
+          </figure>
+
+          <div class="room__info">
+            <p class="eyebrow eyebrow--primary">Kost Eksklusif Senopati</p>
+            <h3 class="room__name">Kos Griya Asri Harmoni</h3>
+            <p class="room__addr"><i data-lucide="map-pin"></i>Jl. Senopati Dalam No. 12, Kebayoran Baru, Jakarta Selatan</p>
+
+            <p class="room__label">Fasilitas Kamar Termasuk:</p>
+            <ul class="chips">
+              <li class="chip"><i data-lucide="wifi"></i>Wi-Fi 100 Mbps</li>
+              <li class="chip"><i data-lucide="snowflake"></i>AC Daikin 1 PK</li>
+              <li class="chip"><i data-lucide="shower-head"></i>KM Dalam &amp; Water Heater</li>
+              <li class="chip"><i data-lucide="bed"></i>Springbed Queen</li>
+              <li class="chip"><i data-lucide="lamp-desk"></i>Meja Kerja &amp; Kursi Ergonomis</li>
+              <li class="chip"><i data-lucide="sparkles"></i>Cleaning Mingguan</li>
+            </ul>
+
+            <div class="contact">
+              <span class="avatar avatar--green">PB</span>
+              <div class="contact__text">
+                <strong>Pak Bambang (Pengelola Kos)</strong>
+                <span>+62 812-3456-7890 • Standby 08:00 - 21:00</span>
+              </div>
+              <a href="https://wa.me/6281234567890" class="btn btn--primary btn--xs" target="_blank" rel="noopener">
+                <i data-lucide="message-circle"></i>WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card panel" id="tagihan">
+        <header class="panel__head">
+          <span class="icon-box icon-box--green icon-box--sm"><i data-lucide="file-text"></i></span>
+          <div>
+            <h2 class="panel__title">Rincian Tagihan</h2>
+          </div>
+          <span class="badge badge--red panel__badge">Juni 2025</span>
+        </header>
+
+        <dl class="bill">
+          <div class="bill__row"><dt>Sewa Pokok Kamar 204</dt><dd>Rp1.650.000</dd></div>
+          <div class="bill__row"><dt>Deposit Listrik &amp; Air</dt><dd>Rp150.000</dd></div>
+          <div class="bill__row"><dt>Biaya Layanan &amp; Sampah</dt><dd>Rp50.000</dd></div>
+        </dl>
+
+        <div class="bill-total">
+          <div>
+            <span class="bill-total__label">Total Yang Harus Dibayar</span>
+            <strong class="bill-total__value">Rp1.850.000</strong>
+          </div>
+          <span class="badge badge--red">Due: 15 Jun</span>
+        </div>
+
+        <p class="room__label">Metode Pembayaran Instant:</p>
+        <ul class="pay-methods">
+          <li>QRIS</li>
+          <li>BCA VA</li>
+          <li>Mandiri</li>
+          <li>GoPay</li>
+          <li>OVO</li>
+        </ul>
+
+        <a href="#" class="btn btn--primary btn--block"><i data-lucide="qr-code"></i>Bayar Sekarang via QRIS / VA</a>
+        <p class="note">Terverifikasi otomatis 24/7 tanpa perlu kirim struk fisik.</p>
+      </article>
+    </section>
+
+    <!-- ================= ROW 2: Aktivitas + Informasi Penting ================= -->
+    <section class="grid-main">
+      <article class="card panel">
+        <header class="panel__head">
+          <span class="icon-box icon-box--blue icon-box--sm"><i data-lucide="history"></i></span>
+          <div>
+            <h2 class="panel__title">Aktivitas &amp; Riwayat Terbaru</h2>
+            <p class="panel__sub">Catatan transaksi dan layanan unit kamu</p>
+          </div>
+          <a href="#" class="link-xs panel__badge">Lihat Semua</a>
+        </header>
+
+        <ul class="activity">
+          <li class="activity__item">
+            <span class="icon-box icon-box--green icon-box--sm"><i data-lucide="package"></i></span>
+            <div class="activity__body">
+              <h4>Paket Pengiriman Tiba di Resepsionis</h4>
+              <p>Paket dari Tokopedia • Kurir: JNE (Resi #882193021). Silakan ambil di loker depan pos sekuriti.</p>
+            </div>
+            <div class="activity__meta">
+              <span class="muted-xs">Hari ini, 10:15</span>
+              <span class="badge badge--solid-green">Siap Diambil</span>
+            </div>
+          </li>
+          <li class="activity__item">
+            <span class="icon-box icon-box--blue icon-box--sm"><i data-lucide="snowflake"></i></span>
+            <div class="activity__body">
+              <h4>Laporan AC Kurang Dingin - Tiket #KP-2041</h4>
+              <p>Laporan diterima pengelola. Teknisi AC dijadwalkan hadir besok pagi pukul 10:00 WIB.</p>
+            </div>
+            <div class="activity__meta">
+              <span class="muted-xs">Kemarin, 14:20</span>
+              <span class="badge badge--blue">Terjadwal</span>
+            </div>
+          </li>
+          <li class="activity__item">
+            <span class="icon-box icon-box--green icon-box--sm"><i data-lucide="circle-check"></i></span>
+            <div class="activity__body">
+              <h4>Pembayaran Sewa Mei 2025 - Berhasil</h4>
+              <p>Pembayaran lunas via BCA Virtual Account • INV/KP/202505/0029</p>
+            </div>
+            <div class="activity__meta">
+              <span class="muted-xs">15 Mei 2025</span>
+              <strong class="activity__amount">Rp1.850.000</strong>
+              <span class="link-xs">Lunas</span>
+            </div>
+          </li>
+        </ul>
+      </article>
+
+      <article class="card panel">
+        <header class="panel__head">
+          <span class="icon-box icon-box--blue icon-box--sm"><i data-lucide="info"></i></span>
+          <div>
+            <h2 class="panel__title">Informasi Penting Kos</h2>
+          </div>
+        </header>
+
+        <ul class="info-list">
+          <li class="info-item">
+            <i data-lucide="wifi" class="info-item__icon info-item__icon--green"></i>
+            <div class="info-item__body">
+              <span class="eyebrow">Wi-Fi Lt 2 (5G)</span>
+              <code class="info-item__code">GriyaHarmoni_L2</code>
+            </div>
+            <!-- TODO: ganti data-copy dengan sandi Wi-Fi asli -->
+            <button type="button" class="link-xs info-item__action" data-copy="SANDI_WIFI_DI_SINI">Salin Sandi</button>
+          </li>
+          <li class="info-item">
+            <i data-lucide="users" class="info-item__icon info-item__icon--blue"></i>
+            <div class="info-item__body">
+              <strong>Batas Tamu Berkunjung</strong>
+              <p>Tamu luar diperkenankan hingga pukul 22:00 WIB di ruang bersama lobi lt. 1.</p>
+            </div>
+          </li>
+          <li class="info-item">
+            <i data-lucide="shield" class="info-item__icon info-item__icon--red"></i>
+            <div class="info-item__body">
+              <strong>Pos Keamanan &amp; Satpam</strong>
+              <p>Pak Sugeng: +62 813-9876-5432<br>(Darurat 24 Jam)</p>
+            </div>
+          </li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a href="#" class="brand brand--sm">
+          <span class="brand__logo"><i data-lucide="house"></i></span>
+          <strong>KosPedia</strong>
+        </a>
+        <span class="muted-xs">© 2025 KosPedia Manajemen Hunian. Hak Cipta Dilindungi.</span>
+      </div>
+      <nav class="footer__links">
+        <a href="#">Kebijakan Hunian</a>
+        <a href="#">Pusat Bantuan</a>
+        <a href="#">Kontak Darurat Kos</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

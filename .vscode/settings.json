@@ -1,0 +1,8 @@
+{
+  // Pakai TypeScript dari node_modules proyek (sama dengan `npm run build`).
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  // Import otomatis memakai alias @/ (SOP), bukan ../../
+  "typescript.preferences.importModuleSpecifier": "non-relative",
+  "eslint.useFlatConfig": true
+}
