@@ -31,6 +31,15 @@ semua rute ke `index.html` (SPA fallback).
 | `/pemilik`           | `owner_kos`    | Owner › Dashboard Owner (826:2219)     | Selesai — data masih contoh |
 | `/admin`             | `admin`        | Admin › Admin (1045:8)                 | Selesai — data masih contoh |
 | `/`                  | publik         | General › Landing page (Main 818:26)   | Selesai — data statis |
+| `/tentang`           | publik         | General › Tentang kami (1123:1991)     | Selesai — dari metadata* |
+| `/kontak`            | publik         | General › Kontak                       | Selesai — form belum ke API |
+| `/faq`               | publik         | General › FAQ                          | Selesai — pencarian & accordion lokal* |
+| `/profil`            | semua role     | Edit Profil user/Owner/Admin (1118:14/282/593) | Selesai — simpan ke sesi lokal* |
+| `/profil/ubah-sandi` | semua role     | ubah sandi + PasswordModal (1141:4663/4420)    | Selesai — OTP & sandi disimulasikan* |
+| `/notifikasi`        | semua role     | General › Notifikasi (1123:868)        | Selesai — data masih contoh* |
+
+\* Dibangun dari metadata Figma (teks & struktur) karena limit Figma MCP — warna/jarak mengikuti token proyek,
+belum dicocokkan piksel ke desain. Backend belum punya endpoint profil, ubah sandi, OTP, kontak, dan notifikasi.
 
 ## Struktur (SOP §3)
 
@@ -40,14 +49,17 @@ src/
 ├── app/                 # App.tsx, providers.tsx (QueryClient, Router, Toaster)
 ├── routes/              # index.tsx (definisi rute, lazy per halaman), guards.tsx (RequireAuth, GuestOnly)
 ├── pages/               # Halaman tipis, hanya memanggil view dari features
-│   ├── auth/  user/  owner/  admin/
+│   ├── auth/  user/  owner/  admin/  public/ (Landing, InfoPages)  account/ (Profil, Ubah Sandi, Notifikasi)
 ├── features/
 │   ├── auth/            # api/ (auth.api.ts, auth.keys.ts), hooks/, schemas/ (Zod), types/, components/, utils/, index.ts
 │   ├── landing/         # components/ (Header, Hero, Kategori, Rekomendasi, Keunggulan, Cara Sewa,
 │   │                    #   Testimoni, FAQ, CTA, Footer), data/ (konten statis), types/, index.ts
 │   ├── tenant-dashboard/# components/, data/ (mock), types/, index.ts
 │   ├── owner-dashboard/ # statistik properti, laporan kerusakan, check-in/out, notifikasi tagihan
-│   └── admin-dashboard/ # metrik platform, verifikasi mitra, escrow, akun pengguna, kesehatan sistem
+│   ├── admin-dashboard/ # metrik platform, verifikasi mitra, escrow, akun pengguna, kesehatan sistem
+│   ├── account/         # AppShell (header per role), Profil per role, PasswordModal (OTP 2 langkah)
+│   ├── info-pages/      # Tentang Kami, Kontak, FAQ + InfoLayout & SiteFooter
+│   └── notifications/   # Pusat Notifikasi (filter kategori/status, cari, tandai dibaca)
 ├── shared/
 │   ├── components/      # ui/ (Button, Input, Label, Badge, Card, IconBox), layout/ (Header, Footer, Brand), feedback/
 │   ├── config/          # env.ts, axios.ts, query-client.ts, paths.ts

@@ -19,6 +19,14 @@ const OwnerDashboardPage = lazy(() =>
 const AdminDashboardPage = lazy(() =>
   import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
 );
+const AboutPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.ContactPage })));
+const FaqPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.FaqPage })));
+const ProfilePage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.ProfilePage })));
+const ChangePasswordPage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.ChangePasswordPage })));
+const NotificationsPage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.NotificationsPage })));
+
+const ALL_ROLES = [ROLES.USER, ROLES.OWNER, ROLES.ADMIN];
 
 export function AppRoutes() {
   return (
@@ -26,6 +34,9 @@ export function AppRoutes() {
       <Routes>
         {/* Publik */}
         <Route path={PATHS.home} element={<LandingPage />} />
+        <Route path={PATHS.about} element={<AboutPage />} />
+        <Route path={PATHS.contact} element={<ContactPage />} />
+        <Route path={PATHS.faq} element={<FaqPage />} />
 
         {/* Khusus tamu */}
         <Route path={PATHS.login} element={<GuestOnly><LoginPage /></GuestOnly>} />
@@ -37,6 +48,11 @@ export function AppRoutes() {
         <Route path={PATHS.tenant} element={<RequireAuth roles={[ROLES.USER]}><TenantDashboardPage /></RequireAuth>} />
         <Route path={PATHS.owner} element={<RequireAuth roles={[ROLES.OWNER]}><OwnerDashboardPage /></RequireAuth>} />
         <Route path={PATHS.admin} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminDashboardPage /></RequireAuth>} />
+
+        {/* Akun — semua role */}
+        <Route path={PATHS.profile} element={<RequireAuth roles={ALL_ROLES}><ProfilePage /></RequireAuth>} />
+        <Route path={PATHS.changePassword} element={<RequireAuth roles={ALL_ROLES}><ChangePasswordPage /></RequireAuth>} />
+        <Route path={PATHS.notifications} element={<RequireAuth roles={ALL_ROLES}><NotificationsPage /></RequireAuth>} />
 
         <Route path="*" element={<Navigate to={PATHS.home} replace />} />
       </Routes>
