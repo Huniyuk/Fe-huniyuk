@@ -4,6 +4,7 @@ export const PATHS = {
   login: '/masuk',
   register: '/daftar',
   verifyEmail: '/daftar/verifikasi',
+  forgotPassword: '/lupa-sandi',
   tenant: '/penyewa',
   owner: '/pemilik',
   admin: '/admin',

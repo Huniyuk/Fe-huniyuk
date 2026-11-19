@@ -1,7 +1,7 @@
 import { ROLES, type Role } from '@/shared/types/role.type';
 
-// Data contoh dari frame Figma "Edit Profil user/Owner/Admin". Backend belum punya endpoint profil,
-// jadi nilai awal form = data sesi (nama/email) + data contoh ini.
+// Pilihan bank & ringkasan header profil (badge/meta contoh dari frame Figma "Edit Profil user/Owner/Admin").
+// Nilai form sendiri diambil dari data user server (GET /auth/me).
 export const BANKS = [
   'BCA (Bank Central Asia)',
   'Bank Mandiri',
@@ -43,10 +43,3 @@ export const PROFILE_SUMMARY: Record<Role, ProfileSummary> = {
     meta: ['ID: #ADM-001', 'Security Posture: Optimal (99%)'],
   },
 };
-
-export const PROFILE_DEFAULTS = {
-  phone: { [ROLES.USER]: '+62 812-3456-7890', [ROLES.OWNER]: '+62 812-9844-3110', [ROLES.ADMIN]: '+62 811-9002-8801' },
-  tenantBank: { bankName: BANKS[0], accountNumber: '8420198834' },
-  ownerBank: { bankName: BANKS[0], accountNumber: '6801928820' },
-  businessName: 'Kos Griya Asri Harmoni',
-} as const;

@@ -19,6 +19,23 @@ export interface RegisterPayload {
   role: RegisterRole;
 }
 
+/** POST /api/auth/verify-reset-otp — otp tepat 6 digit angka. */
+export interface ResetOtpPayload {
+  email: string;
+  otp: string;
+}
+
+/** POST /api/auth/reset-password — password min 8 + konfirmasi (aturan `confirmed`). */
+export interface ResetPasswordPayload extends ResetOtpPayload {
+  password: string;
+  password_confirmation: string;
+}
+
+/** Respons umum endpoint aksi (pesan sukses dari backend). */
+export interface MessageResponse {
+  message?: string;
+}
+
 /** Role mentah dari backend: string, objek, atau elemen array (mis. Spatie Permission). */
 export type RawRole = string | { name?: string; slug?: string };
 
@@ -31,6 +48,8 @@ export interface RawAuthUser {
   roles?: RawRole[];
   avatar_url?: string | null;
   avatar?: string | null;
+  /** Field profil lain (nama pastinya belum dikonfirmasi backend — dibaca lewat beberapa alias). */
+  [key: string]: unknown;
 }
 
 /**

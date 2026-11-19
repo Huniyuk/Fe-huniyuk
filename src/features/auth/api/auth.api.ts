@@ -1,13 +1,17 @@
 import { http } from '@/shared/config/axios';
 import { isRole } from '@/shared/types/role.type';
+import { FIELD_ALIASES, pickField, resolveAssetUrl } from '@/features/auth/utils/user-fields';
 import type { SessionUser } from '@/shared/stores/auth.store';
 import type {
   AuthResponse,
   AuthResult,
   LoginPayload,
+  MessageResponse,
   RawAuthUser,
   RawRole,
   RegisterPayload,
+  ResetOtpPayload,
+  ResetPasswordPayload,
 } from '@/features/auth/types/auth.type';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -26,7 +30,12 @@ function toSessionUser(raw: RawAuthUser): SessionUser {
     name: raw.name,
     email: raw.email,
     role: isRole(role) ? role : null,
-    avatarUrl: raw.avatar_url ?? raw.avatar ?? null,
+    avatarUrl: resolveAssetUrl(pickField(raw, FIELD_ALIASES.avatar)) ?? null,
+    phone: pickField(raw, FIELD_ALIASES.phone),
+    businessName: pickField(raw, FIELD_ALIASES.businessName),
+    bankName: pickField(raw, FIELD_ALIASES.bankName),
+    accountNumber: pickField(raw, FIELD_ALIASES.accountNumber),
+    accountHolder: pickField(raw, FIELD_ALIASES.accountHolder),
   };
 }
 
@@ -66,5 +75,23 @@ export const authApi = {
 
   async logout(): Promise<void> {
     await http.post('/auth/logout');
+  },
+
+  // --- Lupa kata sandi (publik). Aturan validasi sudah dicek ke backend (422). ---
+
+  /** Kirim OTP reset ke email. Email harus terdaftar (422 "Alamat email tidak terdaftar."). Throttle 6x/menit. */
+  async forgotPassword(email: string): Promise<MessageResponse> {
+    const { data } = await http.post<MessageResponse>('/auth/forgot-password', { email }, { timeout: 60_000 });
+    return data;
+  },
+
+  async verifyResetOtp(payload: ResetOtpPayload): Promise<MessageResponse> {
+    const { data } = await http.post<MessageResponse>('/auth/verify-reset-otp', payload);
+    return data;
+  },
+
+  async resetPassword(payload: ResetPasswordPayload): Promise<MessageResponse> {
+    const { data } = await http.post<MessageResponse>('/auth/reset-password', payload);
+    return data;
   },
 };

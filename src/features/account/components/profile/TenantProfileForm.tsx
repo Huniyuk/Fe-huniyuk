@@ -1,25 +1,29 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BANKS, PROFILE_DEFAULTS } from '@/features/account/data/profile.data';
+import { BANKS } from '@/features/account/data/profile.data';
 import { tenantProfileSchema, type TenantProfileValues } from '@/features/account/schemas/profile.schema';
 import { Field, FormActions, SectionHeading, SelectChevron } from '@/features/account/components/profile/FormField';
 import { inputClass, selectClass } from '@/features/account/components/profile/field-styles';
-import { ROLES } from '@/shared/types/role.type';
 import type { ProfileFormProps } from '@/features/account/components/profile/profile-form.type';
 
-export function TenantProfileForm({ initial, onSubmit, onCancel }: ProfileFormProps<TenantProfileValues>) {
+export function TenantProfileForm({ initial, onSubmit, onCancel, saving }: ProfileFormProps<TenantProfileValues>) {
   const {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<TenantProfileValues>({
     resolver: zodResolver(tenantProfileSchema),
-    defaultValues: { name: initial.name, email: initial.email, phone: PROFILE_DEFAULTS.phone[ROLES.USER], ...PROFILE_DEFAULTS.tenantBank },
+    // `values` = data server; ikut diperbarui saat GET /auth/me berubah tanpa menimpa isian yang sedang diketik.
+    values: { name: initial.name, email: initial.email, phone: initial.phone, bankName: initial.bankName, accountNumber: initial.accountNumber },
+    resetOptions: { keepDirtyValues: true },
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
+    <form
+      onSubmit={handleSubmit((v) => onSubmit(v, (f, message) => setError(f as keyof TenantProfileValues, { type: 'server', message })))}
+      noValidate className="flex flex-col gap-6">
       <Field id="name" label="Nama Lengkap" aside="Sesuai identitas KTP" error={errors.name?.message}>
         <input id="name" autoComplete="name" aria-invalid={Boolean(errors.name)} className={inputClass} {...register('name')} />
       </Field>
@@ -43,6 +47,8 @@ export function TenantProfileForm({ initial, onSubmit, onCancel }: ProfileFormPr
           <Field id="bankName" label="Nama Bank" error={errors.bankName?.message}>
             <div className="relative">
               <select id="bankName" className={selectClass} {...register('bankName')}>
+                <option value="">Pilih bank</option>
+                {initial.bankName && !BANKS.some((b) => b === initial.bankName) && <option>{initial.bankName}</option>}
                 {BANKS.map((b) => (
                   <option key={b}>{b}</option>
                 ))}
@@ -56,7 +62,7 @@ export function TenantProfileForm({ initial, onSubmit, onCancel }: ProfileFormPr
         </div>
       </div>
 
-      <FormActions onCancel={() => { reset(); onCancel(); }} submitting={isSubmitting} />
+      <FormActions onCancel={() => { reset(); onCancel(); }} submitting={isSubmitting || Boolean(saving)} />
     </form>
   );
 }

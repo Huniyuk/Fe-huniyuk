@@ -2,37 +2,57 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Icon } from '@iconify/react';
+import { toast } from 'sonner';
+import { handleFormError } from '@/shared/utils/error-handler';
 import { newPasswordSchema, type NewPasswordValues } from '@/features/account/schemas/profile.schema';
 import { Field } from '@/features/account/components/profile/FormField';
 import { inputClass } from '@/features/account/components/profile/field-styles';
+import { useChangePassword } from '@/features/account/hooks/useAccountMutations';
+import { isOtpRequired } from '@/features/account/utils/profile-errors';
 
 interface NewPasswordStepProps {
   onBack: () => void;
   onDone: () => void;
+  /** Sesi OTP kedaluwarsa → kembali ke langkah OTP. */
+  onOtpExpired: () => void;
 }
 
-/** Langkah 2: kata sandi baru. Belum ada endpoint ubah sandi di backend → simulasi sukses. */
-export function NewPasswordStep({ onBack, onDone }: NewPasswordStepProps) {
+/** Langkah 2: PUT /auth/change-password (setelah OTP terverifikasi). */
+export function NewPasswordStep({ onBack, onDone, onOtpExpired }: NewPasswordStepProps) {
   const [visible, setVisible] = useState(false);
+  const change = useChangePassword();
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    setError,
+    formState: { errors },
   } = useForm<NewPasswordValues>({
     resolver: zodResolver(newPasswordSchema),
-    defaultValues: { password: '', password_confirmation: '' },
+    defaultValues: { current_password: '', password: '', password_confirmation: '' },
   });
 
-  const submit = handleSubmit(async () => {
-    await new Promise((r) => setTimeout(r, 400));
-    onDone();
-  });
+  const submit = handleSubmit((values) =>
+    change.mutate(values, {
+      onSuccess: onDone,
+      onError: (error) => {
+        if (isOtpRequired(error)) {
+          toast.error('Sesi verifikasi berakhir. Masukkan kode OTP baru.');
+          onOtpExpired();
+          return;
+        }
+        handleFormError(error, setError, ['current_password', 'password', 'password_confirmation']);
+      },
+    }),
+  );
 
   const type = visible ? 'text' : 'password';
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <Field id="new-password" label="Kata Sandi Baru" hint="Min. 8 karakter, mengandung huruf besar & angka." error={errors.password?.message}>
+      <Field id="current-password" label="Kata Sandi Saat Ini" error={errors.current_password?.message}>
+        <input id="current-password" type={type} autoComplete="current-password" aria-invalid={Boolean(errors.current_password)} className={inputClass} {...register('current_password')} />
+      </Field>
+      <Field id="new-password" label="Kata Sandi Baru" hint="Minimal 8 karakter." error={errors.password?.message}>
         <div className="relative">
           <input id="new-password" type={type} autoComplete="new-password" aria-invalid={Boolean(errors.password)} className={`${inputClass} pr-11`} {...register('password')} />
           <button
@@ -53,9 +73,9 @@ export function NewPasswordStep({ onBack, onDone }: NewPasswordStepProps) {
         <button type="button" onClick={onBack} className="rounded-xl border border-line px-5 py-2.5 text-sm font-semibold text-ink hover:bg-surface-low">
           Kembali
         </button>
-        <button type="submit" disabled={isSubmitting} className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60">
+        <button type="submit" disabled={change.isPending} className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60">
           <Icon icon="material-symbols:lock-reset" className="size-4" aria-hidden="true" />
-          {isSubmitting ? 'Menyimpan…' : 'Simpan Kata Sandi'}
+          {change.isPending ? 'Menyimpan…' : 'Simpan Kata Sandi'}
         </button>
       </div>
     </form>

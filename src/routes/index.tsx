@@ -9,6 +9,7 @@ import { GuestOnly, RequireAuth } from '@/routes/guards';
 const LandingPage = lazy(() => import('@/pages/public/LandingPage').then((m) => ({ default: m.LandingPage })));
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
 const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
 const TenantDashboardPage = lazy(() =>
   import('@/pages/user/TenantDashboardPage').then((m) => ({ default: m.TenantDashboardPage })),
@@ -41,6 +42,7 @@ export function AppRoutes() {
         {/* Khusus tamu */}
         <Route path={PATHS.login} element={<GuestOnly><LoginPage /></GuestOnly>} />
         <Route path={PATHS.register} element={<GuestOnly><RegisterPage /></GuestOnly>} />
+        <Route path={PATHS.forgotPassword} element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
         {/* UI verifikasi OTP — backend belum punya endpoint-nya, jadi belum masuk alur daftar. */}
         <Route path={PATHS.verifyEmail} element={<GuestOnly><VerifyEmailPage /></GuestOnly>} />
 
