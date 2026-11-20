@@ -10,7 +10,7 @@ interface PasswordModalProps {
   open: boolean;
   /**
    * `password`: OTP → kata sandi baru (Figma PasswordModalContainer).
-   * `profile`: hanya OTP, syarat middleware `otp.verified` sebelum menyimpan profil.
+   * `profile`: hanya OTP, untuk ganti sandi dari form profil admin (middleware `otp.verified`).
    */
   purpose: Purpose;
   /** Tujuan pengiriman OTP yang ditampilkan (sudah disamarkan). */
@@ -21,7 +21,7 @@ interface PasswordModalProps {
 
 const COPY = {
   password: { title: 'Ubah Kata Sandi', steps: ['Verifikasi OTP', 'Kata Sandi Baru'] },
-  profile: { title: 'Verifikasi Keamanan', steps: ['Verifikasi OTP sebelum menyimpan profil'] },
+  profile: { title: 'Verifikasi Keamanan', steps: ['Verifikasi OTP sebelum mengganti kata sandi'] },
 } as const;
 
 /** Shell <dialog>. Isi hanya di-mount saat terbuka → state langkah otomatis ter-reset saat ditutup. */
@@ -88,7 +88,7 @@ function ModalBody({ purpose, destination, onClose, onSuccess }: Omit<PasswordMo
         <OtpStep
           destination={destination}
           onCancel={onClose}
-          verifyLabel={purpose === 'profile' ? 'Verifikasi & Simpan' : undefined}
+          verifyLabel={purpose === 'profile' ? 'Verifikasi & Ganti Sandi' : undefined}
           onVerified={() => (purpose === 'profile' ? onSuccess() : setStep(1))}
         />
       ) : (

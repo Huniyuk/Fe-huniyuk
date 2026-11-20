@@ -47,7 +47,7 @@ export function CtaSection() {
               Daftarkan Kos Gratis
             </Link>
             <a
-              href="https://wa.me/6281234567890"
+              href="https://wa.me/6283854985505"
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-white/15 px-6 py-4 text-lg font-semibold whitespace-nowrap text-white backdrop-blur-md transition hover:bg-white/25 xl:text-xl"

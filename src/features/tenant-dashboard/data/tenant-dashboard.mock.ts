@@ -97,10 +97,10 @@ export const room: RoomDetail = {
   ],
   manager: {
     initials: 'PB',
-    name: 'Pak Bambang (Pengelola Kos)',
-    phone: '+62 812-3456-7890',
+    name: 'Pak Bambull (Pengelola Kos)',
+    phone: '+62 38-5498-5505',
     hours: '08:00 - 21:00',
-    whatsapp: 'https://wa.me/6281234567890',
+    whatsapp: 'https://wa.me/6283854985505',
   },
 };
 

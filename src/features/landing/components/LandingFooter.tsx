@@ -3,7 +3,7 @@ import { Icon } from '@iconify/react';
 const contacts = [
   { icon: 'material-symbols:location-on-outline', label: 'Jl. Sudirman No. 45, Jakarta Selatan', href: undefined },
   { icon: 'material-symbols:mail-outline', label: 'halo@kospedia.id', href: 'mailto:halo@kospedia.id' },
-  { icon: 'material-symbols:chat-outline', label: '+62 812-3456-7890', href: 'https://wa.me/6281234567890' },
+  { icon: 'material-symbols:chat-outline', label: '+62 838-5498-5505', href: 'https://wa.me/6283854985505' },
 ];
 
 const quickLinks = ['Cari Kos Jakarta', 'Kos Jogja', 'Kos Bandung', 'Kos Surabaya', 'Syarat & Ketentuan', 'Kebijakan Privasi'];
