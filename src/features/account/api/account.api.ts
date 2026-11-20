@@ -3,7 +3,7 @@ import type { ChangePasswordPayload, MessageResponse, ProfilePayload } from '@/f
 
 /**
  * Endpoint akun (semua butuh token Sanctum).
- * PUT/POST /auth/profile dan PUT /auth/change-password dilindungi middleware `otp.verified`,
+ * PUT /auth/change-password dilindungi middleware `otp.verified` (edit profil tidak pakai OTP),
  * jadi wajib didahului POST /auth/otp/send → POST /auth/otp/verify.
  */
 export const accountApi = {
