@@ -2,6 +2,7 @@
 // saat tersedia, ganti dengan hook TanStack Query di folder api/ & hooks/ fitur ini.
 // Ikon memakai nama Iconify (mayoritas "material-symbols" sesuai desain Figma).
 import type { FooterLink, HeaderUser, NavItem } from '@/shared/components/layout/layout.type';
+import { PATHS } from '@/shared/config/paths';
 import type { ActivityItem, Bill, ImportantInfo, RoomDetail, StatItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 
 export const demoTenant: HeaderUser = {
@@ -11,9 +12,9 @@ export const demoTenant: HeaderUser = {
 };
 
 export const navItems: NavItem[] = [
-  { label: 'Kamar Saya', href: '#kamar', active: true },
+  { label: 'Kamar Saya', href: PATHS.tenant, active: true },
   { label: 'Tagihan & Pembayaran', href: '#tagihan' },
-  { label: 'Laporan & Keluhan', href: '#aktivitas' },
+  { label: 'Laporan & Keluhan', href: PATHS.tenantComplaints },
   { label: 'Bantuan', href: '#informasi' },
 ];
 
@@ -75,7 +76,7 @@ export const stats: StatItem[] = [
     value: '1 Laporan Diproses',
     valueSize: 'md',
     description: 'Perbaikan AC Kamar (Teknisi dijadwalkan)',
-    footer: { type: 'link', label: 'Lihat Detail Laporan', href: '#aktivitas', icon: 'material-symbols:open-in-new' },
+    footer: { type: 'link', label: 'Lihat Detail Laporan', href: PATHS.tenantComplaints, icon: 'material-symbols:open-in-new' },
   },
 ];
 

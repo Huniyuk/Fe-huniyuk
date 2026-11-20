@@ -6,6 +6,7 @@ export const PATHS = {
   verifyEmail: '/daftar/verifikasi',
   forgotPassword: '/lupa-sandi',
   tenant: '/penyewa',
+  tenantComplaints: '/penyewa/laporan',
   owner: '/pemilik',
   admin: '/admin',
   about: '/tentang',
