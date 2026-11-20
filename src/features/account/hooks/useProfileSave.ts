@@ -11,57 +11,51 @@ export type AnyProfileValues = TenantProfileValues | OwnerProfileValues | AdminP
 const hasPasswordChange = (v: AnyProfileValues): v is AdminProfileValues => 'newPassword' in v && Boolean(v.newPassword);
 
 /**
- * Simpan profil ke PUT /auth/profile. Backend mewajibkan OTP (middleware `otp.verified`):
- * simpan pertama di halaman ini → modal OTP dulu; bila server menolak karena OTP kedaluwarsa → modal OTP lagi,
- * lalu permintaan yang tertunda diulang otomatis setelah OTP terverifikasi.
+ * Simpan profil ke PUT /auth/profile — TANPA OTP.
+ * OTP hanya dipakai untuk mengganti kata sandi (PUT /auth/change-password, middleware `otp.verified`):
+ * bila form admin ikut mengisi kata sandi baru, modal OTP tampil dulu, lalu ganti sandi dijalankan otomatis.
  */
 export function useProfileSave(avatar: File | null) {
   const update = useUpdateProfile();
   const changePassword = useChangePassword();
   const [saved, setSaved] = useState(false);
   const [otpOpen, setOtpOpen] = useState(false);
-  const verified = useRef(false);
-  /** true selama percobaan simpan tepat setelah OTP lolos — mencegah loop modal OTP bila server tetap menolak. */
-  const justVerified = useRef(false);
   const pending = useRef<(() => Promise<void>) | null>(null);
+  /** true selama percobaan ganti sandi tepat setelah OTP lolos — mencegah loop modal OTP bila server tetap menolak. */
+  const justVerified = useRef(false);
 
-  const askOtp = (retry: () => Promise<void>) => {
-    verified.current = false;
-    pending.current = retry;
-    setOtpOpen(true);
+  const updateProfile = async (values: AnyProfileValues) => {
+    const payload = toProfilePayload(values);
+    await update.mutateAsync({ payload, avatar });
+    // Simpan langsung ke sesi agar data tidak "balik" saat pindah halaman,
+    // walau GET /auth/me belum/tidak mengirim field tsb. Respons /me nanti menimpa bila ada.
+    const user = useAuthStore.getState().user;
+    if (user) {
+      useAuthStore.getState().setUser({
+        ...user,
+        name: payload.name,
+        email: payload.email,
+        phone: payload.phone ?? null,
+        ...('bankName' in values && { bankName: payload.bank_name ?? null, accountNumber: payload.account_number ?? null }),
+        ...('businessName' in values && { businessName: payload.business_name ?? null, accountHolder: payload.account_holder ?? null }),
+      });
+    }
   };
 
-  const run = async (values: AnyProfileValues, setFieldError: FieldErrorSetter): Promise<void> => {
+  const updatePassword = async (values: AdminProfileValues, setFieldError: FieldErrorSetter): Promise<void> => {
     try {
-      const payload = toProfilePayload(values);
-      await update.mutateAsync({ payload, avatar });
-      // Simpan langsung ke sesi agar data tidak "balik" saat pindah halaman,
-      // walau GET /auth/me belum/tidak mengirim field tsb. Respons /me nanti menimpa bila ada.
-      const user = useAuthStore.getState().user;
-      if (user) {
-        useAuthStore.getState().setUser({
-          ...user,
-          name: payload.name,
-          email: payload.email,
-          phone: payload.phone ?? null,
-          ...('bankName' in values && { bankName: payload.bank_name ?? null, accountNumber: payload.account_number ?? null }),
-          ...('businessName' in values && { businessName: payload.business_name ?? null, accountHolder: payload.account_holder ?? null }),
-        });
-      }
-      if (hasPasswordChange(values)) {
-        await changePassword.mutateAsync({
-          current_password: values.currentPassword,
-          password: values.newPassword,
-          password_confirmation: values.newPassword,
-        });
-      }
+      await changePassword.mutateAsync({
+        current_password: values.currentPassword,
+        password: values.newPassword,
+        password_confirmation: values.newPassword,
+      });
       setSaved(true);
     } catch (error) {
-      if (isOtpRequired(error) && justVerified.current) {
-        // OTP baru saja lolos tapi server tetap menolak → jangan buka modal lagi, tampilkan alasannya.
-        toast.error(`Server menolak simpan profil: ${getErrorMessage(error)}`);
+      if (isOtpRequired(error) && !justVerified.current) {
+        pending.current = () => updatePassword(values, setFieldError);
+        setOtpOpen(true);
       } else if (isOtpRequired(error)) {
-        askOtp(() => run(values, setFieldError));
+        toast.error(`Server menolak ganti kata sandi: ${getErrorMessage(error)}`);
       } else {
         applyServerErrors(error, setFieldError, Object.keys(values));
       }
@@ -70,16 +64,27 @@ export function useProfileSave(avatar: File | null) {
     }
   };
 
-  const save = (values: AnyProfileValues, setFieldError: FieldErrorSetter): Promise<void> => {
-    if (!verified.current) {
-      askOtp(() => run(values, setFieldError));
-      return Promise.resolve();
+  const save = async (values: AnyProfileValues, setFieldError: FieldErrorSetter): Promise<void> => {
+    try {
+      await updateProfile(values);
+    } catch (error) {
+      if (isOtpRequired(error)) {
+        toast.error('Server masih meminta verifikasi OTP untuk menyimpan profil. Lepas middleware otp.verified dari route profile di backend.');
+      } else {
+        applyServerErrors(error, setFieldError, Object.keys(values));
+      }
+      return;
     }
-    return run(values, setFieldError);
+    if (!hasPasswordChange(values)) {
+      setSaved(true);
+      return;
+    }
+    // Ganti sandi wajib OTP → minta kode dulu, lalu lanjutkan otomatis.
+    pending.current = () => updatePassword(values, setFieldError);
+    setOtpOpen(true);
   };
 
   const onOtpVerified = () => {
-    verified.current = true;
     justVerified.current = true;
     setOtpOpen(false);
     const retry = pending.current;
@@ -90,6 +95,7 @@ export function useProfileSave(avatar: File | null) {
   const cancelOtp = () => {
     pending.current = null;
     setOtpOpen(false);
+    toast.info('Profil tersimpan, tetapi kata sandi belum diganti karena verifikasi OTP dibatalkan.');
   };
 
   return {

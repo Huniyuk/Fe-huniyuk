@@ -93,7 +93,7 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
         )}
       </div>
 
-      {/* OTP sebelum simpan profil (middleware otp.verified) */}
+      {/* OTP hanya untuk ganti sandi dari form profil admin; simpan profil biasa tanpa OTP */}
       <PasswordModal purpose="profile" open={profile.otpOpen} destination={destination} onClose={profile.cancelOtp} onSuccess={profile.onOtpVerified} />
 
       <PasswordModal

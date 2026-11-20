@@ -3,7 +3,7 @@ import { z } from 'zod';
 // Selain nama & email, field profil boleh dikosongkan (tidak semua user sudah mengisi data bank/HP).
 const optional = (schema: z.ZodString) => z.union([z.literal(''), schema]);
 
-const phone = optional(z.string().trim().regex(/^(\+62|62|0)[\s-]?8[0-9\s-]{7,14}$/, 'Gunakan format nomor Indonesia, mis. +62 812-xxxx.'));
+const phone = optional(z.string().trim().regex(/^(\+62|62|0)[\s-]?8[0-9\s-]{7,14}$/, 'Gunakan format nomor Indonesia, mis. +62 838-xxxx.'));
 
 const base = {
   name: z.string().trim().min(3, 'Nama lengkap minimal 3 karakter.'),

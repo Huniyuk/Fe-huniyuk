@@ -61,7 +61,7 @@ export function NewPasswordStep({ onBack, onDone, onOtpExpired }: NewPasswordSte
             aria-label={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
             className="absolute top-1/2 right-3 -translate-y-1/2 text-muted hover:text-ink"
           >
-            <Icon icon={visible ? 'material-symbols:visibility-off-outline' : 'material-symbols:visibility-outline'} className="size-5" aria-hidden="true" />
+            <Icon icon={visible ? 'material-symbols:visibility-outline' : 'material-symbols:visibility-off-outline'} className="size-5" aria-hidden="true" />
           </button>
         </div>
       </Field>

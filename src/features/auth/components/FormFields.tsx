@@ -46,7 +46,7 @@ export function PasswordInput(props: ComponentProps<'input'>) {
         className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-slate-600"
       >
         <Icon
-          icon={visible ? 'material-symbols:visibility-off-outline' : 'material-symbols:visibility-outline'}
+          icon={visible ? 'material-symbols:visibility-outline' : 'material-symbols:visibility-off-outline'}
           className="size-5"
           aria-hidden="true"
         />

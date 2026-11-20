@@ -9,7 +9,7 @@ export const contactSchema = z.object({
     .string()
     .trim()
     .min(1, 'Nomor handphone wajib diisi.')
-    .regex(/^(\+62|62|0)[\s-]?8[0-9\s-]{7,14}$/, 'Gunakan format nomor Indonesia, mis. 0812xxxx.'),
+    .regex(/^(\+62|62|0)[\s-]?8[0-9\s-]{7,14}$/, 'Gunakan format nomor Indonesia, mis. 0838xxxx.'),
   source: z.string(),
   message: z.string().trim().min(10, 'Pesan minimal 10 karakter.'),
 });
