@@ -23,8 +23,8 @@ export function RoomDetailCard({ room, className }: { room: RoomDetail; classNam
         className="p-5 sm:p-7"
       />
 
-      <div className="grid gap-6 px-5 pb-5 sm:px-7 sm:pb-6 md:grid-cols-12">
-        <figure className="relative self-start overflow-hidden rounded-xl md:col-span-5">
+      <div className="grid min-w-0 gap-6 px-5 pb-5 sm:px-7 sm:pb-6 md:grid-cols-12">
+        <figure className="relative min-w-0 self-start overflow-hidden rounded-xl md:col-span-5">
           <img src={room.photo} alt={room.photoAlt} className="h-60 w-full object-cover sm:h-72 md:h-[308px]" />
           <figcaption className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-lg bg-white/90 px-3 py-1.5 text-2xs font-semibold tracking-label text-ink shadow-xs backdrop-blur-md">
             <Icon icon="material-symbols:verified-outline" className="size-[18px] text-brand" aria-hidden="true" />
@@ -32,11 +32,11 @@ export function RoomDetailCard({ room, className }: { room: RoomDetail; classNam
           </figcaption>
         </figure>
 
-        <div className="flex flex-col justify-between gap-4 md:col-span-7">
+        <div className="flex min-w-0 flex-col justify-between gap-4 md:col-span-7">
           <div className="flex flex-col gap-1 md:pt-1.5">
             <p className="text-2xs font-bold tracking-eyebrow text-brand uppercase">{room.category}</p>
-            <h3 className="pt-1 text-xl font-semibold text-ink">{room.name}</h3>
-            <p className="flex items-start gap-1.5 text-sm text-muted">
+            <h3 className="break-words pt-1 text-xl font-semibold text-ink">{room.name}</h3>
+            <p className="flex min-w-0 items-start gap-1.5 break-words text-sm text-muted">
               <Icon icon="material-symbols:location-on-outline" className="mt-0.5 size-4 shrink-0 text-sage" aria-hidden="true" />
               {room.address}
             </p>
@@ -64,7 +64,7 @@ export function RoomDetailCard({ room, className }: { room: RoomDetail; classNam
               </span>
               <div className="min-w-0">
                 <h4 className="text-sm font-semibold tracking-button text-ink">{manager.name}</h4>
-                <p className="text-sm text-muted">
+                <p className="min-w-0 break-words text-sm text-muted">
                   {manager.phone} • Standby {manager.hours}
                 </p>
               </div>

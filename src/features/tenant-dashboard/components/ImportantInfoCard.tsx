@@ -45,11 +45,11 @@ interface InfoItemProps {
 
 function InfoItem({ icon, iconClassName, title, children }: InfoItemProps) {
   return (
-    <li className="flex items-start gap-3 rounded-xl bg-surface-low p-3.5">
+    <li className="flex min-w-0 items-start gap-3 rounded-xl bg-surface-low p-3.5">
       <Icon icon={icon} className={cn('mt-0.5 size-5 shrink-0', iconClassName)} aria-hidden="true" />
-      <div className="flex flex-col gap-0.5">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <h3 className="text-sm font-semibold tracking-button text-ink">{title}</h3>
-        <div className="text-sm text-muted">{children}</div>
+        <div className="min-w-0 break-words text-sm text-muted">{children}</div>
       </div>
     </li>
   );
@@ -68,7 +68,7 @@ export function ImportantInfoCard({ info, className }: { info: ImportantInfo; cl
             <Icon icon="material-symbols:wifi-password" className="size-6 shrink-0 text-brand" aria-hidden="true" />
             <div className="flex min-w-0 flex-col gap-1">
               <span className="text-2xs font-medium tracking-label text-muted">{wifi.label}</span>
-              <code className="truncate font-mono text-sm font-bold tracking-button text-ink">{wifi.ssid}</code>
+              <code className="min-w-0 break-words font-mono text-sm font-bold tracking-button text-ink">{wifi.ssid}</code>
             </div>
           </div>
           <CopyButton value={wifi.password} />
