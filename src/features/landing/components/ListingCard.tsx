@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { kosDetailPath } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import type { KosListing } from '@/features/landing/types/landing.type';
@@ -72,9 +74,9 @@ export function ListingCard({ listing }: { listing: KosListing }) {
             <span className="text-2xs font-medium tracking-label text-body">/ bln</span>
           </p>
         </div>
-        <a href="#" className="shrink-0 rounded-xl bg-brand px-4 py-2.5 text-xs leading-4 font-bold tracking-[0.02em] text-white transition hover:brightness-110">
+        <Link to={kosDetailPath(listing.id)} className="shrink-0 rounded-xl bg-brand px-4 py-2.5 text-xs leading-4 font-bold tracking-[0.02em] text-white transition hover:brightness-110">
           Lihat Detail
-        </a>
+        </Link>
       </div>
     </article>
   );

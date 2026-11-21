@@ -23,6 +23,7 @@ const AdminDashboardPage = lazy(() =>
 const AboutPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.ContactPage })));
 const FaqPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.FaqPage })));
+const KosDetailPage = lazy(() => import('@/pages/public/KosDetailPage').then((m) => ({ default: m.KosDetailPage })));
 const ProfilePage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.ProfilePage })));
 const ChangePasswordPage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.ChangePasswordPage })));
 const NotificationsPage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.NotificationsPage })));
@@ -38,6 +39,7 @@ export function AppRoutes() {
         <Route path={PATHS.about} element={<AboutPage />} />
         <Route path={PATHS.contact} element={<ContactPage />} />
         <Route path={PATHS.faq} element={<FaqPage />} />
+        <Route path={PATHS.kosDetail} element={<KosDetailPage />} />
 
         {/* Khusus tamu */}
         <Route path={PATHS.login} element={<GuestOnly><LoginPage /></GuestOnly>} />
