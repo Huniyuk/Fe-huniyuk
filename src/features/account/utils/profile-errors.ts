@@ -4,13 +4,8 @@ import type { ProfilePayload } from '@/features/account/types/account.type';
 
 export type FieldErrorSetter = (field: string, message: string) => void;
 
-/**
- * Middleware `otp.verified` menolak bila OTP belum/kedaluwarsa diverifikasi.
- * Route /auth/* tidak memakai middleware role, jadi 403 di sini = butuh OTP (423/428 juga diterima).
- */
 export const isOtpRequired = (error: unknown) => [403, 423, 428].includes(getErrorStatus(error));
 
-/** Nama field API → nama field form. Beberapa alias nomor HP disiapkan karena nama pastinya belum dikonfirmasi. */
 const API_TO_FORM: Record<string, string> = {
   name: 'name',
   email: 'email',
@@ -25,7 +20,6 @@ const API_TO_FORM: Record<string, string> = {
   password: 'newPassword',
 };
 
-/** 422 → error per field form; field yang tak ada di form (mis. avatar) → toast. Error lain → toast. */
 export function applyServerErrors(error: unknown, setFieldError: FieldErrorSetter, formFields: readonly string[]) {
   const validation = getValidationErrors(error);
   if (!validation) {
@@ -51,7 +45,6 @@ interface ProfileFormLike {
   accountHolder?: string;
 }
 
-/** Field opsional yang kosong tidak dikirim (agar tidak memicu validasi backend). */
 const filled = (v: string | undefined) => (v && v.trim() ? v.trim() : undefined);
 
 export function toProfilePayload(v: ProfileFormLike): ProfilePayload {

@@ -54,7 +54,6 @@ export function Header({ user, navItems, portalLabel = 'Tenant Portal', notifica
         </div>
       </div>
 
-      {/* Menu mobile: pencarian + navigasi grid 2 kolom (sesuai frame mobile di Figma) */}
       <div id="mobile-menu" hidden={!menuOpen} className="border-t border-surface-high px-4 pt-3 pb-4 sm:px-6 xl:hidden">
         <SearchField />
         <nav aria-label="Navigasi utama" className="mt-3 grid grid-cols-2 gap-2">

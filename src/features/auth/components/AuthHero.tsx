@@ -1,6 +1,5 @@
 import { Icon } from '@iconify/react';
 
-/** Panel foto kanan halaman auth (disembunyikan di bawah lg, sesuai frame mobile). */
 export function AuthHero() {
   return (
     <aside className="relative hidden overflow-hidden bg-slate-900 lg:col-span-7 lg:block" aria-hidden="true">

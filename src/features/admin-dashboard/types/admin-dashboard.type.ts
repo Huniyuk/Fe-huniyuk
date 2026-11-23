@@ -5,9 +5,7 @@ export interface AdminMetric {
   title: string;
   value: string;
   icon: string;
-  /** Kelas latar + warna kotak ikon. */
   iconClass: string;
-  /** Kelas blob dekoratif di pojok kanan atas. */
   glowClass: string;
   pill: { label: string; tone: BadgeTone; icon?: string; dot?: boolean };
   description: string;

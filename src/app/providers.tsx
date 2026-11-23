@@ -4,7 +4,6 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { queryClient } from '@/shared/config/query-client';
 
-/** Gulir ke atas setiap pindah halaman; bila ada #anchor, gulir ke elemen tsb (setelah halaman lazy dimuat). */
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -24,7 +23,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <BrowserRouter>
         <ScrollToTop />
         {children}
-        {/* Gaya toast mengikuti frame Figma "Container" (Toast Success/Warning/Error). */}
         <Toaster
           position="top-right"
           closeButton

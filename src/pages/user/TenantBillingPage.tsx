@@ -1,5 +1,5 @@
-import { TenantBillingView } from '@/features/tenant-billing';
+import { TagihanView } from '@/features/tagihan';
 
 export function TenantBillingPage() {
-  return <TenantBillingView />;
+  return <TagihanView />;
 }

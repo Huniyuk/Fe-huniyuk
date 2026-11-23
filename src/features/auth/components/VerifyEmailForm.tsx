@@ -7,10 +7,6 @@ import { OtpInput } from '@/features/auth/components/OtpInput';
 const LENGTH = 6;
 const RESEND_SECONDS = 60;
 
-/**
- * UI verifikasi OTP. Backend belum punya endpoint verifikasi/kirim ulang kode,
- * jadi submit belum memanggil API (lihat README).
- */
 export function VerifyEmailForm() {
   const { state } = useLocation();
   const email = (state as { email?: string } | null)?.email;

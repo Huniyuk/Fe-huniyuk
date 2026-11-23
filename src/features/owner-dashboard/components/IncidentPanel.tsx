@@ -14,7 +14,6 @@ type DialogState =
   | null;
 
 export function IncidentPanel({ incidents: initial, className }: { incidents: Incident[]; className?: string }) {
-  // State lokal sampai endpoint laporan tersedia (lalu ganti useMutation + invalidateQueries).
   const [incidents, setIncidents] = useState(initial);
   const [dialog, setDialog] = useState<DialogState>(null);
   const pending = incidents.filter((i) => !i.done).length;

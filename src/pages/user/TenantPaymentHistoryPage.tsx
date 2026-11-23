@@ -1,5 +1,5 @@
-import { TenantPaymentHistoryView } from '@/features/tenant-billing';
+import { RiwayatView } from '@/features/tagihan';
 
 export function TenantPaymentHistoryPage() {
-  return <TenantPaymentHistoryView />;
+  return <RiwayatView />;
 }

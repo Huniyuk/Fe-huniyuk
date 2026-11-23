@@ -24,7 +24,6 @@ export const testimonials: Testimonial[] = [
   },
 ];
 
-// Pertanyaan dari desain Figma. Jawaban belum ada di desain — draf, silakan disesuaikan tim.
 export const faqs: FaqItem[] = [
   {
     question: 'Apakah ada biaya tambahan untuk memesan kos di KosPedia?',

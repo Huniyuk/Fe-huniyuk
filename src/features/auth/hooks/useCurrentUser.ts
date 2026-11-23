@@ -3,7 +3,6 @@ import { authApi } from '@/features/auth/api/auth.api';
 import { authKeys } from '@/features/auth/api/auth.keys';
 import { useAuthStore } from '@/shared/stores/auth.store';
 
-/** Data user login dari GET /auth/me; hanya jalan bila ada token. Hasilnya disinkronkan ke store. */
 export function useCurrentUser() {
   const token = useAuthStore((s) => s.token);
   return useQuery({

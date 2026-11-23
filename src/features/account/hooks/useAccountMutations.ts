@@ -11,7 +11,6 @@ export function useVerifySecurityOtp() {
   return useMutation({ mutationFn: (otp: string) => accountApi.verifySecurityOtp(otp) });
 }
 
-/** Setelah profil tersimpan, GET /auth/me di-refresh agar header & store ikut berubah. */
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
   return useMutation({

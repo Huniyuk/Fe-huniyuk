@@ -3,18 +3,15 @@ import type { ReactNode } from 'react';
 interface WelcomeBannerProps {
   title: string;
   description: ReactNode;
-  /** Tombol/aksi di kanan banner (opsional). */
   actions?: ReactNode;
 }
 
-/** Banner sambutan gradasi hijau di atas dashboard (dipakai penyewa & pemilik). */
 export function WelcomeBanner({ title, description, actions }: WelcomeBannerProps) {
   return (
     <section
       aria-labelledby="welcome-title"
       className="relative overflow-hidden rounded-2xl bg-[linear-gradient(173deg,var(--color-brand-green)_0%,var(--color-mint-bright)_100%)] lg:h-36"
     >
-      {/* Ornamen dekoratif dari Figma */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute -top-12 -right-12 size-[257px] rounded-full bg-white/10 blur-[32px]" />
         <div className="absolute right-1/4 bottom-[-81px] left-[55.65%] h-[193px]">

@@ -1,5 +1,5 @@
-import { TenantCreateComplaintView } from '@/features/tenant-complaint';
+import { LaporanFormView } from '@/features/laporan-kerusakan';
 
 export function TenantCreateComplaintPage() {
-  return <TenantCreateComplaintView />;
+  return <LaporanFormView />;
 }

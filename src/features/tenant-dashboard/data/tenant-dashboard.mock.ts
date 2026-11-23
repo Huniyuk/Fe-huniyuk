@@ -1,8 +1,5 @@
-// Data contoh Dashboard Penyewa. Backend belum punya endpoint kos/kamar/tagihan;
-// saat tersedia, ganti dengan hook TanStack Query di folder api/ & hooks/ fitur ini.
-// Ikon memakai nama Iconify (mayoritas "material-symbols" sesuai desain Figma).
-import type { FooterLink, HeaderUser, NavItem } from '@/shared/components/layout/layout.type';
 import { PATHS } from '@/shared/config/paths';
+import type { FooterLink, HeaderUser, NavItem } from '@/shared/components/layout/layout.type';
 import type { ActivityItem, Bill, ImportantInfo, RoomDetail, StatItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 
 export const demoTenant: HeaderUser = {
@@ -65,7 +62,7 @@ export const stats: StatItem[] = [
     valueSize: 'lg',
     highlight: true,
     description: 'Sewa Juni + Listrik & Air (Due in 5 days)',
-    footer: { type: 'link', label: 'Bayar Sekarang', href: '#tagihan', icon: 'material-symbols:arrow-forward', bold: true },
+    footer: { type: 'link', label: 'Bayar Sekarang', href: PATHS.tenantBilling, icon: 'material-symbols:arrow-forward', bold: true },
   },
   {
     id: 'ticket',
@@ -140,7 +137,6 @@ export const importantInfo: ImportantInfo = {
   wifi: {
     label: 'Wi-Fi LT 2 (5G)',
     ssid: 'GriyaHarmoni_L2',
-    // TODO: ganti dengan sandi Wi-Fi asli (atau ambil dari API).
     password: 'GANTI_DENGAN_SANDI_WIFI',
   },
   guestHours: {

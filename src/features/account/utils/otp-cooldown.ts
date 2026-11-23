@@ -2,8 +2,6 @@ import axios from 'axios';
 
 const DEFAULT_SECONDS = 60;
 
-// Disimpan di level modul (bukan state komponen) supaya membuka-tutup modal OTP
-// tidak meminta kode baru setiap kali — backend membatasi POST /auth/otp/send (429).
 let cooldownUntil = 0;
 
 export const otpCooldown = {
@@ -18,7 +16,6 @@ export const otpCooldown = {
 
 export const isTooManyRequests = (error: unknown) => axios.isAxiosError(error) && error.response?.status === 429;
 
-/** Detik tunggu dari header Retry-After (bila diekspos CORS), default 60. */
 export function retryAfterSeconds(error: unknown): number {
   if (!axios.isAxiosError(error)) return DEFAULT_SECONDS;
   const raw: unknown = error.response?.headers['retry-after'];

@@ -8,7 +8,6 @@ export interface SessionUser {
   email: string;
   role: Role | null;
   avatarUrl: string | null;
-  // Data profil tambahan dari GET /auth/me. `undefined` = server tidak mengirim field tsb.
   phone?: string | null;
   businessName?: string | null;
   bankName?: string | null;
@@ -27,14 +26,12 @@ interface AuthState {
   clear: () => void;
 }
 
-/** Sesi login (token Sanctum + user), disimpan di localStorage. */
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       token: null,
       user: null,
       setSession: (token, user) => set({ token, user }),
-      // Field profil yang tidak dikirim server (undefined) mempertahankan nilai sebelumnya.
       setUser: (user) => set((state) => ({ user: state.user?.id === user.id ? { ...state.user, ...definedOnly(user) } : user })),
       clear: () => set({ token: null, user: null }),
     }),

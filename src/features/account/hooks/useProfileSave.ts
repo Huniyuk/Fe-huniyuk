@@ -10,25 +10,17 @@ export type AnyProfileValues = TenantProfileValues | OwnerProfileValues | AdminP
 
 const hasPasswordChange = (v: AnyProfileValues): v is AdminProfileValues => 'newPassword' in v && Boolean(v.newPassword);
 
-/**
- * Simpan profil ke PUT /auth/profile — TANPA OTP.
- * OTP hanya dipakai untuk mengganti kata sandi (PUT /auth/change-password, middleware `otp.verified`):
- * bila form admin ikut mengisi kata sandi baru, modal OTP tampil dulu, lalu ganti sandi dijalankan otomatis.
- */
 export function useProfileSave(avatar: File | null) {
   const update = useUpdateProfile();
   const changePassword = useChangePassword();
   const [saved, setSaved] = useState(false);
   const [otpOpen, setOtpOpen] = useState(false);
   const pending = useRef<(() => Promise<void>) | null>(null);
-  /** true selama percobaan ganti sandi tepat setelah OTP lolos — mencegah loop modal OTP bila server tetap menolak. */
   const justVerified = useRef(false);
 
   const updateProfile = async (values: AnyProfileValues) => {
     const payload = toProfilePayload(values);
     await update.mutateAsync({ payload, avatar });
-    // Simpan langsung ke sesi agar data tidak "balik" saat pindah halaman,
-    // walau GET /auth/me belum/tidak mengirim field tsb. Respons /me nanti menimpa bila ada.
     const user = useAuthStore.getState().user;
     if (user) {
       useAuthStore.getState().setUser({
@@ -79,7 +71,6 @@ export function useProfileSave(avatar: File | null) {
       setSaved(true);
       return;
     }
-    // Ganti sandi wajib OTP → minta kode dulu, lalu lanjutkan otomatis.
     pending.current = () => updatePassword(values, setFieldError);
     setOtpOpen(true);
   };

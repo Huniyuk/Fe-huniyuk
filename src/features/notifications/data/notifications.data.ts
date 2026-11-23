@@ -1,4 +1,3 @@
-// Data contoh dari frame Figma "Notifikasi" (1123:868). Backend belum punya endpoint notifikasi.
 export type NotificationCategory = 'billing' | 'room' | 'report' | 'promo' | 'security';
 export type NotificationGroup = 'today' | 'yesterday' | 'week';
 
@@ -17,7 +16,6 @@ export interface AppNotification {
   title: string;
   time: string;
   body: string;
-  /** Potongan teks yang ditebalkan di dalam body. */
   highlight?: string;
   footnote?: string;
   read: boolean;

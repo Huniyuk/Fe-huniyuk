@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { getErrorMessage, getValidationErrors, notifyApiError } from '@/shared/utils/error-handler';
 import { useSendSecurityOtp, useVerifySecurityOtp } from '@/features/account/hooks/useAccountMutations';
 import { isTooManyRequests, otpCooldown, retryAfterSeconds } from '@/features/account/utils/otp-cooldown';
+import { OtpNotice, type OtpNoticeState } from '@/features/account/components/password/OtpNotice';
+import { OtpDigits } from '@/features/account/components/password/OtpDigits';
 
 const LENGTH = 6;
-
-type Notice = { kind: 'sending' } | { kind: 'sent'; text: string | null } | { kind: 'reused' } | { kind: 'throttled' } | { kind: 'error' };
+const emptyDigits = () => Array<string>(LENGTH).fill('');
 
 interface OtpStepProps {
   destination: string;
@@ -16,12 +17,10 @@ interface OtpStepProps {
   verifyLabel?: string;
 }
 
-/** Langkah OTP keamanan: POST /auth/otp/send saat dibuka, lalu POST /auth/otp/verify. */
 export function OtpStep({ destination, onCancel, onVerified, verifyLabel = 'Verifikasi & Lanjut' }: OtpStepProps) {
-  const [digits, setDigits] = useState<string[]>(() => Array<string>(LENGTH).fill(''));
-  // Kode masih "hangat" (dikirim < 60 dtk lalu) → pakai kode itu, jangan minta baru.
+  const [digits, setDigits] = useState<string[]>(emptyDigits);
   const [seconds, setSeconds] = useState(() => otpCooldown.remaining());
-  const [notice, setNotice] = useState<Notice>(() => (otpCooldown.remaining() > 0 ? { kind: 'reused' } : { kind: 'sending' }));
+  const [notice, setNotice] = useState<OtpNoticeState>(() => (otpCooldown.remaining() > 0 ? { kind: 'reused' } : { kind: 'sending' }));
   const [error, setError] = useState<string | null>(null);
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const sentOnce = useRef(false);
@@ -38,7 +37,6 @@ export function OtpStep({ destination, onCancel, onVerified, verifyLabel = 'Veri
       },
       onError: (err) => {
         if (isTooManyRequests(err)) {
-          // Dibatasi backend: kode sebelumnya biasanya masih berlaku, tunggu sebelum kirim ulang.
           setSeconds(otpCooldown.start(retryAfterSeconds(err)));
           setNotice({ kind: 'throttled' });
           return;
@@ -49,7 +47,6 @@ export function OtpStep({ destination, onCancel, onVerified, verifyLabel = 'Veri
     });
   };
 
-  // Kirim OTP sekali saat langkah ini muncul — kecuali masih dalam jeda kirim ulang.
   useEffect(() => {
     if (sentOnce.current || otpCooldown.remaining() > 0) return;
     sentOnce.current = true;
@@ -62,27 +59,6 @@ export function OtpStep({ destination, onCancel, onVerified, verifyLabel = 'Veri
     const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
     return () => clearTimeout(t);
   }, [seconds]);
-
-  const onChange = (i: number, raw: string) => {
-    const v = raw.replace(/\D/g, '').slice(-1);
-    setError(null);
-    setDigits((d) => d.map((x, j) => (j === i ? v : x)));
-    if (v && i < LENGTH - 1) refs.current[i + 1]?.focus();
-  };
-
-  const onKeyDown = (i: number, e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !digits[i] && i > 0) refs.current[i - 1]?.focus();
-    if (e.key === 'ArrowLeft' && i > 0) refs.current[i - 1]?.focus();
-    if (e.key === 'ArrowRight' && i < LENGTH - 1) refs.current[i + 1]?.focus();
-  };
-
-  const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, LENGTH);
-    if (!pasted) return;
-    e.preventDefault();
-    setDigits(Array.from({ length: LENGTH }, (_, i) => pasted[i] ?? ''));
-    refs.current[Math.min(pasted.length, LENGTH - 1)]?.focus();
-  };
 
   const submit = () => {
     const otp = digits.join('');
@@ -101,47 +77,18 @@ export function OtpStep({ destination, onCancel, onVerified, verifyLabel = 'Veri
   };
 
   const resend = () => {
-    setDigits(Array<string>(LENGTH).fill(''));
+    setDigits(emptyDigits());
     setError(null);
     refs.current[0]?.focus();
     sendOtp((message) => toast.success(message ?? 'Kode verifikasi baru telah dikirim.'));
   };
-
-  const noticeText = {
-    sending: 'Mengirim kode verifikasi…',
-    sent:
-      notice.kind === 'sent' && notice.text ? (
-        notice.text
-      ) : (
-        <>
-          Kode OTP 6 digit telah dikirim ke <strong className="font-semibold text-ink">{destination}</strong>.
-        </>
-      ),
-    reused: (
-      <>
-        Kode OTP sudah dikirim ke <strong className="font-semibold text-ink">{destination}</strong> beberapa saat lalu. Masukkan kode tersebut.
-      </>
-    ),
-    throttled: 'Terlalu sering meminta kode. Gunakan kode OTP terakhir di email Anda, atau kirim ulang setelah hitungan mundur selesai.',
-    error: 'Kode belum terkirim. Tekan "Kirim Ulang Kode" untuk mencoba lagi.',
-  }[notice.kind];
 
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
   const ss = String(seconds % 60).padStart(2, '0');
 
   return (
     <div className="flex flex-col gap-5">
-      <div
-        className={`flex gap-3 rounded-2xl border p-4 ${notice.kind === 'throttled' || notice.kind === 'error' ? 'border-amber-300 bg-amber-50' : 'border-brand/15 bg-brand/5'}`}
-        aria-live="polite"
-      >
-        <Icon
-          icon={notice.kind === 'sending' ? 'material-symbols:progress-activity' : notice.kind === 'throttled' ? 'material-symbols:hourglass-top' : 'material-symbols:sms-outline'}
-          className={`mt-0.5 size-5 shrink-0 ${notice.kind === 'throttled' || notice.kind === 'error' ? 'text-amber-700' : 'text-brand'} ${notice.kind === 'sending' ? 'animate-spin' : ''}`}
-          aria-hidden="true"
-        />
-        <p className="text-sm leading-5 text-body">{noticeText}</p>
-      </div>
+      <OtpNotice notice={notice} destination={destination} />
 
       <fieldset className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
@@ -151,27 +98,15 @@ export function OtpStep({ destination, onCancel, onVerified, verifyLabel = 'Veri
             {mm}:{ss}
           </span>
         </div>
-        <div className="grid grid-cols-6 gap-2 sm:gap-3">
-          {digits.map((d, i) => (
-            <input
-              key={i}
-              ref={(el) => {
-                refs.current[i] = el;
-              }}
-              value={d}
-              onChange={(e) => onChange(i, e.target.value)}
-              onKeyDown={(e) => onKeyDown(i, e)}
-              onPaste={onPaste}
-              inputMode="numeric"
-              data-autofocus={i === 0 ? true : undefined}
-              autoComplete={i === 0 ? 'one-time-code' : 'off'}
-              maxLength={1}
-              aria-label={`Digit ke-${i + 1}`}
-              aria-invalid={Boolean(error)}
-              className="h-14 w-full rounded-xl border border-line bg-white text-center text-xl font-bold text-ink outline-none transition focus:border-brand focus:ring-3 focus:ring-brand/15 aria-invalid:border-danger"
-            />
-          ))}
-        </div>
+        <OtpDigits
+          digits={digits}
+          inputsRef={refs}
+          invalid={Boolean(error)}
+          onDigitsChange={(next) => {
+            setError(null);
+            setDigits(next);
+          }}
+        />
         {error && (
           <p role="alert" className="text-xs font-medium text-danger">
             {error}

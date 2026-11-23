@@ -5,7 +5,6 @@ export interface NavLink {
 
 export interface HeroMetric {
   icon: string;
-  /** Kelas latar kotak ikon. */
   tone: string;
   value: string;
   label: string;
@@ -61,10 +60,8 @@ export interface KosCategory {
   name: string;
   description: string;
   icon: string;
-  /** Kelas latar kotak ikon. */
   tone: string;
   count: string;
   priceFrom: string;
-  /** Warna aksen harga & tombol panah. */
   accent: 'brand' | 'green';
 }

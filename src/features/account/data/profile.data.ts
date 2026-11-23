@@ -1,7 +1,5 @@
 import { ROLES, type Role } from '@/shared/types/role.type';
 
-// Pilihan bank & ringkasan header profil (badge/meta contoh dari frame Figma "Edit Profil user/Owner/Admin").
-// Nilai form sendiri diambil dari data user server (GET /auth/me).
 export const BANKS = [
   'BCA (Bank Central Asia)',
   'Bank Mandiri',

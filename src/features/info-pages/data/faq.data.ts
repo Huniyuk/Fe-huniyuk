@@ -1,5 +1,3 @@
-// Pertanyaan & kategori dari frame Figma "FAQ". Jawaban belum ada di desain (accordion tertutup) —
-// draf berikut konsisten dengan klaim di halaman lain; silakan disesuaikan tim.
 export interface FaqEntry {
   category: string;
   question: string;

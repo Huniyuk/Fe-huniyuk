@@ -18,7 +18,6 @@ function ErrorText({ message }: { message?: string }) {
   );
 }
 
-/** Form "Kontak Kami". Backend belum punya endpoint kontak → submit hanya menampilkan konfirmasi. */
 export function ContactForm() {
   const [sent, setSent] = useState(false);
   const {

@@ -1,5 +1,3 @@
-// Data contoh Dashboard Pemilik (dari desain Figma). Backend belum punya endpoint
-// properti/kamar/laporan; ganti dengan hook TanStack Query saat tersedia.
 import type { FooterLink, HeaderUser, NavItem } from '@/shared/components/layout/layout.type';
 import type { Incident, Movement, OwnerStat } from '@/features/owner-dashboard/types/owner-dashboard.type';
 

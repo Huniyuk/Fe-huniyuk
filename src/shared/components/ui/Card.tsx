@@ -17,7 +17,6 @@ interface CardHeaderProps {
   className?: string;
 }
 
-/** Judul kartu: kotak ikon + judul (+ subjudul) dan slot aksi di kanan. */
 export function CardHeader({ icon, tone, size = 'md', title, subtitle, action, titleId, className }: CardHeaderProps) {
   return (
     <div className={cn('flex flex-wrap items-center justify-between gap-3', className)}>

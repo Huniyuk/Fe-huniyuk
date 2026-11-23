@@ -4,20 +4,16 @@ import { cn } from '@/shared/utils/cn';
 
 interface SectionHeadingProps {
   eyebrow: string;
-  /** Gaya label kecil di atas judul (beda per section di desain). */
   eyebrowStyle?: 'icon' | 'pill' | 'text';
   icon?: string;
   title: string;
   description?: ReactNode;
-  /** Elemen di kanan (mis. link "Lihat Semua"). */
   action?: ReactNode;
   align?: 'left' | 'center';
   id?: string;
-  /** Untuk section berlatar gelap. */
   inverted?: boolean;
 }
 
-/** Judul section landing: label kecil + judul 32px + deskripsi. */
 export function SectionHeading({
   eyebrow,
   eyebrowStyle = 'icon',
@@ -66,7 +62,6 @@ export function SectionHeading({
   );
 }
 
-/** Link teks dengan panah, mis. "Lihat Semua Kategori →". */
 export function ArrowLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a href={href} className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold tracking-button text-brand hover:underline">

@@ -5,19 +5,13 @@ import { cn } from '@/shared/utils/cn';
 interface ActionDialogProps {
   open: boolean;
   onClose: () => void;
-  /** Path ilustrasi (public/images/illustrations). */
   illustration?: string;
   title: string;
   description: ReactNode;
-  /** Tombol aksi di bawah. */
   children: ReactNode;
   className?: string;
 }
 
-/**
- * Popup aksi (desain Figma: Hapus, Berhasil, dll). Memakai <dialog> native:
- * Esc, fokus keyboard, dan backdrop sudah ditangani browser.
- */
 export function ActionDialog({ open, onClose, illustration, title, description, children, className }: ActionDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -33,7 +27,6 @@ export function ActionDialog({ open, onClose, illustration, title, description, 
       ref={ref}
       onClose={onClose}
       onClick={(e) => {
-        // Klik di backdrop (di luar kotak) menutup dialog.
         if (e.target === e.currentTarget) onClose();
       }}
       aria-labelledby="action-dialog-title"

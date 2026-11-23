@@ -17,14 +17,11 @@ interface ProfileHeaderCardProps {
   email: string;
   avatarUrl: string | null;
   summary: ProfileSummary;
-  /** File foto baru (null = batal/hapus pilihan). Diunggah bersama simpan profil. */
   onFileChange: (file: File | null) => void;
 }
 
-/** Bagian atas kartu profil: foto + identitas + tombol unggah/hapus foto (pratinjau sebelum disimpan). */
 export function ProfileHeaderCard({ name, email, avatarUrl, summary, onFileChange }: ProfileHeaderCardProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  // Pratinjau file yang baru dipilih; selain itu tampilkan foto dari server (ikut berubah saat /auth/me diperbarui).
   const [preview, setPreview] = useState<string | null>(null);
   const photo = preview ?? avatarUrl;
 
@@ -94,7 +91,6 @@ export function ProfileHeaderCard({ name, email, avatarUrl, summary, onFileChang
           </button>
           <button
             type="button"
-            // Belum ada endpoint hapus foto di backend → hanya membatalkan foto yang baru dipilih.
             disabled={!preview}
             title={preview ? undefined : 'Hanya untuk membatalkan foto yang baru dipilih'}
             onClick={() => {
