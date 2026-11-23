@@ -3,7 +3,6 @@ import { NavLink } from 'react-router-dom';
 import { cn } from '@/shared/utils/cn';
 import { PATHS } from '@/shared/config/paths';
 
-/** Tab "Masuk" / "Daftar Akun Baru" — masing-masing link ke rute sendiri. */
 export function AuthTabs() {
   const tab = ({ isActive }: { isActive: boolean }) =>
     cn(

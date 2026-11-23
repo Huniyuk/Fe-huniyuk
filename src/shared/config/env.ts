@@ -1,5 +1,3 @@
-// SOP 7A: semua akses import.meta.env.VITE_* terpusat di file ini.
-
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
 
 if (!apiBaseUrl) {

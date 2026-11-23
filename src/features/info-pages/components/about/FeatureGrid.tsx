@@ -12,7 +12,6 @@ interface FeatureGridProps {
   tinted?: boolean;
 }
 
-/** Grid 4 kartu — dipakai section "Nilai-Nilai Inti" dan "Kenapa Memilih HuniYuk". */
 export function FeatureGrid({ id, eyebrow, title, description, items, tinted }: FeatureGridProps) {
   return (
     <section aria-labelledby={id} className={cn('px-4 py-16 sm:px-6 lg:px-10', tinted && 'bg-surface-low')}>

@@ -21,7 +21,6 @@ export interface OwnerStat {
   badge: Pill;
   label: string;
   value: string;
-  /** Kelas warna nilai (default text-ink). */
   valueClass?: string;
   note: string;
   noteIcon?: string;
@@ -32,14 +31,12 @@ export interface ActionButton {
   label: string;
   variant: 'primary' | 'green' | 'secondary' | 'danger' | 'sage';
   icon?: string;
-  /** Aksi yang memicu popup (lihat IncidentPanel). */
   intent?: 'reject' | 'assign';
 }
 
 export interface Incident {
   id: string;
   icon: string;
-  /** Kelas latar + warna ikon bulat. */
   iconClass: string;
   room: string;
   tenant: string;

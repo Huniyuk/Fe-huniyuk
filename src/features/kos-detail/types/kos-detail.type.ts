@@ -1,7 +1,21 @@
+export interface KosDetailApi {
+  id: string;
+  nama_kost: string | null;
+  jumlah_kamar: number | null;
+  status_kamar: string | null;
+  harga: number | string | null;
+  alamat: string | null;
+  deskripsi: string | null;
+  status_verifikasi: string | null;
+  catatan_admin: string | null;
+  foto_kost: string | null;
+  kategori: { nama_kategori: string | null } | null;
+  fasilitas: { nama_fasilitas: string[] | string | null } | null;
+}
+
 export interface KosPhoto {
   src: string;
   alt: string;
-  /** Label kecil di pojok foto (mis. "Kamar Mandi Dalam"). */
   caption?: string;
 }
 
@@ -20,7 +34,6 @@ export interface KosOwner {
   responseTime: string;
   satisfaction: string;
   avatar: string;
-  /** Nomor WhatsApp format internasional tanpa "+", mis. 6281234567890. */
   whatsapp: string;
   online: boolean;
 }
@@ -28,7 +41,7 @@ export interface KosOwner {
 export interface IconItem {
   icon: string;
   title: string;
-  description: string;
+  description?: string;
 }
 
 export interface RoomSpec {
@@ -40,49 +53,36 @@ export interface RoomSpec {
 export type RuleTone = 'mint' | 'amber' | 'red' | 'indigo';
 
 export interface HouseRule extends IconItem {
+  description: string;
   tone: RuleTone;
-}
-
-export interface NearbyPlace {
-  label: string;
-  value: string;
 }
 
 export interface KosDetail {
   id: string;
   name: string;
-  roomName: string;
-  breadcrumb: string[];
-  photos: KosPhoto[];
-  totalPhotos: number;
-  chips: KosChip[];
   address: string;
-  rating: number;
-  reviews: number;
-  verifiedLabel: string;
-  owner: KosOwner;
+  description: string | null;
+  photos: KosPhoto[];
+  chips: KosChip[];
+  verified: boolean;
   specs: RoomSpec[];
   facilities: IconItem[];
+  owner?: KosOwner;
   rules: HouseRule[];
   location: {
-    area: string;
-    /** Kueri peta (alamat lengkap). */
     mapQuery: string;
-    highlight: string;
-    nearby: NearbyPlace[];
   };
   pricing: {
     monthly: number;
-    original: number;
     deposit: number;
-    promoLabel: string;
     maxOccupants: number;
+    original?: number;
+    promoLabel?: string;
   };
 }
 
 export interface RentDuration {
   months: number;
   label: string;
-  /** 0.05 = diskon 5%. */
   discount: number;
 }

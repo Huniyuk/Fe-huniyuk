@@ -2,7 +2,6 @@ import { PATHS } from '@/shared/config/paths';
 import { ROLES, type Role } from '@/shared/types/role.type';
 import type { NavItem } from '@/shared/components/layout/layout.type';
 
-/** Navigasi header & label portal per role (dipakai dashboard dan halaman akun/info). */
 export const ROLE_NAV: Record<Role, { portalLabel: string; roleBadge?: string; items: NavItem[] }> = {
   [ROLES.USER]: {
     portalLabel: 'Tenant Portal',

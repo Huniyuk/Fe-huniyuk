@@ -13,7 +13,6 @@ const FOOTER_LINKS = [
   { label: 'Kontak Darurat Kos', href: '/kontak' },
 ];
 
-/** Kerangka halaman untuk user login: header sesuai role + konten + footer. */
 export function AppShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();

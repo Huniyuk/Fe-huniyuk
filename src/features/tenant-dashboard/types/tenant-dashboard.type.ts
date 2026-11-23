@@ -20,7 +20,6 @@ export interface StatItem {
   badge?: StatBadge;
   meta?: string;
   label: string;
-  /** Teks nilai, atau `amount` (rupiah) bila nilainya uang. */
   value?: string;
   amount?: number;
   valueSize: 'md' | 'lg';

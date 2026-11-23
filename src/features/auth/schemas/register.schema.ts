@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { ROLES } from '@/shared/types/role.type';
 
-// Aturan mengikuti validasi backend (POST /api/auth/register).
 export const registerSchema = z
   .object({
     role: z.enum([ROLES.USER, ROLES.OWNER]),

@@ -1,21 +1,23 @@
 import { useEffect, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { PATHS } from '@/shared/config/paths';
 import { useAuthStore } from '@/shared/stores/auth.store';
+import { cn } from '@/shared/utils/cn';
+import { getErrorMessage } from '@/shared/utils/error-handler';
 import { AppShell } from '@/features/account';
 import { LandingHeader, landingNavLinks } from '@/features/landing';
 import { KosDetailFooter } from '@/features/kos-detail/components/KosDetailFooter';
 import { PhotoGallery } from '@/features/kos-detail/components/PhotoGallery';
 import { KosSummaryCard } from '@/features/kos-detail/components/KosSummaryCard';
 import { OwnerCard } from '@/features/kos-detail/components/OwnerCard';
-import { FacilityList, HouseRules, RoomSpecs } from '@/features/kos-detail/components/RoomSections';
+import { FacilityList, HouseRules, KosDescription, RoomSpecs } from '@/features/kos-detail/components/RoomSections';
 import { LocationSection } from '@/features/kos-detail/components/LocationSection';
 import { BookingCard } from '@/features/kos-detail/components/booking/BookingCard';
 import { MobileBookingBar } from '@/features/kos-detail/components/booking/MobileBookingBar';
-import { kosDetailMock } from '@/features/kos-detail/data/kos-detail.mock';
+import { useKosDetail } from '@/features/kos-detail/hooks/useKosDetail';
+import type { KosDetail } from '@/features/kos-detail/types/kos-detail.type';
 
-/** Footer + spacer setinggi bar harga mobile agar footer tidak tertutup. */
 const footer = (
   <>
     <KosDetailFooter />
@@ -23,7 +25,6 @@ const footer = (
   </>
 );
 
-/** Tamu → header landing; sudah login → header portal sesuai role (sama seperti halaman info). */
 function DetailLayout({ children }: { children: ReactNode }) {
   const loggedIn = useAuthStore((s) => Boolean(s.token && s.user));
   if (loggedIn) return <AppShell footer={footer}>{children}</AppShell>;
@@ -36,53 +37,76 @@ function DetailLayout({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * Halaman Detail Kamar Kos (Figma 1324:66).
- * Sementara semua id kos memakai data contoh — ganti dengan query API katalog saat endpoint tersedia.
- */
-export function KosDetailView() {
-  const kos = kosDetailMock;
+const container = 'mx-auto flex max-w-[1120px] flex-col gap-6 px-4 pt-6 pb-16 sm:px-6 lg:gap-7 lg:px-0 lg:pt-10 lg:pb-24';
+
+function StatusMessage({ icon, title, description, action }: { icon: string; title: string; description: string; action?: ReactNode }) {
+  return (
+    <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-24 text-center">
+      <Icon icon={icon} className="size-12 text-brand" aria-hidden="true" />
+      <h1 className="text-xl font-bold text-ink">{title}</h1>
+      <p className="text-sm text-body">{description}</p>
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
+        {action}
+        <Link to={PATHS.home} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface-low">
+          Kembali ke Beranda
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function DetailSkeleton() {
+  const block = 'animate-pulse rounded-2xl bg-surface-mid';
+  return (
+    <div className={container} role="status" aria-label="Memuat detail kos">
+      <div className={cn(block, 'h-4 w-64')} />
+      <div className={cn(block, 'h-60 sm:h-80 lg:h-[481px]')} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_345px] lg:gap-10">
+        <div className="flex flex-col gap-6">
+          <div className={cn(block, 'h-48')} />
+          <div className={cn(block, 'h-32')} />
+          <div className={cn(block, 'h-48')} />
+        </div>
+        <div className={cn(block, 'h-96')} />
+      </div>
+    </div>
+  );
+}
+
+function DetailContent({ kos }: { kos: KosDetail }) {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(kos.location.mapQuery)}`;
 
-  useEffect(() => {
-    document.title = `${kos.roomName} – ${kos.name} | HuniYuk`;
-  }, [kos.roomName, kos.name]);
-
   return (
-    <DetailLayout>
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 pt-6 pb-16 sm:px-6 lg:gap-7 lg:px-0 lg:pt-10 lg:pb-24">
+    <>
+      <div className={container}>
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1 text-xs text-body">
             <li className="flex items-center gap-1">
               <Icon icon="material-symbols:home-outline" className="size-3.5" aria-hidden="true" />
               <Link to={PATHS.home} className="hover:text-brand">Beranda</Link>
             </li>
-            {kos.breadcrumb.map((crumb, i) => {
-              const last = i === kos.breadcrumb.length - 1;
-              return (
-                <li key={crumb} className="flex items-center gap-1">
-                  <Icon icon="material-symbols:chevron-right" className="size-3.5" aria-hidden="true" />
-                  {last ? (
-                    <span aria-current="page" className="font-semibold text-ink">{crumb}</span>
-                  ) : (
-                    <Link to={`${PATHS.home}#rekomendasi`} className="hover:text-brand">{crumb}</Link>
-                  )}
-                </li>
-              );
-            })}
+            <li className="flex items-center gap-1">
+              <Icon icon="material-symbols:chevron-right" className="size-3.5" aria-hidden="true" />
+              <Link to={`${PATHS.home}#rekomendasi`} className="hover:text-brand">Cari Kos</Link>
+            </li>
+            <li className="flex items-center gap-1">
+              <Icon icon="material-symbols:chevron-right" className="size-3.5" aria-hidden="true" />
+              <span aria-current="page" className="font-semibold text-ink">{kos.name}</span>
+            </li>
           </ol>
         </nav>
 
-        <PhotoGallery photos={kos.photos} totalPhotos={kos.totalPhotos} />
+        <PhotoGallery photos={kos.photos} />
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_345px] lg:gap-10">
           <div className="flex flex-col gap-6 lg:gap-7">
-            <KosSummaryCard {...kos} mapUrl={mapUrl} />
-            <OwnerCard owner={kos.owner} kosName={kos.name} />
-            <RoomSpecs specs={kos.specs} />
+            <KosSummaryCard chips={kos.chips} name={kos.name} address={kos.address} verified={kos.verified} mapUrl={mapUrl} />
+            {kos.owner && <OwnerCard owner={kos.owner} kosName={kos.name} />}
+            {kos.description && <KosDescription description={kos.description} />}
+            {kos.specs.length > 0 && <RoomSpecs specs={kos.specs} />}
             <FacilityList facilities={kos.facilities} />
-            <HouseRules rules={kos.rules} />
-            <LocationSection name={kos.name} location={kos.location} mapUrl={mapUrl} />
+            {kos.rules.length > 0 && <HouseRules rules={kos.rules} />}
+            <LocationSection name={kos.name} address={kos.address} location={kos.location} mapUrl={mapUrl} />
           </div>
           <div className="lg:self-stretch">
             <BookingCard pricing={kos.pricing} owner={kos.owner} kosName={kos.name} />
@@ -90,6 +114,50 @@ export function KosDetailView() {
         </div>
       </div>
       <MobileBookingBar monthly={kos.pricing.monthly} original={kos.pricing.original} />
-    </DetailLayout>
+    </>
   );
+}
+
+export function KosDetailView() {
+  const { kosId } = useParams<{ kosId: string }>();
+  const { data: kos, isPending, isError, error, refetch, isRefetching } = useKosDetail(kosId);
+
+  useEffect(() => {
+    document.title = kos ? `${kos.name} | HuniYuk` : 'Detail Kos | HuniYuk';
+  }, [kos]);
+
+  let body: ReactNode;
+  if (isPending) {
+    body = <DetailSkeleton />;
+  } else if (isError) {
+    body = (
+      <StatusMessage
+        icon="material-symbols:cloud-off-outline"
+        title="Gagal memuat detail kos"
+        description={getErrorMessage(error)}
+        action={
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            disabled={isRefetching}
+            className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white hover:brightness-110 disabled:opacity-60"
+          >
+            {isRefetching ? 'Memuat…' : 'Coba Lagi'}
+          </button>
+        }
+      />
+    );
+  } else if (!kos) {
+    body = (
+      <StatusMessage
+        icon="material-symbols:search-off"
+        title="Kos tidak ditemukan"
+        description="Kos yang Anda cari tidak tersedia atau sudah dihapus pemiliknya."
+      />
+    );
+  } else {
+    body = <DetailContent kos={kos} />;
+  }
+
+  return <DetailLayout>{body}</DetailLayout>;
 }

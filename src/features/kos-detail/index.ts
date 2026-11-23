@@ -1,3 +1,2 @@
-// Pintu masuk publik fitur kos-detail (SOP 4B): halaman Detail Kamar Kos.
-export { KosDetailView } from './components/KosDetailView';
-export type { KosDetail } from './types/kos-detail.type';
+export { KosDetailView } from '@/features/kos-detail/components/KosDetailView';
+export type { KosDetail } from '@/features/kos-detail/types/kos-detail.type';

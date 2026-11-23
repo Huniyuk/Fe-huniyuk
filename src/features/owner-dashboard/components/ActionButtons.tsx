@@ -15,7 +15,6 @@ interface ActionButtonsProps {
   onAction?: (action: ActionButton) => void;
 }
 
-/** Tombol aksi kecil (11px) di kartu laporan & check-in. */
 export function ActionButtons({ actions, onAction }: ActionButtonsProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">

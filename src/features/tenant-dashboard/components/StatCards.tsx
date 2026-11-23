@@ -57,11 +57,6 @@ function StatCard({ stat }: { stat: StatItem }) {
 
   return (
     <Card className="flex flex-col p-4 sm:p-6">
-      {/*
-        Ikon kiri, badge kanan. Kalau kartu terlalu sempit (mobile), badge turun
-        ke baris baru dan `flex-wrap-reverse` menaruhnya DI ATAS ikon, sesuai
-        frame mobile. Dengan wrap-reverse, `items-end` = rata atas.
-      */}
       <div className="flex flex-wrap-reverse items-end justify-between gap-2">
         <IconBox icon={stat.icon} tone={stat.tone} size="lg" />
         {stat.badge && (

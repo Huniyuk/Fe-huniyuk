@@ -16,11 +16,9 @@ import { PROFILE_SUMMARY } from '@/features/account/data/profile.data';
 import { useProfileSave } from '@/features/account/hooks/useProfileSave';
 import type { ProfileInitial } from '@/features/account/components/profile/profile-form.type';
 
-/** budi.santoso@mail.com → bu•••@mail.com */
 const maskEmail = (email: string) => email.replace(/^(.{2})[^@]*(@.*)$/, '$1•••$2');
 
 interface ProfileViewProps {
-  /** true saat dibuka lewat /profil/ubah-sandi → modal ubah sandi langsung tampil. */
   passwordOpen?: boolean;
 }
 
@@ -31,8 +29,6 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
   const role = user?.role ?? ROLES.USER;
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const profile = useProfileSave(avatarFile);
-  // /profil/ubah-sandi dan /profil adalah halaman berbeda (komponen di-mount ulang),
-  // jadi status sukses ganti sandi dibawa lewat location.state.
   const passwordChanged = Boolean((location.state as { passwordChanged?: boolean } | null)?.passwordChanged);
 
   useEffect(() => {
@@ -93,7 +89,6 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
         )}
       </div>
 
-      {/* OTP hanya untuk ganti sandi dari form profil admin; simpan profil biasa tanpa OTP */}
       <PasswordModal purpose="profile" open={profile.otpOpen} destination={destination} onClose={profile.cancelOtp} onSuccess={profile.onOtpVerified} />
 
       <PasswordModal

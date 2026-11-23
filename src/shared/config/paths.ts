@@ -1,4 +1,3 @@
-/** Semua path rute aplikasi (dipakai routes, guard, dan link antar fitur). */
 export const PATHS = {
   home: '/',
   login: '/masuk',
@@ -17,5 +16,4 @@ export const PATHS = {
   changePassword: '/profil/ubah-sandi',
 } as const;
 
-/** /kos/:kosId → /kos/griya-asri-harmoni */
 export const kosDetailPath = (kosId: string) => PATHS.kosDetail.replace(':kosId', encodeURIComponent(kosId));

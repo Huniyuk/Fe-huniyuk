@@ -5,7 +5,6 @@ interface OtpInputProps {
   onChange: (value: string[]) => void;
 }
 
-/** Input kode verifikasi per digit; mendukung tempel (paste) & navigasi panah. */
 export function OtpInput({ value, onChange }: OtpInputProps) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const length = value.length;

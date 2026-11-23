@@ -3,7 +3,6 @@ import { cn } from '@/shared/utils/cn';
 export interface Choice {
   value: number;
   label: string;
-  /** Teks tambahan hijau, mis. "(-5%)". */
   extra?: string;
 }
 
@@ -15,7 +14,6 @@ interface ChoiceGroupProps {
   size?: 'sm' | 'md';
 }
 
-/** Grup tombol pilihan tunggal (durasi sewa, jumlah penghuni) — role radiogroup. */
 export function ChoiceGroup({ label, choices, value, onChange, size = 'sm' }: ChoiceGroupProps) {
   return (
     <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-2">

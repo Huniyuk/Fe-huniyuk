@@ -20,15 +20,12 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      // SOP: dilarang `any` dan console.log tertinggal.
       '@typescript-eslint/no-explicit-any': 'error',
       'no-console': ['error', { allow: ['warn', 'error'] }],
-      // SOP: wajib path alias @/, dilarang relative path bertingkat.
       'no-restricted-imports': ['error', { patterns: [{ group: ['../../*'], message: 'Gunakan path alias @/ (SOP).' }] }],
     },
   },
   {
-    // Komponen UI bersama mengekspor varian (cva) bersama komponennya.
     files: ['src/shared/components/ui/**/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },

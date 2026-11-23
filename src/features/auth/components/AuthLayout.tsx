@@ -37,14 +37,12 @@ interface AuthLayoutProps {
   logoAlign?: 'center' | 'start';
 }
 
-/** Kerangka halaman Masuk/Daftar: kolom form (5/12) + foto hero (7/12). */
 export function AuthLayout({ children, showLegal = true, logoAlign = 'center' }: AuthLayoutProps) {
   return (
     <div className="grid min-h-screen bg-white lg:grid-cols-12">
       <main className="flex min-h-screen flex-col justify-between gap-8 px-6 py-10 sm:px-14 sm:py-14 lg:col-span-5">
         <AuthLogo className={cn(logoAlign === 'center' && 'self-center lg:self-start')} />
         <div className="mx-auto w-full max-w-md">{children}</div>
-        {/* Tanpa catatan legal, spacer kosong menjaga konten tetap di tengah vertikal. */}
         {showLegal ? <LegalNote /> : <span aria-hidden="true" />}
       </main>
       <AuthHero />

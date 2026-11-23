@@ -7,6 +7,5 @@ const DASHBOARD_BY_ROLE: Record<Role, string> = {
   [ROLES.ADMIN]: PATHS.admin,
 };
 
-/** Halaman tujuan setelah login sesuai role. */
 export const dashboardPathFor = (role: Role | null | undefined): string =>
   role ? DASHBOARD_BY_ROLE[role] : PATHS.tenant;

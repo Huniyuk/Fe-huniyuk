@@ -7,13 +7,11 @@ interface SectionCardProps {
   id: string;
   title: string;
   description?: string;
-  /** Elemen di kanan judul (badge / tautan). */
   aside?: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
-/** Kartu putih bersudut 16px dengan judul section (Spesifikasi, Fasilitas, Aturan, Lokasi). */
 export function SectionCard({ id, title, description, aside, children, className }: SectionCardProps) {
   return (
     <section aria-labelledby={id} className={cn(cardClass, 'flex flex-col gap-5', className)}>

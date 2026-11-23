@@ -1,4 +1,3 @@
-// Data contoh Dashboard Admin (dari desain Figma). Ganti dengan API saat tersedia.
 import type { NavItem } from '@/shared/components/layout/layout.type';
 import type {
   AdminMetric,
@@ -102,7 +101,6 @@ export const partnerApplications: PartnerApplication[] = [
   },
 ];
 
-/** Jumlah per status di tab filter (dari desain; total keseluruhan, bukan hanya yang tampil). */
 export const partnerCounts = { semua: 14, menunggu: 8, revisi: 3, terverifikasi: 684 } as const;
 
 export const escrowTotal = 842500000;

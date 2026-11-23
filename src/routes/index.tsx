@@ -5,7 +5,6 @@ import { PATHS } from '@/shared/config/paths';
 import { ROLES } from '@/shared/types/role.type';
 import { GuestOnly, RequireAuth } from '@/routes/guards';
 
-// Code-splitting per halaman: tiap halaman dimuat saat dibuka saja.
 const LandingPage = lazy(() => import('@/pages/public/LandingPage').then((m) => ({ default: m.LandingPage })));
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
@@ -34,26 +33,21 @@ export function AppRoutes() {
   return (
     <Suspense fallback={<FullPageLoader />}>
       <Routes>
-        {/* Publik */}
         <Route path={PATHS.home} element={<LandingPage />} />
         <Route path={PATHS.about} element={<AboutPage />} />
         <Route path={PATHS.contact} element={<ContactPage />} />
         <Route path={PATHS.faq} element={<FaqPage />} />
         <Route path={PATHS.kosDetail} element={<KosDetailPage />} />
 
-        {/* Khusus tamu */}
         <Route path={PATHS.login} element={<GuestOnly><LoginPage /></GuestOnly>} />
         <Route path={PATHS.register} element={<GuestOnly><RegisterPage /></GuestOnly>} />
         <Route path={PATHS.forgotPassword} element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
-        {/* UI verifikasi OTP — backend belum punya endpoint-nya, jadi belum masuk alur daftar. */}
         <Route path={PATHS.verifyEmail} element={<GuestOnly><VerifyEmailPage /></GuestOnly>} />
 
-        {/* Butuh login, dibatasi per role */}
         <Route path={PATHS.tenant} element={<RequireAuth roles={[ROLES.USER]}><TenantDashboardPage /></RequireAuth>} />
         <Route path={PATHS.owner} element={<RequireAuth roles={[ROLES.OWNER]}><OwnerDashboardPage /></RequireAuth>} />
         <Route path={PATHS.admin} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminDashboardPage /></RequireAuth>} />
 
-        {/* Akun — semua role */}
         <Route path={PATHS.profile} element={<RequireAuth roles={ALL_ROLES}><ProfilePage /></RequireAuth>} />
         <Route path={PATHS.changePassword} element={<RequireAuth roles={ALL_ROLES}><ChangePasswordPage /></RequireAuth>} />
         <Route path={PATHS.notifications} element={<RequireAuth roles={ALL_ROLES}><NotificationsPage /></RequireAuth>} />

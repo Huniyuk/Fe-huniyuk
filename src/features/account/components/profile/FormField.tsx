@@ -4,7 +4,6 @@ import { Icon } from '@iconify/react';
 interface FieldProps {
   id: string;
   label: string;
-  /** Teks kecil di samping label (Figma: "Sesuai identitas KTP"). */
   aside?: string;
   hint?: string;
   error?: string;

@@ -7,7 +7,6 @@ const OPTIONS: { value: RegisterRole; label: string }[] = [
   { value: ROLES.OWNER, label: 'Pemilik Kos' },
 ];
 
-/** Pilihan role saat daftar, tampil seperti segmented control (radio native + RHF). */
 export function RoleSelect({ registration, error }: { registration: UseFormRegisterReturn; error?: string }) {
   return (
     <fieldset className="flex flex-col gap-1.5">

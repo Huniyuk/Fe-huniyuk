@@ -1,14 +1,19 @@
 import { z } from 'zod';
+import { todayIso } from '@/shared/utils/date';
+import type { RentDuration } from '@/features/kos-detail/types/kos-detail.type';
 
-/** Tanggal lokal hari ini dalam format input date (YYYY-MM-DD). */
-export const todayIso = () => {
-  const d = new Date();
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 10);
-};
+export const RENT_DURATIONS: RentDuration[] = [
+  { months: 1, label: '1 Bulan', discount: 0 },
+  { months: 3, label: '3 Bln', discount: 0.05 },
+  { months: 6, label: '6 Bln', discount: 0.1 },
+  { months: 12, label: '1 Tahun', discount: 0.15 },
+];
 
 export const bookingSchema = z.object({
-  months: z.number().int().positive(),
+  months: z
+    .number()
+    .int()
+    .refine((v) => RENT_DURATIONS.some((d) => d.months === v), 'Pilih durasi sewa yang tersedia.'),
   checkIn: z
     .string()
     .min(1, 'Pilih tanggal mulai check-in.')

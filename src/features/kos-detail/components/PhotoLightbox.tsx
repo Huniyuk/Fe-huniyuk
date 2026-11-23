@@ -4,7 +4,6 @@ import type { KosPhoto } from '@/features/kos-detail/types/kos-detail.type';
 
 interface PhotoLightboxProps {
   photos: KosPhoto[];
-  /** null = tertutup. */
   index: number | null;
   onChange: (index: number | null) => void;
 }
@@ -12,7 +11,6 @@ interface PhotoLightboxProps {
 const navButton =
   'absolute top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow-md transition hover:bg-white';
 
-/** Penampil foto layar penuh berbasis <dialog> (Esc menutup, panah kiri/kanan berpindah foto). */
 export function PhotoLightbox({ photos, index, onChange }: PhotoLightboxProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const open = index !== null;

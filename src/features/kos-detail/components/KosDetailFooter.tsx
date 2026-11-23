@@ -17,7 +17,6 @@ const legal = ['Keamanan Data', 'Standar Higienitas Kos', 'Sitemap'];
 const heading = 'text-base font-semibold text-ink';
 const link = 'text-sm text-body transition hover:text-brand';
 
-/** Footer halaman detail kos (frame Figma 1324:66). */
 export function KosDetailFooter() {
   return (
     <footer className="mx-auto w-full max-w-[1120px] px-4 pb-8 sm:px-6 lg:px-0">

@@ -16,10 +16,8 @@ interface OtpStepProps {
   verifyLabel?: string;
 }
 
-/** Langkah OTP keamanan: POST /auth/otp/send saat dibuka, lalu POST /auth/otp/verify. */
 export function OtpStep({ destination, onCancel, onVerified, verifyLabel = 'Verifikasi & Lanjut' }: OtpStepProps) {
   const [digits, setDigits] = useState<string[]>(() => Array<string>(LENGTH).fill(''));
-  // Kode masih "hangat" (dikirim < 60 dtk lalu) → pakai kode itu, jangan minta baru.
   const [seconds, setSeconds] = useState(() => otpCooldown.remaining());
   const [notice, setNotice] = useState<Notice>(() => (otpCooldown.remaining() > 0 ? { kind: 'reused' } : { kind: 'sending' }));
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +36,6 @@ export function OtpStep({ destination, onCancel, onVerified, verifyLabel = 'Veri
       },
       onError: (err) => {
         if (isTooManyRequests(err)) {
-          // Dibatasi backend: kode sebelumnya biasanya masih berlaku, tunggu sebelum kirim ulang.
           setSeconds(otpCooldown.start(retryAfterSeconds(err)));
           setNotice({ kind: 'throttled' });
           return;
@@ -49,7 +46,6 @@ export function OtpStep({ destination, onCancel, onVerified, verifyLabel = 'Veri
     });
   };
 
-  // Kirim OTP sekali saat langkah ini muncul — kecuali masih dalam jeda kirim ulang.
   useEffect(() => {
     if (sentOnce.current || otpCooldown.remaining() > 0) return;
     sentOnce.current = true;

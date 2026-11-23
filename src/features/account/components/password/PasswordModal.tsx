@@ -8,12 +8,7 @@ type Purpose = 'password' | 'profile';
 
 interface PasswordModalProps {
   open: boolean;
-  /**
-   * `password`: OTP → kata sandi baru (Figma PasswordModalContainer).
-   * `profile`: hanya OTP, untuk ganti sandi dari form profil admin (middleware `otp.verified`).
-   */
   purpose: Purpose;
-  /** Tujuan pengiriman OTP yang ditampilkan (sudah disamarkan). */
   destination: string;
   onClose: () => void;
   onSuccess: () => void;
@@ -24,7 +19,6 @@ const COPY = {
   profile: { title: 'Verifikasi Keamanan', steps: ['Verifikasi OTP sebelum mengganti kata sandi'] },
 } as const;
 
-/** Shell <dialog>. Isi hanya di-mount saat terbuka → state langkah otomatis ter-reset saat ditutup. */
 export function PasswordModal({ open, onClose, ...body }: PasswordModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -33,7 +27,6 @@ export function PasswordModal({ open, onClose, ...body }: PasswordModalProps) {
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
-      // showModal memfokuskan tombol pertama (X); arahkan ke kolom OTP pertama.
       dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     }
     if (!open && dialog.open) dialog.close();

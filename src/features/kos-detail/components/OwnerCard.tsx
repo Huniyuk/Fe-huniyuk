@@ -3,7 +3,6 @@ import { cn } from '@/shared/utils/cn';
 import { cardClass } from '@/features/kos-detail/components/SectionCard';
 import type { KosOwner } from '@/features/kos-detail/types/kos-detail.type';
 
-/** Kartu pemilik kos + tombol tanya via WhatsApp. */
 export function OwnerCard({ owner, kosName }: { owner: KosOwner; kosName: string }) {
   const message = encodeURIComponent(`Halo ${owner.name}, saya ingin bertanya tentang ${kosName} di HuniYuk.`);
 

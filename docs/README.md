@@ -1,0 +1,22 @@
+# Dokumentasi Fitur HuniYuk Frontend
+
+Satu file per fitur (SOP §4). Perbarui file terkait setiap kali alur atau endpoint fitur berubah.
+
+| Dokumen | Fitur (`src/features/`) | Route | Sumber data |
+| :--- | :--- | :--- | :--- |
+| [auth.md](auth.md) | `auth` | `/masuk`, `/daftar`, `/lupa-sandi`, `/daftar/verifikasi` | API |
+| [account.md](account.md) | `account` | `/profil`, `/profil/ubah-sandi` | API |
+| [katalog-kos.md](katalog-kos.md) | `kos-detail` | `/kos/:kosId` | API |
+| [landing.md](landing.md) | `landing` | `/` | Data contoh |
+| [info-pages.md](info-pages.md) | `info-pages` | `/tentang`, `/kontak`, `/faq` | Statis |
+| [notifications.md](notifications.md) | `notifications` | `/notifikasi` | Data contoh |
+| [tenant-dashboard.md](tenant-dashboard.md) | `tenant-dashboard` | `/penyewa` | Data contoh |
+| [owner-dashboard.md](owner-dashboard.md) | `owner-dashboard` | `/pemilik` | Data contoh |
+| [admin-dashboard.md](admin-dashboard.md) | `admin-dashboard` | `/admin` | Data contoh |
+
+**Base URL API:** `VITE_API_BASE_URL` di `.env` (lihat `.env.example`), sudah termasuk prefix `/api`.
+
+**Penanganan error global** (`src/shared/utils/error-handler.ts`):
+- 401: sesi dihapus oleh interceptor Axios.
+- 422: dipetakan ke field form.
+- Error lain: toast.
