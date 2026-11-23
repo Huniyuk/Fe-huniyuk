@@ -7,8 +7,8 @@ export const ROLE_NAV: Record<Role, { portalLabel: string; roleBadge?: string; i
     portalLabel: 'Tenant Portal',
     items: [
       { label: 'Kamar Saya', href: `${PATHS.tenant}#kamar` },
-      { label: 'Tagihan & Pembayaran', href: `${PATHS.tenant}#tagihan` },
-      { label: 'Laporan & Keluhan', href: `${PATHS.tenant}#aktivitas` },
+      { label: 'Tagihan & Pembayaran', href: PATHS.tenantBills },
+      { label: 'Laporan & Keluhan', href: PATHS.tenantReportNew },
       { label: 'Bantuan', href: PATHS.faq },
     ],
   },

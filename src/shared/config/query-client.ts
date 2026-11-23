@@ -3,7 +3,10 @@ import { getErrorStatus, notifyApiError } from '@/shared/utils/error-handler';
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
-    onError: (error) => notifyApiError(error),
+    onError: (error, query) => {
+      if (query.meta?.silent) return;
+      notifyApiError(error);
+    },
   }),
   defaultOptions: {
     queries: {

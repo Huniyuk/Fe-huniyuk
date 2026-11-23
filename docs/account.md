@@ -32,7 +32,7 @@
 | `PUT` | `/api/auth/change-password` | Ganti kata sandi | Middleware `otp.verified`. Body: `{ current_password, password, password_confirmation }`, password min 8 |
 
 ## 4. Komponen & Catatan Teknis
-- **Komponen Utama:** `ProfileView.tsx`, `AppShell.tsx`, `profile/ProfileHeaderCard.tsx`, `profile/TenantProfileForm.tsx`, `profile/OwnerProfileForm.tsx`, `profile/AdminProfileForm.tsx`, `password/PasswordModal.tsx`, `password/OtpStep.tsx`, `password/NewPasswordStep.tsx`.
+- **Komponen Utama:** `ProfileView.tsx`, `AppShell.tsx`, `profile/ProfileHeaderCard.tsx`, `profile/TenantProfileForm.tsx`, `profile/OwnerProfileForm.tsx`, `profile/AdminProfileForm.tsx`, `password/PasswordModal.tsx`, `password/OtpStep.tsx` (+ `OtpNotice.tsx`, `OtpDigits.tsx`), `password/NewPasswordStep.tsx`.
 - **Hooks:** `useAccountMutations.ts` (`useUpdateProfile`, `useSendSecurityOtp`, `useVerifySecurityOtp`, `useChangePassword`), `useProfileSave.ts` (mengatur simpan profil, modal OTP, dan retry ganti sandi).
 - **Skema:** `profile.schema.ts` (`tenantProfileSchema`, `ownerProfileSchema`, `adminProfileSchema`, `newPasswordSchema`). Selain nama & email, field profil boleh kosong.
 - **Cooldown OTP:** `utils/otp-cooldown.ts` disimpan di level modul. Membuka-tutup modal tidak meminta kode baru, dan waktu tunggu dibaca dari header `Retry-After` (default 60 detik).

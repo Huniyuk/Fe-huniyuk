@@ -3,6 +3,7 @@ import { Card } from '@/shared/components/ui/Card';
 import { IconBox } from '@/shared/components/ui/IconBox';
 import { Badge } from '@/shared/components/ui/Badge';
 import { cn } from '@/shared/utils/cn';
+import { NavAnchor } from '@/shared/components/layout/NavAnchor';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import type { StatFooter as StatFooterData, StatItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 
@@ -37,7 +38,7 @@ function StatFooter({ footer }: { footer: StatFooterData }) {
       );
     case 'link':
       return (
-        <a
+        <NavAnchor
           href={footer.href}
           className={cn(
             'inline-flex items-center gap-1.5 text-sm tracking-button text-brand hover:underline',
@@ -46,7 +47,7 @@ function StatFooter({ footer }: { footer: StatFooterData }) {
         >
           {footer.label}
           <Icon icon={footer.icon} className="size-[18px]" aria-hidden="true" />
-        </a>
+        </NavAnchor>
       );
   }
 }

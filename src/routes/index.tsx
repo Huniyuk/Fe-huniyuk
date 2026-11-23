@@ -13,6 +13,9 @@ const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage').then((
 const TenantDashboardPage = lazy(() =>
   import('@/pages/user/TenantDashboardPage').then((m) => ({ default: m.TenantDashboardPage })),
 );
+const TenantReportNewPage = lazy(() => import('@/pages/user/TenantPages').then((m) => ({ default: m.TenantReportNewPage })));
+const TenantBillsPage = lazy(() => import('@/pages/user/TenantPages').then((m) => ({ default: m.TenantBillsPage })));
+const TenantPaymentHistoryPage = lazy(() => import('@/pages/user/TenantPages').then((m) => ({ default: m.TenantPaymentHistoryPage })));
 const OwnerDashboardPage = lazy(() =>
   import('@/pages/owner/OwnerDashboardPage').then((m) => ({ default: m.OwnerDashboardPage })),
 );
@@ -45,6 +48,9 @@ export function AppRoutes() {
         <Route path={PATHS.verifyEmail} element={<GuestOnly><VerifyEmailPage /></GuestOnly>} />
 
         <Route path={PATHS.tenant} element={<RequireAuth roles={[ROLES.USER]}><TenantDashboardPage /></RequireAuth>} />
+        <Route path={PATHS.tenantReportNew} element={<RequireAuth roles={[ROLES.USER]}><TenantReportNewPage /></RequireAuth>} />
+        <Route path={PATHS.tenantBills} element={<RequireAuth roles={[ROLES.USER]}><TenantBillsPage /></RequireAuth>} />
+        <Route path={PATHS.tenantPaymentHistory} element={<RequireAuth roles={[ROLES.USER]}><TenantPaymentHistoryPage /></RequireAuth>} />
         <Route path={PATHS.owner} element={<RequireAuth roles={[ROLES.OWNER]}><OwnerDashboardPage /></RequireAuth>} />
         <Route path={PATHS.admin} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminDashboardPage /></RequireAuth>} />
 

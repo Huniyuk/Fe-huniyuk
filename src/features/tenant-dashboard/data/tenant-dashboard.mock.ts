@@ -1,3 +1,4 @@
+import { PATHS } from '@/shared/config/paths';
 import type { FooterLink, HeaderUser, NavItem } from '@/shared/components/layout/layout.type';
 import type { ActivityItem, Bill, ImportantInfo, RoomDetail, StatItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 
@@ -9,8 +10,8 @@ export const demoTenant: HeaderUser = {
 
 export const navItems: NavItem[] = [
   { label: 'Kamar Saya', href: '#kamar', active: true },
-  { label: 'Tagihan & Pembayaran', href: '#tagihan' },
-  { label: 'Laporan & Keluhan', href: '#aktivitas' },
+  { label: 'Tagihan & Pembayaran', href: PATHS.tenantBills },
+  { label: 'Laporan & Keluhan', href: PATHS.tenantReportNew },
   { label: 'Bantuan', href: '#informasi' },
 ];
 
@@ -61,7 +62,7 @@ export const stats: StatItem[] = [
     valueSize: 'lg',
     highlight: true,
     description: 'Sewa Juni + Listrik & Air (Due in 5 days)',
-    footer: { type: 'link', label: 'Bayar Sekarang', href: '#tagihan', icon: 'material-symbols:arrow-forward', bold: true },
+    footer: { type: 'link', label: 'Bayar Sekarang', href: PATHS.tenantBills, icon: 'material-symbols:arrow-forward', bold: true },
   },
   {
     id: 'ticket',
