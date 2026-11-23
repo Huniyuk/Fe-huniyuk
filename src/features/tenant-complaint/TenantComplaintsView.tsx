@@ -24,7 +24,6 @@ export function TenantComplaintsView() {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
 
-  // Mengambil profil dari akun yang sedang login.
   const profile: HeaderUser = user
     ? {
         fullName: user.name,
@@ -33,7 +32,6 @@ export function TenantComplaintsView() {
       }
     : demoTenant;
 
-  // Menandai menu Laporan & Keluhan sebagai menu aktif.
   const activeNavItems = navItems.map((item) => ({
     ...item,
     active: item.href === PATHS.tenantComplaints,
@@ -82,8 +80,8 @@ export function TenantComplaintsView() {
               </p>
             </div>
 
-            <button
-              type="button"
+            <Link
+              to={PATHS.tenantComplaintCreate}
               className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-xl bg-brand px-5 py-3 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 sm:self-center sm:text-sm"
             >
               <Icon
@@ -92,7 +90,7 @@ export function TenantComplaintsView() {
                 aria-hidden="true"
               />
               <span>Buat Laporan Baru</span>
-            </button>
+            </Link>
           </div>
 
           {/* Ringkasan 3 kartu statistik */}
