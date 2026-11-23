@@ -13,7 +13,7 @@ export const demoTenant: HeaderUser = {
 
 export const navItems: NavItem[] = [
   { label: 'Kamar Saya', href: PATHS.tenant, active: true },
-  { label: 'Tagihan & Pembayaran', href: '#tagihan' },
+  { label: 'Tagihan & Pembayaran', href: PATHS.tenantBilling },
   { label: 'Laporan & Keluhan', href: PATHS.tenantComplaints },
   { label: 'Bantuan', href: '#informasi' },
 ];
