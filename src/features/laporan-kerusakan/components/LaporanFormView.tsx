@@ -14,7 +14,7 @@ import { EvidenceUploader } from '@/features/laporan-kerusakan/components/Eviden
 import { useLaporanForm } from '@/features/laporan-kerusakan/hooks/useLaporanForm';
 import { MAX_IMAGES, MAX_VIDEOS } from '@/features/laporan-kerusakan/schemas/laporan.schema';
 
-const BACK_TO_LIST = `${PATHS.tenant}#aktivitas`;
+const BACK_TO_LIST = PATHS.tenantComplaints;
 
 export function LaporanFormView() {
   const navigate = useNavigate();
@@ -88,8 +88,8 @@ export function LaporanFormView() {
             ? 'Draf bisa Anda lengkapi dan kirim kapan saja.'
             : `Tim pengelola akan meninjau laporan Anda${f.result?.ticket ? ` (tiket ${f.result.ticket})` : ''} dan mengabari lewat WhatsApp.`
         }
-        actionLabel="Kembali ke Dashboard"
-        onAction={() => navigate(PATHS.tenant)}
+        actionLabel="Lihat Daftar Laporan"
+        onAction={() => navigate(BACK_TO_LIST)}
       />
     </AppShell>
   );

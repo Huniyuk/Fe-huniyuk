@@ -9,9 +9,9 @@ export const demoTenant: HeaderUser = {
 };
 
 export const navItems: NavItem[] = [
-  { label: 'Kamar Saya', href: '#kamar', active: true },
-  { label: 'Tagihan & Pembayaran', href: PATHS.tenantBills },
-  { label: 'Laporan & Keluhan', href: PATHS.tenantReportNew },
+  { label: 'Kamar Saya', href: PATHS.tenant, active: true },
+  { label: 'Tagihan & Pembayaran', href: PATHS.tenantBilling },
+  { label: 'Laporan & Keluhan', href: PATHS.tenantComplaints },
   { label: 'Bantuan', href: '#informasi' },
 ];
 
@@ -62,7 +62,7 @@ export const stats: StatItem[] = [
     valueSize: 'lg',
     highlight: true,
     description: 'Sewa Juni + Listrik & Air (Due in 5 days)',
-    footer: { type: 'link', label: 'Bayar Sekarang', href: PATHS.tenantBills, icon: 'material-symbols:arrow-forward', bold: true },
+    footer: { type: 'link', label: 'Bayar Sekarang', href: PATHS.tenantBilling, icon: 'material-symbols:arrow-forward', bold: true },
   },
   {
     id: 'ticket',
@@ -73,7 +73,7 @@ export const stats: StatItem[] = [
     value: '1 Laporan Diproses',
     valueSize: 'md',
     description: 'Perbaikan AC Kamar (Teknisi dijadwalkan)',
-    footer: { type: 'link', label: 'Lihat Detail Laporan', href: '#aktivitas', icon: 'material-symbols:open-in-new' },
+    footer: { type: 'link', label: 'Lihat Detail Laporan', href: PATHS.tenantComplaints, icon: 'material-symbols:open-in-new' },
   },
 ];
 

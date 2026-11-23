@@ -10,7 +10,7 @@ Satu file per fitur (SOP §4). Perbarui file terkait setiap kali alur atau endpo
 | [landing.md](landing.md) | `landing` | `/` | Data contoh |
 | [info-pages.md](info-pages.md) | `info-pages` | `/tentang`, `/kontak`, `/faq` | Statis |
 | [notifications.md](notifications.md) | `notifications` | `/notifikasi` | Data contoh |
-| [laporan-kerusakan.md](laporan-kerusakan.md) | `laporan-kerusakan` | `/penyewa/laporan/baru` | API |
+| [laporan-kerusakan.md](laporan-kerusakan.md) | `laporan-kerusakan` (buat laporan), `tenant-complaint` (daftar laporan) | `/penyewa/laporan/buat`, `/penyewa/laporan` | API (buat), data contoh (daftar) |
 | [tagihan.md](tagihan.md) | `tagihan` | `/penyewa/tagihan`, `/penyewa/tagihan/riwayat` | API |
 | [tenant-dashboard.md](tenant-dashboard.md) | `tenant-dashboard` | `/penyewa` | Data contoh |
 | [owner-dashboard.md](owner-dashboard.md) | `owner-dashboard` | `/pemilik` | Data contoh |

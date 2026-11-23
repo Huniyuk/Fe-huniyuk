@@ -1,0 +1,42 @@
+import { Icon } from '@iconify/react';
+import { Card } from '@/shared/components/ui/Card';
+import { complaintStats } from '@/features/tenant-complaint/data/tenant-complaints.mock';
+
+export function ComplaintSummary() {
+  return (
+    <section
+      aria-label="Ringkasan laporan dan keluhan"
+      className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3"
+    >
+      {complaintStats.map((stat) => (
+        <Card
+          key={stat.id}
+          className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-6 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+        >
+          <div className="relative z-10 mb-5 flex items-center gap-3">
+            <div
+              className={`flex size-8 items-center justify-center rounded-lg ${stat.iconBg} ${stat.iconColor}`}
+            >
+              <Icon icon={stat.icon} className="size-4.5" aria-hidden="true" />
+            </div>
+            <span className="text-sm font-medium text-slate-600">
+              {stat.label}
+            </span>
+          </div>
+
+          <h3 className="relative z-10 text-[32px] leading-none font-bold tracking-tight text-slate-900">
+            {stat.value}
+          </h3>
+
+          {/* Dekorasi lingkaran atas & bawah sesuai foto 1 */}
+          <div
+            className={`pointer-events-none absolute rounded-full ${stat.circleTop}`}
+          />
+          <div
+            className={`pointer-events-none absolute rounded-full ${stat.circleBottom}`}
+          />
+        </Card>
+      ))}
+    </section>
+  );
+}

@@ -69,7 +69,7 @@ export function TagihanView() {
                 <Icon icon="material-symbols:help-outline" className="size-4" aria-hidden="true" />
                 Pusat Bantuan
               </Link>
-              <Link to={PATHS.tenantPaymentHistory} className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110">
+              <Link to={PATHS.tenantBillingHistory} className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110">
                 <Icon icon="material-symbols:history" className="size-4" aria-hidden="true" />
                 Riwayat Pembayaran
               </Link>

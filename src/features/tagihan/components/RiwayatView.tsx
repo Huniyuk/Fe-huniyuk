@@ -69,7 +69,7 @@ export function RiwayatView() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-[1296px] flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
-        <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.tenant }, { label: 'Tagihan & Pembayaran', to: PATHS.tenantBills }, { label: 'Riwayat Transaksi & Kuitansi' }]} />
+        <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.tenant }, { label: 'Tagihan & Pembayaran', to: PATHS.tenantBilling }, { label: 'Riwayat Transaksi & Kuitansi' }]} />
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-[692px] flex-col gap-3">

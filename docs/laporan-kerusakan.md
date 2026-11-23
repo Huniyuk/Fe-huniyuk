@@ -2,7 +2,7 @@
 
 ## 1. Ringkasan & Role Terkait
 - **Deskripsi Singkat:** Formulir bagi penghuni untuk melaporkan kerusakan fasilitas kamar: memilih kategori, menulis judul & deskripsi, serta melampirkan bukti foto/video. Laporan bisa dikirim langsung atau disimpan sebagai draf.
-- **Role Pengguna:** User (`penghuni_kos`) di `/penyewa/laporan/baru`.
+- **Role Pengguna:** User (`penghuni_kos`) di `/penyewa/laporan/buat`.
 - **Folder:** `src/features/laporan-kerusakan/`. Desain: Figma frame "Tambah laporan" (`1236:75`).
 
 ## 2. Alur Pengguna (User Flow)
@@ -14,7 +14,7 @@
 3. **Bagian 2:** pengguna memilih kategori (8 pilihan sesuai enum backend), mengisi judul, dan deskripsi (20–500 karakter).
 4. **Bagian 3:** pengguna menyeret atau memilih file (maks. 3 foto JPG/PNG + 1 video MP4/MOV, masing-masing ≤ 10MB). Pratinjau tampil dan file bisa dihapus.
 5. Pengguna menekan **Kirim Laporan Kerusakan Sekarang** (`is_draft=0`) atau **Simpan Draf Laporan** (`is_draft=1`).
-6. Dialog sukses menampilkan nomor tiket, lalu tombol **Kembali ke Dashboard**.
+6. Dialog sukses menampilkan nomor tiket, lalu tombol **Lihat Daftar Laporan**.
 
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
@@ -40,4 +40,4 @@ Endpoint backend lain yang **sudah ada tetapi belum dipakai** FE: `GET /penghuni
   - Batas file mengikuti backend: 10MB, bukan 15MB.
   - Kategori duplikat di desain ("Pipa & Kamar Mandi" ×4) diganti 8 kategori sesuai enum backend.
   - Ditambahkan pilihan kos & nomor kamar karena `kost_id` wajib diisi dan belum ada endpoint "kamar saya".
-- **Belum ada:** halaman daftar laporan. Tautan "Kembali ke Daftar Laporan" sementara mengarah ke dashboard (`/penyewa#aktivitas`).
+- **Daftar laporan** (`/penyewa/laporan`, fitur `tenant-complaint`) dibuat rekan tim dan masih memakai data contoh (`data/tenant-complaints.mock.ts`). Tautan "Kembali ke Daftar Laporan" dan dialog sukses mengarah ke halaman ini. Endpoint `GET /penghuni/laporan` siap disambungkan.

@@ -13,9 +13,18 @@ const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage').then((
 const TenantDashboardPage = lazy(() =>
   import('@/pages/user/TenantDashboardPage').then((m) => ({ default: m.TenantDashboardPage })),
 );
-const TenantReportNewPage = lazy(() => import('@/pages/user/TenantPages').then((m) => ({ default: m.TenantReportNewPage })));
-const TenantBillsPage = lazy(() => import('@/pages/user/TenantPages').then((m) => ({ default: m.TenantBillsPage })));
-const TenantPaymentHistoryPage = lazy(() => import('@/pages/user/TenantPages').then((m) => ({ default: m.TenantPaymentHistoryPage })));
+const TenantBillingPage = lazy(() =>
+  import('@/pages/user/TenantBillingPage').then((m) => ({ default: m.TenantBillingPage })),
+);
+const TenantPaymentHistoryPage = lazy(() =>
+  import('@/pages/user/TenantPaymentHistoryPage').then((m) => ({ default: m.TenantPaymentHistoryPage })),
+);
+const TenantComplaintsPage = lazy(() =>
+  import('@/pages/user/TenantComplaintsPage').then((m) => ({ default: m.TenantComplaintsPage })),
+);
+const TenantCreateComplaintPage = lazy(() =>
+  import('@/pages/user/TenantCreateComplaintPage').then((m) => ({ default: m.TenantCreateComplaintPage })),
+);
 const OwnerDashboardPage = lazy(() =>
   import('@/pages/owner/OwnerDashboardPage').then((m) => ({ default: m.OwnerDashboardPage })),
 );
@@ -48,9 +57,10 @@ export function AppRoutes() {
         <Route path={PATHS.verifyEmail} element={<GuestOnly><VerifyEmailPage /></GuestOnly>} />
 
         <Route path={PATHS.tenant} element={<RequireAuth roles={[ROLES.USER]}><TenantDashboardPage /></RequireAuth>} />
-        <Route path={PATHS.tenantReportNew} element={<RequireAuth roles={[ROLES.USER]}><TenantReportNewPage /></RequireAuth>} />
-        <Route path={PATHS.tenantBills} element={<RequireAuth roles={[ROLES.USER]}><TenantBillsPage /></RequireAuth>} />
-        <Route path={PATHS.tenantPaymentHistory} element={<RequireAuth roles={[ROLES.USER]}><TenantPaymentHistoryPage /></RequireAuth>} />
+        <Route path={PATHS.tenantBilling} element={<RequireAuth roles={[ROLES.USER]}><TenantBillingPage /></RequireAuth>} />
+        <Route path={PATHS.tenantBillingHistory} element={<RequireAuth roles={[ROLES.USER]}><TenantPaymentHistoryPage /></RequireAuth>} />
+        <Route path={PATHS.tenantComplaints} element={<RequireAuth roles={[ROLES.USER]}><TenantComplaintsPage /></RequireAuth>} />
+        <Route path={PATHS.tenantComplaintCreate} element={<RequireAuth roles={[ROLES.USER]}><TenantCreateComplaintPage /></RequireAuth>} />
         <Route path={PATHS.owner} element={<RequireAuth roles={[ROLES.OWNER]}><OwnerDashboardPage /></RequireAuth>} />
         <Route path={PATHS.admin} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminDashboardPage /></RequireAuth>} />
 

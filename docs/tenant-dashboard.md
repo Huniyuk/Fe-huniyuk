@@ -9,7 +9,7 @@
 1. Setelah login sebagai penyewa, pengguna diarahkan ke `/penyewa`.
 2. Pengguna melihat sapaan dengan nama akun, kartu statistik, detail hunian, dan tagihan.
 3. Pengguna bisa menyalin info penting (mis. password Wi-Fi) dari kartu **Informasi Penting Kos**.
-4. Navigasi header **Tagihan & Pembayaran** membuka `/penyewa/tagihan` ([tagihan.md](tagihan.md)) dan **Laporan & Keluhan** membuka `/penyewa/laporan/baru` ([laporan-kerusakan.md](laporan-kerusakan.md)). Tombol **Bayar Sekarang** di kartu statistik juga ke halaman tagihan.
+4. Navigasi header **Tagihan & Pembayaran** membuka `/penyewa/tagihan` ([tagihan.md](tagihan.md)) dan **Laporan & Keluhan** membuka daftar laporan `/penyewa/laporan` ([laporan-kerusakan.md](laporan-kerusakan.md)). Tombol **Bayar Sekarang** di kartu statistik juga ke halaman tagihan.
 
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |

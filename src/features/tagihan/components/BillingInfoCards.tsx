@@ -66,7 +66,7 @@ export function HistoryBanner() {
         </div>
       </div>
       <Link
-        to={PATHS.tenantPaymentHistory}
+        to={PATHS.tenantBillingHistory}
         className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-ink transition hover:bg-surface-low"
       >
         Lihat Seluruh Riwayat Pembayaran Sebelumnya
