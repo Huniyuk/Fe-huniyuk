@@ -1,25 +1,10 @@
 import { resolveAssetUrl } from '@/shared/utils/asset-url';
+import { facilityIcon } from '@/shared/utils/facility-icon';
 import type { IconItem, KosChip, KosDetail, KosDetailApi, KosPhoto, RoomSpec } from '@/features/kos-detail/types/kos-detail.type';
 
 const DEFAULT_MAX_OCCUPANTS = 2;
 const VERIFIED_STATUSES = new Set(['verified', 'terverifikasi', 'approved', 'disetujui', 'diterima', 'aktif']);
 const FULL_ROOM_PATTERN = /penuh|full|habis|tidak tersedia/i;
-
-const FACILITY_ICONS: [RegExp, string][] = [
-  [/wi-?fi|internet/i, 'material-symbols:wifi'],
-  [/\bac\b|pendingin/i, 'material-symbols:mode-fan-outline'],
-  [/kamar mandi|km dalam|shower|toilet|wc/i, 'material-symbols:shower-outline'],
-  [/kasur|ranjang|bed/i, 'material-symbols:bed-outline'],
-  [/lemari/i, 'material-symbols:checkroom'],
-  [/meja|kursi/i, 'material-symbols:desk'],
-  [/\btv\b|televisi/i, 'material-symbols:tv-outline'],
-  [/parkir|garasi/i, 'material-symbols:local-parking'],
-  [/dapur/i, 'material-symbols:kitchen-outline'],
-  [/laundry|cuci/i, 'material-symbols:local-laundry-service-outline'],
-  [/cctv|keamanan|satpam/i, 'material-symbols:videocam-outline'],
-  [/jendela/i, 'material-symbols:window-outline'],
-  [/air panas|water heater/i, 'material-symbols:water-drop-outline'],
-];
 
 const clean = (value: string | null | undefined) => value?.trim() || null;
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
@@ -51,7 +36,7 @@ function toFacilities(raw: KosDetailApi['fasilitas']): IconItem[] {
     .filter(Boolean)
     .map((title) => ({
       title,
-      icon: FACILITY_ICONS.find(([pattern]) => pattern.test(title))?.[1] ?? 'material-symbols:check-circle-outline',
+      icon: facilityIcon(title),
     }));
 }
 

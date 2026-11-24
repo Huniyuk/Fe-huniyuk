@@ -1,37 +1,38 @@
 # Dashboard Pemilik Kos
 
 ## 1. Ringkasan & Role Terkait
-- **Deskripsi Singkat:** Ringkasan properti pemilik kos: kapasitas & okupansi kamar, laporan kerusakan terbaru (tugaskan teknisi / tolak), aktivitas check-in/check-out, dan pemberitahuan tagihan jatuh tempo.
+- **Deskripsi Singkat:** Ringkasan pemilik kos dari data API: statistik tagihan & laporan, laporan kerusakan terbaru (tugaskan / tolak / tandai selesai), dan pemberitahuan tagihan jatuh tempo. Panel check-in/check-out masih statis.
 - **Role Pengguna:** Owner (`owner_kos`) di `/pemilik`.
 - **Folder:** `src/features/owner-dashboard/`.
 
 ## 2. Alur Pengguna (User Flow)
 1. Setelah login sebagai pemilik, pengguna diarahkan ke `/pemilik`.
-2. Pengguna melihat kartu statistik properti (kapasitas, unit siap huni, tingkat keterisian, dll.).
-3. Di **Laporan Kerusakan Terbaru**, pengguna bisa:
-   - **Tugaskan Tukang:** dialog sukses tampil.
-   - **Tolak:** dialog konfirmasi, lalu dialog sukses, dan laporan hilang dari daftar.
-4. Pengguna melihat daftar check-in/check-out penghuni dan pemberitahuan tagihan.
+2. Pengguna melihat 4 kartu statistik:
+   - Kamar tertagih.
+   - Tagihan lunas (persentase).
+   - Tagihan berjalan (nominal + yang jatuh tempo ≤ 3 hari).
+   - Laporan kerusakan baru.
+3. Di **Laporan Kerusakan Terbaru** (5 terbaru):
+   - Laporan `menunggu`: **Tugaskan Tukang** mengubah status jadi `dalam_proses`. **Tolak** meminta konfirmasi, lalu mengubah status jadi `ditolak`.
+   - Laporan `dalam_proses`: **Tandai Selesai** mengubah status jadi `selesai` (backend mengisi `tanggal_selesai`).
+   - Setiap aksi memuat ulang daftar dan menampilkan dialog hasil.
+4. Pemberitahuan tagihan menampilkan jumlah tagihan belum lunas yang jatuh tempo dalam 3 hari.
 
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
 | :--- | :--- | :--- | :--- |
-| – | – | Belum ada endpoint yang dipakai | Data dari `data/owner-dashboard.mock.ts` |
+| `GET` | `/api/owner/laporan?per_page=50` | Laporan kerusakan di kos milik owner | `data[]`: `LaporanKerusakanResource` (termasuk `kost`, `pelapor`, `teknisi`), `meta.total`. Draf tidak ditampilkan |
+| `PATCH` | `/api/owner/laporan/{id}/status` | Ubah status penanganan | Body: `{ status: dalam_proses \| selesai \| ditolak }` (opsional di BE: `prioritas`, `nama_teknisi`, `catatan_penanganan`, `jadwal_perbaikan`, `tanggal_selesai`) |
+| `GET` | `/api/owner/tagihan?per_page=100` | Tagihan sewa di kos milik owner | `data[]`: `TagihanSewaResource` (dipetakan dengan mapper fitur `tagihan`) |
 
-Endpoint backend yang **sudah tersedia tetapi belum dipakai** dashboard ini (butuh token role `owner_kos`):
-
-| Method | Endpoint | Kegunaan yang direncanakan |
-| :--- | :--- | :--- |
-| `GET` | `/api/owner/lihat_semua` | Daftar kos milik owner (kartu statistik properti) |
-| `GET` | `/api/owner/lihat_kost/{id}` | Detail satu kos |
-| `POST` | `/api/owner/tambah_kost` | Tambah kos. Body: `nama_kost`, `jumlah_kamar`, `status_kamar`, `alamat`, `harga`, `deskripsi`, `foto_kost`, `nama_kategori`, `nama_fasilitas`, dll. |
-| `PATCH` | `/api/owner/ubah_kost` | Ubah kos (body sama + `kost_id`) |
-| `DELETE` | `/api/owner/hapus_kost/{id}` | Hapus kos |
-| `POST` | `/api/owner/tambah_kategori` | Tambah kategori kos |
+Endpoint backend yang **tersedia tetapi belum dipakai**: `POST /owner/tambah_kost`, `PATCH /owner/ubah_kost`, `DELETE /owner/hapus_kost/{id}`, `POST /owner/tambah_kategori`, `POST /owner/tambah_fasilitas`, `POST /owner/tagihan` (terbitkan tagihan), `GET /owner/tagihan/{id}`.
 
 ## 4. Komponen & Catatan Teknis
-- **Komponen Utama:** `OwnerDashboardView.tsx`, `OwnerStatCards.tsx`, `IncidentPanel.tsx`, `ActionButtons.tsx`, `MovementPanel.tsx`, `BillingNotice.tsx`. Dialog memakai `ConfirmDialog` & `ResultDialog` dari `@/shared/components/feedback/dialogs`.
-- **State:** aksi laporan kerusakan hanya mengubah state lokal (`useState`). Hasilnya hilang saat halaman dimuat ulang.
-- **Layout responsif:** statistik 1 → 2 → 4 kolom. Panel laporan & aktivitas 1 kolom, lalu 2 kolom di `xl`.
-- **Penanganan State:** loading/empty/error belum ada karena belum ada request API. Wajib ditambahkan saat data dari backend.
-- **Catatan:** nama & avatar di header sudah dari sesi login. Angka notifikasi (10) dan jumlah tagihan jatuh tempo (3) masih hardcode.
+- **Komponen Utama:** `OwnerDashboardView.tsx`, `OwnerStatCards.tsx` (skeleton saat loading), `IncidentPanel.tsx`, `ActionButtons.tsx`, `MovementPanel.tsx`, `BillingNotice.tsx`.
+- **Alur data:** `api/owner.api.ts` → `api/owner.mapper.ts` (`toIncident`, `buildOwnerStats`, `dueSoonCount`) → `hooks/useOwnerDashboard.ts` (`useOwnerDashboard`, `useUpdateLaporanStatus`). Query key: `['owner-dashboard', 'laporan' | 'tagihan']`.
+- **Penanganan State:**
+  - Loading: skeleton kartu statistik & daftar laporan.
+  - Empty: "Tidak ada laporan kerusakan".
+  - Error: pesan + **Coba Lagi** di panel laporan. Gagal mengubah status tampil sebagai toast.
+- **Masih statis (belum ada endpoint):** panel check-in/check-out (`movements` di `data/owner-dashboard.mock.ts`) dan angka badge notifikasi.
+- **Catatan backend:** `GET /owner/lihat_semua` & `/owner/lihat_semua_detail` mengembalikan **semua kos** (`Kost::all()`), bukan hanya milik owner. Karena itu kartu statistik tidak memakai data kos (kapasitas/okupansi), melainkan tagihan & laporan yang sudah dibatasi per owner. Setelah BE memfilter berdasarkan `user_id`, statistik kapasitas kamar bisa ditambahkan.

@@ -1,56 +1,42 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { getErrorMessage, notifyApiError } from '@/shared/utils/error-handler';
+import { notifyApiError } from '@/shared/utils/error-handler';
 import { InvoiceCard } from '@/features/tagihan/components/InvoiceCard';
+import { PaymentInstruction } from '@/features/tagihan/components/PaymentInstruction';
 import { PaymentMethods } from '@/features/tagihan/components/PaymentMethods';
 import { AutoDebitPanel } from '@/features/tagihan/components/AutoDebitPanel';
-import { STATUS_META, invoiceFileName } from '@/features/tagihan/components/tagihan-labels';
-import { useCekStatusTagihan, useCheckoutTagihan, useDownloadKuitansi, useToggleAutoDebit } from '@/features/tagihan/hooks/useTagihan';
+import { METODE_OPTIONS, STATUS_META } from '@/features/tagihan/components/tagihan-labels';
+import { useCekStatusTagihan, useCheckoutTagihan, useToggleAutoDebit } from '@/features/tagihan/hooks/useTagihan';
+import { usePrintKuitansi } from '@/features/tagihan/hooks/usePrintKuitansi';
 import type { MetodePembayaran, Tagihan } from '@/features/tagihan/types/tagihan.type';
 
+const isMetode = (v: string | null | undefined): v is MetodePembayaran => METODE_OPTIONS.some((m) => m.value === v);
+
 export function ActiveBill({ tagihan }: { tagihan: Tagihan }) {
-  const [metode, setMetode] = useState<MetodePembayaran>('bca_va');
-  const [awaiting, setAwaiting] = useState(false);
+  const [metode, setMetode] = useState<MetodePembayaran>(() => (isMetode(tagihan.transaction?.method) ? tagihan.transaction.method : 'bca_va'));
   const checkout = useCheckoutTagihan();
   const cekStatus = useCekStatusTagihan();
-  const download = useDownloadKuitansi();
+  const kuitansi = usePrintKuitansi();
   const autoDebit = useToggleAutoDebit();
 
-  const pay = () => {
-    const tab = window.open('', '_blank');
-    if (tab) tab.opener = null;
+  const paid = tagihan.status === 'lunas';
+  const instruction = paid ? null : (checkout.data?.transaction ?? (tagihan.status === 'diproses' ? tagihan.transaction : null));
+
+  const pay = () =>
     checkout.mutate(
       { id: tagihan.id, metode },
       {
-        onSuccess: ({ redirectUrl }) => {
-          if (!redirectUrl) {
-            tab?.close();
-            toast.error('Server tidak mengirim tautan pembayaran. Hubungi pengelola kos.');
-            return;
-          }
-          if (tab) tab.location.href = redirectUrl;
-          else window.location.assign(redirectUrl);
-          setAwaiting(true);
-          toast.info('Selesaikan pembayaran di tab baru, lalu tekan "Cek Status".');
-        },
-        onError: (error) => {
-          tab?.close();
-          notifyApiError(error);
-        },
+        onSuccess: () => toast.success('Instruksi pembayaran dibuat. Selesaikan pembayaran sebelum batas waktu.'),
+        onError: notifyApiError,
       },
     );
-  };
 
   const checkStatus = () =>
     cekStatus.mutate(tagihan.id, {
       onSuccess: (updated) => {
         const s = updated?.status ?? tagihan.status;
-        if (s === 'lunas') {
-          setAwaiting(false);
-          toast.success('Pembayaran terverifikasi. Terima kasih!');
-        } else {
-          toast.info(`Status tagihan: ${STATUS_META[s].label}.`);
-        }
+        if (s === 'lunas') toast.success('Pembayaran terverifikasi. Terima kasih!');
+        else toast.info(`Status tagihan: ${STATUS_META[s].label}.`);
       },
       onError: notifyApiError,
     });
@@ -73,16 +59,14 @@ export function ActiveBill({ tagihan }: { tagihan: Tagihan }) {
         tagihan={tagihan}
         onPay={pay}
         paying={checkout.isPending}
-        onDownload={() =>
-          download.mutate({ id: tagihan.id, fileName: invoiceFileName(tagihan) }, { onError: (e) => toast.error(getErrorMessage(e)) })
-        }
-        downloading={download.isPending}
-        onCheckStatus={checkStatus}
-        checking={cekStatus.isPending}
-        awaitingPayment={awaiting}
+        onDownload={() => kuitansi.print(tagihan.id)}
+        downloading={kuitansi.pendingId === tagihan.id}
+        hasInstruction={Boolean(instruction)}
       />
 
-      {tagihan.status !== 'lunas' && (
+      {instruction && <PaymentInstruction transaction={instruction} total={tagihan.total} onCheckStatus={checkStatus} checking={cekStatus.isPending} />}
+
+      {!paid && (
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <PaymentMethods value={metode} onChange={setMetode} disabled={checkout.isPending} />
           <AutoDebitPanel active={autoDebitOn} saving={autoDebit.isPending} dueDay={dueDay} onToggle={toggleAutoDebit} />

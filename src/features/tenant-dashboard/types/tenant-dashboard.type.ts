@@ -35,14 +35,14 @@ export interface Facility {
 
 export interface RoomDetail {
   number: string;
-  photo: string;
+  photo: string | null;
   photoAlt: string;
   verifiedLabel: string;
   category: string;
   name: string;
   address: string;
   facilities: Facility[];
-  manager: {
+  manager?: {
     initials: string;
     name: string;
     phone: string;

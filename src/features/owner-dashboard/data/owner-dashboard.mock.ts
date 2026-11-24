@@ -1,5 +1,5 @@
 import type { FooterLink, HeaderUser, NavItem } from '@/shared/components/layout/layout.type';
-import type { Incident, Movement, OwnerStat } from '@/features/owner-dashboard/types/owner-dashboard.type';
+import type { Movement } from '@/features/owner-dashboard/types/owner-dashboard.type';
 
 export const demoOwner: HeaderUser = {
   fullName: 'Satriya kumara R R',
@@ -19,95 +19,6 @@ export const ownerFooterLinks: FooterLink[] = [
   { label: 'Kebijakan Hunian', href: '#' },
   { label: 'Pusat Bantuan', href: '#' },
   { label: 'Kontak Darurat Kos', href: '#' },
-];
-
-export const ownerStats: OwnerStat[] = [
-  {
-    id: 'kapasitas',
-    icon: 'material-symbols:domain',
-    tone: 'teal',
-    badge: { label: 'Semua Gedung', tone: 'info' },
-    label: 'Kapasitas Properti',
-    value: '48 Kamar',
-    note: 'Di 2 Gedung / 3 Lantai',
-    noteIcon: 'material-symbols:stacks-outline',
-    footer: { type: 'tag', label: 'Status: Terdaftar Penuh' },
-  },
-  {
-    id: 'tersedia',
-    icon: 'material-symbols:door-open-outline',
-    tone: 'mintSoft',
-    badge: { label: '12.5% Siap Sewa', tone: 'success' },
-    label: 'Unit Siap Huni',
-    value: '6 Kosong',
-    valueClass: 'text-brand-green',
-    note: 'Siap ditempati penghuni baru',
-    footer: { type: 'link', label: 'Lihat Slot Kamar', href: '#' },
-  },
-  {
-    id: 'terisi',
-    icon: 'material-symbols:hotel-outline',
-    tone: 'teal',
-    badge: { label: '87.5% Okupansi', tone: 'solid', },
-    label: 'Tingkat Keterisian',
-    value: '42 Kamar',
-    valueClass: 'text-brand',
-    note: 'Total kamar tersewa aktif',
-    footer: { type: 'progress', percent: 87.5, left: 'Okupansi Tinggi', right: 'Target Tercapai' },
-  },
-  {
-    id: 'reservasi',
-    icon: 'material-symbols:pending-actions',
-    tone: 'danger',
-    badge: { label: 'Perlu Respon Segera', tone: 'critical', dot: true },
-    label: 'Reservasi Online',
-    value: '3 Pengajuan Baru',
-    note: 'Calon penghuni menunggu verifikasi',
-    footer: { type: 'button', label: 'Tinjau Booking', href: '#' },
-  },
-];
-
-export const incidents: Incident[] = [
-  {
-    id: 'kp-204',
-    icon: 'material-symbols:mode-fan-outline',
-    iconClass: 'bg-surface-highest text-brand',
-    room: 'Kamar 204 (Lt. 2)',
-    tenant: 'Sarah Annisa',
-    title: 'AC Kamar Kurang Dingin & Menetes',
-    time: '1 jam yang lalu',
-    status: { label: 'Sedang Ditangani (Teknisi pk 14:00)', tone: 'sage', dot: true },
-    actions: [
-      { label: 'Hubungi Teknisi', variant: 'secondary' },
-      { label: 'Detail Tiket', variant: 'secondary' },
-    ],
-  },
-  {
-    id: 'kp-108',
-    icon: 'material-symbols:water-damage-outline',
-    iconClass: 'bg-danger-soft/60 text-danger',
-    room: 'Kamar 108 (Lt. 1)',
-    tenant: 'Dimas Prasetyo',
-    title: 'Kran Air Wastafel Kamar Mandi Bocor',
-    time: '3 jam yang lalu',
-    status: { label: 'Menunggu Konfirmasi Owner', tone: 'danger', icon: 'material-symbols:priority-high' },
-    actions: [
-      { label: 'Tugaskan Tukang', variant: 'primary', intent: 'assign' },
-      { label: 'Tolak', variant: 'danger', intent: 'reject' },
-    ],
-  },
-  {
-    id: 'kp-312',
-    icon: 'material-symbols:lightbulb-outline',
-    iconClass: 'bg-mint-bright/50 text-brand-green',
-    room: 'Kamar 312 (Lt. 3)',
-    tenant: 'Kevin Sanjaya',
-    title: 'Lampu Plafon Kamar Mati',
-    time: 'Kemarin, 16:30 WIB',
-    status: { label: 'Selesai Diperbaiki', tone: 'success', icon: 'material-symbols:check-circle' },
-    footnote: 'Teknisi: Pak Joko',
-    done: true,
-  },
 ];
 
 export const movements: Movement[] = [

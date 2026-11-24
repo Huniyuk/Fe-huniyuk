@@ -38,6 +38,13 @@ export interface LaporanApi {
   prioritas: PrioritasLaporan | null;
   kontak_pelapor: string | null;
   kost?: { kost_id: string; nama_kost: string | null; alamat: string | null };
+  pelapor?: { id: string | number; name: string | null; email: string | null; phone_number: string | null };
+  teknisi?: {
+    nama_teknisi: string | null;
+    catatan_penanganan: string | null;
+    jadwal_perbaikan: string | null;
+    tanggal_selesai: string | null;
+  };
   bukti_files?: LaporanFileApi[];
   bukti_count: number;
   created_at: string | null;
@@ -64,4 +71,18 @@ export interface KosListApi {
   id: string;
   nama_kost: string | null;
   alamat: string | null;
+}
+
+export interface LaporanCounters {
+  sedang_diproses: number;
+  menunggu: number;
+  selesai: number;
+  draft: number;
+  ditolak: number;
+  total: number;
+}
+
+export interface LaporanListResult {
+  items: LaporanApi[];
+  counters: LaporanCounters;
 }

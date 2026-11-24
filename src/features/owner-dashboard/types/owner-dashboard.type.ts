@@ -31,7 +31,7 @@ export interface ActionButton {
   label: string;
   variant: 'primary' | 'green' | 'secondary' | 'danger' | 'sage';
   icon?: string;
-  intent?: 'reject' | 'assign';
+  intent?: 'reject' | 'assign' | 'complete';
 }
 
 export interface Incident {

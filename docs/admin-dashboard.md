@@ -1,44 +1,36 @@
 # Dashboard Admin
 
 ## 1. Ringkasan & Role Terkait
-- **Deskripsi Singkat:** Panel admin platform: metrik utama, verifikasi pengajuan mitra kos baru (setujui / tolak), monitoring transaksi & escrow, kelola akun pengguna, serta kesehatan sistem & tiket.
+- **Deskripsi Singkat:** Panel admin platform dari data API: metrik verifikasi kos & pengguna, verifikasi kos (setujui / tolak / cabut verifikasi), rincian akun per role, dan pencarian akun. Panel escrow, kesehatan sistem, dan metrik tiket masih statis.
 - **Role Pengguna:** Admin (`admin`) di `/admin`.
 - **Folder:** `src/features/admin-dashboard/`.
 
 ## 2. Alur Pengguna (User Flow)
 1. Setelah login sebagai admin, pengguna diarahkan ke `/admin`.
-2. Admin melihat kartu metrik platform.
-3. Di **Manajemen Kemitraan & Verifikasi Mitra Kos Baru**, admin memfilter pengajuan berdasarkan status, lalu:
-   - **Setujui:** dialog "Mitra berhasil diverifikasi".
-   - **Tolak:** dialog konfirmasi, lalu dialog sukses.
-
-   Dalam kedua kasus, pengajuan hilang dari daftar.
-4. Admin memantau tabel transaksi escrow, daftar akun, dan tiket/kesehatan sistem.
+2. Admin melihat metrik: kos menunggu verifikasi, total pengguna (penghuni/pemilik), dan kos terverifikasi.
+3. Di **Manajemen Kemitraan & Verifikasi Kos** (default tab "Menunggu Verifikasi"):
+   - Tiap kos menampilkan kategori, lokasi, jumlah kamar, catatan admin, dan **cek kelengkapan data** (foto, alamat, deskripsi, fasilitas).
+   - **Verifikasi & Setujui** / **Verifikasi Ulang** mengubah status jadi `terverifikasi`, sehingga kos tampil di katalog publik.
+   - **Tolak / Revisi** / **Cabut Verifikasi** meminta konfirmasi, lalu mengubah status jadi `ditolak`, sehingga kos disembunyikan dari katalog.
+   - **Lihat Kos** membuka halaman detail kos.
+4. Di **Kelola Akun & Pengguna**, admin melihat jumlah akun per role dan bisa mencari akun (min. 2 huruf; nama, email, atau nomor HP).
 
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
 | :--- | :--- | :--- | :--- |
-| – | – | Belum ada endpoint yang dipakai | Data dari `data/admin-dashboard.mock.ts` |
+| `GET` | `/api/admin/lihat_semua_detail` | Semua kos + detail | `data[]`: `DetailkostResource` (`status_verifikasi`: `pending` / `terverifikasi` / `ditolak`, `catatan_admin`) |
+| `PATCH` | `/api/admin/ubah_kost` | Ubah status verifikasi | Body: `{ kost_id, nama_kost, jumlah_kamar, status_kamar, status_verifikasi, catatan_admin }`. Tiga field pertama wajib menurut `KostRequest` |
+| `GET` | `/api/admin/users?per_page=1[&role=…]` | Jumlah akun | Dibaca dari `meta.total` (semua, `penghuni_kos`, `owner_kos`, `admin`) |
+| `GET` | `/api/admin/users?search=…&per_page=5` | Pencarian akun | `data[]`: `UserResource` (`name`, `email`, `phone_number`, `role`) |
 
-Endpoint backend yang **sudah tersedia tetapi belum dipakai** dashboard ini (butuh token role `admin`):
-
-| Method | Endpoint | Kegunaan yang direncanakan |
-| :--- | :--- | :--- |
-| `GET` | `/api/admin/lihat_semua` | Daftar semua kos (verifikasi mitra) |
-| `GET` | `/api/admin/lihat_semua_detail` | Daftar kos beserta detail, termasuk `status_verifikasi` & `catatan_admin` |
-| `GET` | `/api/admin/lihat_kost/{id}`, `/api/admin/lihat_detail_kost/{id}` | Detail satu kos |
-| `PATCH` | `/api/admin/ubah_kost` | Setujui/tolak kos lewat `status_verifikasi` + `catatan_admin` |
-| `DELETE` | `/api/admin/hapus_kost/{id}` | Hapus kos |
-| `GET` | `/api/admin/users`, `/api/admin/users/{user}` | Panel **Kelola Akun & Pengguna** |
-| `POST` | `/api/admin/users` | Tambah pengguna |
-| `PUT`/`POST` | `/api/admin/users/{user}` | Ubah pengguna |
-| `DELETE` | `/api/admin/users/{user}` | Hapus pengguna |
+Endpoint backend yang **tersedia tetapi belum dipakai**: `GET/POST/PUT/DELETE /admin/users/{user}` (CRUD pengguna), `DELETE /admin/hapus_kost/{id}`.
 
 ## 4. Komponen & Catatan Teknis
-- **Komponen Utama:** `AdminDashboardView.tsx`, `AdminMetricCards.tsx`, `PartnerPanel.tsx`, `EscrowPanel.tsx`, `AccountPanel.tsx`, `SystemHealthPanel.tsx`, `AdminPanel.tsx` (kerangka kartu panel).
-- **State:** filter & aksi setujui/tolak mitra disimpan di state lokal (`useState`). Hasilnya hilang saat halaman dimuat ulang.
-- **Layout responsif:** desktop (`xl`) 8/4 kolom, mobile ditumpuk. Tabel lebar di-scroll di dalam panel (`min-w-0`).
+- **Komponen Utama:** `AdminDashboardView.tsx`, `AdminMetricCards.tsx`, `PartnerPanel.tsx`, `PartnerItem.tsx`, `AccountPanel.tsx`, `EscrowPanel.tsx`, `SystemHealthPanel.tsx`, `AdminPanel.tsx`.
+- **Alur data:** `api/admin.api.ts` → `api/admin.mapper.ts` (`toPartner`, `partnerCounts`, `buildMetrics`, `buildUserBreakdown`) → `hooks/useAdminDashboard.ts` (`useAdminKos`, `useUserCounts`, `useVerifyKos`, `useUserSearch`). Query key: `['admin-dashboard', 'kos' | 'user-counts' | 'user-search']`.
 - **Penanganan State:**
-  - Empty: daftar mitra kosong per filter.
-  - Loading/error belum ada karena belum ada request API. Wajib ditambahkan saat data dari backend.
-- **Catatan:** nama & avatar di header dari sesi login. Footer (versi, tautan) dan angka notifikasi (10) masih hardcode.
+  - Loading: skeleton daftar kos, metrik "…".
+  - Empty: "Tidak ada kos pada status ini", "Tidak ada akun yang cocok".
+  - Error: pesan + **Coba Lagi**. Gagal verifikasi tampil sebagai toast.
+- **Masih statis (belum ada endpoint):** metrik "Kendala Teknis & Tiket" (`ticketMetric`), panel escrow, kesehatan sistem & tiket, footer.
+- **Catatan:** tab "Ditolak / Perlu Revisi" memetakan `status_verifikasi = ditolak`. Catatan admin diisi otomatis dengan teks standar saat menyetujui atau menolak.

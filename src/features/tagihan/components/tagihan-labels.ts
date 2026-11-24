@@ -4,30 +4,35 @@ import { formatDateShort } from '@/shared/utils/date';
 
 export const STATUS_META: Record<TagihanStatus, { label: string; tone: BadgeTone; icon: string }> = {
   menunggu: { label: 'Menunggu Pembayaran', tone: 'danger', icon: 'material-symbols:schedule-outline' },
+  diproses: { label: 'Menunggu Konfirmasi Bayar', tone: 'info', icon: 'material-symbols:hourglass-top' },
   terlambat: { label: 'Terlambat', tone: 'critical', icon: 'material-symbols:warning-outline' },
   lunas: { label: 'Lunas', tone: 'success', icon: 'material-symbols:check-circle-outline' },
-  gagal: { label: 'Gagal / Kedaluwarsa', tone: 'neutral', icon: 'material-symbols:cancel-outline' },
+  gagal: { label: 'Kedaluwarsa / Batal', tone: 'neutral', icon: 'material-symbols:cancel-outline' },
 };
 
+const BANK_ICON = 'material-symbols:account-balance-outline';
+const WALLET_ICON = 'material-symbols:account-balance-wallet-outline';
+const QR_ICON = 'material-symbols:qr-code-2';
+
 export const METODE_OPTIONS: { value: MetodePembayaran; label: string; description: string; icon: string; badge?: string }[] = [
-  { value: 'bca_va', label: 'BCA Virtual Account', description: 'Verifikasi otomatis • Metode Utama', icon: 'material-symbols:account-balance-outline' },
-  { value: 'mandiri_va', label: 'Mandiri Virtual Account', description: "Livin' by Mandiri, ATM & Internet Banking", icon: 'material-symbols:account-balance-outline' },
-  { value: 'qris', label: 'QRIS Bebas Biaya', description: 'Scan dengan BCA, BRImo, Livin, GoPay, OVO, Dana', icon: 'material-symbols:qr-code-2', badge: 'Gratis' },
-  { value: 'ewallet', label: 'GoPay / ShopeePay', description: 'Langsung dialihkan ke aplikasi dompet digital', icon: 'material-symbols:account-balance-wallet-outline' },
+  { value: 'bca_va', label: 'BCA Virtual Account', description: 'Verifikasi otomatis • Metode Utama', icon: BANK_ICON },
+  { value: 'mandiri_va', label: 'Mandiri Virtual Account', description: "Livin' by Mandiri, ATM & Internet Banking", icon: BANK_ICON },
+  { value: 'bri_va', label: 'BRI Virtual Account', description: 'BRImo, ATM & Internet Banking BRI', icon: BANK_ICON },
+  { value: 'bni_va', label: 'BNI Virtual Account', description: 'BNI Mobile, ATM & Internet Banking', icon: BANK_ICON },
+  { value: 'qris', label: 'QRIS Instant Pay', description: 'Scan dengan BCA, BRImo, Livin, GoPay, OVO, Dana', icon: QR_ICON, badge: 'Gratis' },
+  { value: 'gopay', label: 'GoPay', description: 'Langsung dialihkan ke aplikasi Gojek / GoPay', icon: WALLET_ICON },
+  { value: 'shopeepay', label: 'ShopeePay', description: 'Langsung dialihkan ke aplikasi Shopee', icon: WALLET_ICON },
 ];
 
 const METHOD_LABELS: [RegExp, string, string][] = [
-  [/qris/i, 'QRIS', 'material-symbols:qr-code-2'],
-  [/gopay/i, 'GoPay', 'material-symbols:account-balance-wallet-outline'],
-  [/shopee/i, 'ShopeePay', 'material-symbols:account-balance-wallet-outline'],
-  [/ovo|dana|ewallet|e-wallet/i, 'E-Wallet', 'material-symbols:account-balance-wallet-outline'],
-  [/bca/i, 'BCA Virtual Account', 'material-symbols:account-balance-outline'],
-  [/mandiri|echannel/i, 'Mandiri Virtual Account', 'material-symbols:account-balance-outline'],
-  [/bni/i, 'BNI Virtual Account', 'material-symbols:account-balance-outline'],
-  [/bri/i, 'BRI Virtual Account', 'material-symbols:account-balance-outline'],
-  [/bank|va|transfer/i, 'Transfer Bank', 'material-symbols:account-balance-outline'],
-  [/credit|kartu/i, 'Kartu Kredit', 'material-symbols:credit-card-outline'],
-  [/tunai|cash/i, 'Tunai', 'material-symbols:payments-outline'],
+  [/qris/i, 'QRIS', QR_ICON],
+  [/gopay/i, 'GoPay', WALLET_ICON],
+  [/shopee/i, 'ShopeePay', WALLET_ICON],
+  [/bca/i, 'BCA Virtual Account', BANK_ICON],
+  [/mandiri|echannel/i, 'Mandiri Virtual Account', BANK_ICON],
+  [/bni/i, 'BNI Virtual Account', BANK_ICON],
+  [/bri/i, 'BRI Virtual Account', BANK_ICON],
+  [/bank|va|transfer/i, 'Transfer Bank', BANK_ICON],
 ];
 
 export function methodMeta(raw: string | null): { label: string; icon: string } {
@@ -42,6 +47,3 @@ export function periodText(t: Pick<Tagihan, 'periodStart' | 'periodEnd'>): strin
   if (start && end) return `${start} - ${end}`;
   return start ?? end;
 }
-
-export const invoiceFileName = (t: Pick<Tagihan, 'invoiceNumber' | 'id'>) =>
-  `kuitansi-${(t.invoiceNumber !== '-' ? t.invoiceNumber : t.id).replace(/[^a-z0-9-]+/gi, '-').replace(/^-|-$/g, '')}.pdf`;

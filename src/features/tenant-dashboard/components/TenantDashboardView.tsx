@@ -9,21 +9,13 @@ import { RoomDetailCard } from '@/features/tenant-dashboard/components/RoomDetai
 import { ActivityCard } from '@/features/tenant-dashboard/components/ActivityCard';
 import { BillCard } from '@/features/tenant-dashboard/components/BillCard';
 import { ImportantInfoCard } from '@/features/tenant-dashboard/components/ImportantInfoCard';
-import {
-  activities,
-  bill,
-  demoTenant,
-  footerLinks,
-  importantInfo,
-  navItems,
-  notificationCount,
-  room,
-  stats,
-} from '@/features/tenant-dashboard/data/tenant-dashboard.mock';
+import { demoTenant, footerLinks, importantInfo, navItems, notificationCount } from '@/features/tenant-dashboard/data/tenant-dashboard.mock';
+import { useTenantDashboard } from '@/features/tenant-dashboard/hooks/useTenantDashboard';
 
 export function TenantDashboardView() {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
+  const { stats, room, bill, activities } = useTenantDashboard();
 
   const profile: HeaderUser = user
     ? { fullName: user.name, firstName: user.name.split(/\s+/)[0] ?? user.name, avatarUrl: user.avatarUrl }

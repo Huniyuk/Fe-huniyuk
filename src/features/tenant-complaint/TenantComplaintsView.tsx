@@ -17,12 +17,15 @@ import {
 
 import { PATHS } from '@/shared/config/paths';
 
-import { ComplaintSummary } from './components/ComplaintSummary';
-import { ComplaintHistory } from './components/ComplaintHistory';
+import { getErrorMessage } from '@/shared/utils/error-handler';
+import { ComplaintSummary } from '@/features/tenant-complaint/components/ComplaintSummary';
+import { ComplaintHistory } from '@/features/tenant-complaint/components/ComplaintHistory';
+import { useComplaints } from '@/features/tenant-complaint/hooks/useComplaints';
 
 export function TenantComplaintsView() {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
+  const { complaints, counts, isPending, isError, error, refetch, isRefetching } = useComplaints();
 
   const profile: HeaderUser = user
     ? {
@@ -94,10 +97,27 @@ export function TenantComplaintsView() {
           </div>
 
           {/* Ringkasan 3 kartu statistik */}
-          <ComplaintSummary />
+          <ComplaintSummary counts={counts} />
 
           {/* Filter & daftar riwayat laporan */}
-          <ComplaintHistory />
+          {isPending ? (
+            <div role="status" aria-label="Memuat laporan" className="flex flex-col gap-4">
+              {Array.from({ length: 3 }, (_, i) => (
+                <div key={i} className="h-36 animate-pulse rounded-2xl bg-surface-mid" />
+              ))}
+            </div>
+          ) : isError ? (
+            <div className="flex flex-col items-center gap-3 rounded-2xl bg-white py-12 text-center">
+              <Icon icon="material-symbols:cloud-off-outline" className="size-10 text-brand" aria-hidden="true" />
+              <p className="font-semibold text-ink">Gagal memuat laporan</p>
+              <p className="text-sm text-muted">{getErrorMessage(error)}</p>
+              <button type="button" onClick={() => void refetch()} disabled={isRefetching} className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+                {isRefetching ? 'Memuat…' : 'Coba Lagi'}
+              </button>
+            </div>
+          ) : (
+            <ComplaintHistory complaints={complaints} />
+          )}
         </div>
       </main>
 

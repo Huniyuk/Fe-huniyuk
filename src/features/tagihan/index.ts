@@ -1,4 +1,6 @@
 export { TagihanView } from '@/features/tagihan/components/TagihanView';
 export { RiwayatView } from '@/features/tagihan/components/RiwayatView';
-export { useTagihanAktif } from '@/features/tagihan/hooks/useTagihan';
-export type { Tagihan } from '@/features/tagihan/types/tagihan.type';
+export { useRiwayatPembayaran, useTagihanAktif } from '@/features/tagihan/hooks/useTagihan';
+export { METODE_OPTIONS, STATUS_META, methodMeta, periodText } from '@/features/tagihan/components/tagihan-labels';
+export { toTagihan } from '@/features/tagihan/api/tagihan.mapper';
+export type { Tagihan, RiwayatFilters } from '@/features/tagihan/types/tagihan.type';

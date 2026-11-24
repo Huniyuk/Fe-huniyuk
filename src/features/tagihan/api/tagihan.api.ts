@@ -1,21 +1,9 @@
 import { http } from '@/shared/config/axios';
-import { resolveAssetUrl } from '@/shared/utils/asset-url';
 import { getErrorStatus } from '@/shared/utils/error-handler';
-import { toCheckout, toFileUrl, toRiwayat, toTagihanOrNull } from '@/features/tagihan/api/tagihan.mapper';
-import type { CheckoutResult, MetodePembayaran, RiwayatFilters, RiwayatResult, Tagihan } from '@/features/tagihan/types/tagihan.type';
+import { toCheckout, toKuitansi, toRiwayat, toTagihanOrNull } from '@/features/tagihan/api/tagihan.mapper';
+import type { CheckoutResult, KuitansiData, MetodePembayaran, RiwayatFilters, RiwayatResult, Tagihan } from '@/features/tagihan/types/tagihan.type';
 
 const BASE = '/penghuni/tagihan';
-
-function saveBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export const tagihanApi = {
   async aktif(): Promise<Tagihan | null> {
@@ -29,7 +17,7 @@ export const tagihanApi = {
   },
 
   async riwayat(filters: RiwayatFilters): Promise<RiwayatResult> {
-    const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== '' && v !== undefined));
+    const params = { search: filters.search || undefined, tahun: filters.tahun || undefined, status: filters.status, page: filters.page };
     const { data } = await http.get<unknown>(`${BASE}/riwayat`, { params });
     return toRiwayat(data);
   },
@@ -48,15 +36,8 @@ export const tagihanApi = {
     await http.patch(`${BASE}/${id}/auto-debit`, { auto_debit: active });
   },
 
-  async downloadKuitansi(id: string, fileName: string): Promise<void> {
-    const res = await http.get<Blob>(`${BASE}/${id}/kuitansi`, { responseType: 'blob' });
-    const type = String(res.headers['content-type'] ?? '');
-    if (type.includes('application/json')) {
-      const url = resolveAssetUrl(toFileUrl(JSON.parse(await res.data.text()) as unknown));
-      if (!url) throw new Error('Server tidak mengirim file kuitansi.');
-      window.open(url, '_blank', 'noopener');
-      return;
-    }
-    saveBlob(res.data, fileName);
+  async kuitansi(id: string): Promise<KuitansiData> {
+    const { data } = await http.get<unknown>(`${BASE}/${id}/kuitansi`);
+    return toKuitansi(data);
   },
 };
