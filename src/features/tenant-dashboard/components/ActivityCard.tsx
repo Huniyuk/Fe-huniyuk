@@ -33,7 +33,7 @@ export function ActivityCard({ activities, className }: { activities: ActivityIt
         title="Aktivitas & Riwayat Terbaru"
         subtitle="Catatan transaksi dan layanan unit kamu"
         action={
-          <Link to={PATHS.tenantBilling} className="text-2xs font-semibold tracking-label text-brand hover:underline">
+          <Link to="/penyewa/tagihan/riwayat" className="text-2xs font-semibold tracking-label text-brand hover:underline">
             Lihat Semua
           </Link>
         }
