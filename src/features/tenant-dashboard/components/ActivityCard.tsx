@@ -2,11 +2,9 @@ import { Link } from 'react-router-dom';
 import { Card, CardHeader } from '@/shared/components/ui/Card';
 import { IconBox } from '@/shared/components/ui/IconBox';
 import { Badge } from '@/shared/components/ui/Badge';
-import { PATHS } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import type { ActivityItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
-import { Link } from 'react-router-dom';
 
 function ActivityMeta({ item }: { item: ActivityItem }) {
   if ('amount' in item) {
