@@ -4,6 +4,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { cn } from '@/shared/utils/cn';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import type { ActivityItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
+import { Link } from 'react-router-dom';
 
 function ActivityMeta({ item }: { item: ActivityItem }) {
   if ('amount' in item) {
@@ -31,9 +32,9 @@ export function ActivityCard({ activities, className }: { activities: ActivityIt
         title="Aktivitas & Riwayat Terbaru"
         subtitle="Catatan transaksi dan layanan unit kamu"
         action={
-          <a href="#" className="text-2xs font-semibold tracking-label text-brand hover:underline">
+          <Link to="/penyewa/tagihan/riwayat" className="text-2xs font-semibold tracking-label text-brand hover:underline">
             Lihat Semua
-          </a>
+          </Link>
         }
       />
 
