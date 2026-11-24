@@ -79,12 +79,12 @@ function StatCard({ stat }: { stat: OwnerStat }) {
   );
 }
 
-export function OwnerStatCards({ stats }: { stats: OwnerStat[] }) {
+export function OwnerStatCards({ stats, loading = false }: { stats: OwnerStat[]; loading?: boolean }) {
   return (
     <section id="properti" aria-label="Ringkasan properti" className="grid scroll-mt-24 grid-cols-1 gap-3 min-[370px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-      {stats.map((s) => (
-        <StatCard key={s.id} stat={s} />
-      ))}
+      {loading
+        ? Array.from({ length: 4 }, (_, i) => <div key={i} role="status" aria-label="Memuat ringkasan" className="h-48 animate-pulse rounded-2xl bg-surface-mid" />)
+        : stats.map((s) => <StatCard key={s.id} stat={s} />)}
     </section>
   );
 }

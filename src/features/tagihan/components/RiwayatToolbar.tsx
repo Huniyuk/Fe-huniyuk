@@ -2,7 +2,7 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { Button } from '@/shared/components/ui/Button';
 import { RIWAYAT_YEARS } from '@/features/tagihan/hooks/useRiwayatFilters';
-import type { RiwayatFilters, TagihanJenis, TagihanStatus } from '@/features/tagihan/types/tagihan.type';
+import type { RiwayatFilters, StatusFilterApi, TagihanJenis } from '@/features/tagihan/types/tagihan.type';
 
 const TABS: { value: '' | TagihanJenis; label: string }[] = [
   { value: '', label: 'Semua Transaksi' },
@@ -10,12 +10,13 @@ const TABS: { value: '' | TagihanJenis; label: string }[] = [
   { value: 'tambahan', label: 'Deposit & Tambahan' },
 ];
 
-const STATUS_OPTIONS: { value: '' | TagihanStatus; label: string }[] = [
-  { value: '', label: 'Semua Status Pembayaran' },
+const STATUS_OPTIONS: { value: StatusFilterApi; label: string }[] = [
+  { value: 'semua', label: 'Semua Status Pembayaran' },
   { value: 'lunas', label: 'Lunas' },
-  { value: 'menunggu', label: 'Menunggu Pembayaran' },
-  { value: 'terlambat', label: 'Terlambat' },
-  { value: 'gagal', label: 'Gagal / Kedaluwarsa' },
+  { value: 'menunggu_pembayaran', label: 'Menunggu Pembayaran' },
+  { value: 'sedang_diproses', label: 'Sedang Diproses' },
+  { value: 'kadaluarsa', label: 'Kedaluwarsa' },
+  { value: 'batal', label: 'Batal' },
 ];
 
 const control =

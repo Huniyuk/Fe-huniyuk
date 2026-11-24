@@ -1,4 +1,4 @@
-import type { Advantage, HeroMetric, KosCategory, NavLink, RentStep } from '@/features/landing/types/landing.type';
+import type { Advantage, CategoryMeta, NavLink, RentStep } from '@/features/landing/types/landing.type';
 
 export const navLinks: NavLink[] = [
   { label: 'Home', href: '/' },
@@ -7,24 +7,6 @@ export const navLinks: NavLink[] = [
   { label: 'Kontak', href: '/kontak' },
   { label: 'Bantuan', href: '/faq' },
 ];
-
-export const heroMetrics: HeroMetric[] = [
-  { icon: 'material-symbols:apartment', tone: 'bg-aqua/40', value: '15.000+', label: 'Kos Aktif Tersebar' },
-  { icon: 'material-symbols:star-outline', tone: 'bg-mint-bright/50', value: '4.9 / 5.0', label: 'Rating Kepuasan' },
-  { icon: 'material-symbols:news-outline', tone: 'bg-aqua-soft/60', value: '100% Bebas', label: 'Biaya Admin Ekstra' },
-];
-
-export const popularSearches = [
-  'Dekat Stasiun Tebet',
-  'UGM Pogung Jogja',
-  'Kukusan UI Depok',
-  'BSD Green Office',
-  'Dipatiukur Bandung',
-];
-
-export const kosTypes = ['Semua Tipe Kos', 'Kos Putra', 'Kos Putri', 'Kos Campur', 'Kos Eksklusif'];
-
-export const priceRanges = ['Semua Budget', '< Rp 1 juta', 'Rp 1 – 2 juta', 'Rp 2 – 3 juta', '> Rp 3 juta'];
 
 export const ACCENTS = {
   brand: { solid: 'bg-brand', soft: 'bg-brand/10', text: 'text-brand', shadow: 'shadow-[0_10px_15px_-3px_rgba(0,104,95,0.25)]' },
@@ -99,49 +81,33 @@ export const rentSteps: RentStep[] = [
   },
 ];
 
-export const categories: KosCategory[] = [
+export const CATEGORY_META: CategoryMeta[] = [
   {
-    id: 'putra',
-    name: 'Kos Putra',
-    description:
-      'Khusus pria dengan lingkungan aman, area parkir motor/mobil luas, serta akses fleksibel jam malam bertanggung jawab untuk kuliah & lembur kerja.',
+    match: /putra/i,
+    description: 'Khusus pria dengan lingkungan aman, area parkir luas, serta akses fleksibel untuk kuliah & lembur kerja.',
     icon: 'material-symbols:male',
     tone: 'bg-aqua/40',
-    count: '3.420+ Kos',
-    priceFrom: 'Mulai Rp 650rb/bln',
     accent: 'brand',
   },
   {
-    id: 'putri',
-    name: 'Kos Putri',
-    description:
-      'Khusus wanita dengan protokol keamanan 24 jam, CCTV berlapis, akses pintu gerbang digital lock, dan pengawasan penjaga kos ramah terpercaya.',
+    match: /putri/i,
+    description: 'Khusus wanita dengan keamanan 24 jam, CCTV, akses gerbang terkunci, dan pengawasan penjaga kos.',
     icon: 'material-symbols:female',
     tone: 'bg-mint-bright/50',
-    count: '4.150+ Kos',
-    priceFrom: 'Mulai Rp 750rb/bln',
     accent: 'green',
   },
   {
-    id: 'campur',
-    name: 'Kos Campur',
-    description:
-      'Pilihan fleksibel bagi mahasiswa, ekspatriat, dan pekerja kantoran dengan zonasi lantai tertib, ruang bersama luas, dan aturan komunitas yang jelas.',
+    match: /campur/i,
+    description: 'Pilihan fleksibel bagi mahasiswa & pekerja dengan zonasi tertib, ruang bersama, dan aturan komunitas jelas.',
     icon: 'material-symbols:group-outline',
     tone: 'bg-brand-light/20',
-    count: '5.800+ Kos',
-    priceFrom: 'Mulai Rp 900rb/bln',
-    accent: 'brand',
-  },
-  {
-    id: 'eksklusif',
-    name: 'Kos Eksklusif',
-    description:
-      'Fasilitas setara hotel bintang 3: Smart TV, AC inverter, water heater, cleaning service berkala, gym mini, hingga kolam renang & coworking space.',
-    icon: 'material-symbols:hotel-class-outline',
-    tone: 'bg-mint/40',
-    count: '2.120+ Kos',
-    priceFrom: 'Mulai Rp 2.2jt/bln',
     accent: 'brand',
   },
 ];
+
+export const DEFAULT_CATEGORY_META: Omit<CategoryMeta, 'match'> = {
+  description: 'Pilihan kos terverifikasi HuniYuk sesuai kebutuhan dan gaya hidupmu.',
+  icon: 'material-symbols:home-work-outline',
+  tone: 'bg-mint/40',
+  accent: 'brand',
+};

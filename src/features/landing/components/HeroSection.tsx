@@ -2,7 +2,8 @@ import { Fragment } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { HeroSearch } from '@/features/landing/components/HeroSearch';
-import { heroMetrics } from '@/features/landing/data/landing.data';
+import { useKatalogStats, useUlasan } from '@/features/katalog';
+import type { HeroMetric } from '@/features/landing/types/landing.type';
 
 function FloatingBadge({ icon, tone, title, subtitle, className }: { icon: string; tone: string; title: string; subtitle: string; className: string }) {
   return (
@@ -23,7 +24,23 @@ function FloatingBadge({ icon, tone, title, subtitle, className }: { icon: strin
   );
 }
 
+function useHeroMetrics(): { metrics: HeroMetric[]; total: number | null } {
+  const { total, isPending } = useKatalogStats();
+  const { data: ulasan } = useUlasan();
+  const reviews = ulasan ?? [];
+  const avg = reviews.length ? reviews.reduce((s, u) => s + u.rating, 0) / reviews.length : null;
+  const metrics: HeroMetric[] = [
+    { icon: 'material-symbols:apartment', tone: 'bg-aqua/40', value: isPending ? '…' : String(total), label: 'Kos Terverifikasi' },
+    ...(avg !== null
+      ? [{ icon: 'material-symbols:star-outline', tone: 'bg-mint-bright/50', value: `${avg.toFixed(1)} / 5.0`, label: `Dari ${reviews.length} Ulasan` }]
+      : []),
+    { icon: 'material-symbols:news-outline', tone: 'bg-aqua-soft/60', value: '100% Bebas', label: 'Biaya Admin Ekstra' },
+  ];
+  return { metrics, total: isPending ? null : total };
+}
+
 export function HeroSection() {
+  const { metrics, total } = useHeroMetrics();
   return (
     <section
       id="beranda"
@@ -58,7 +75,7 @@ export function HeroSection() {
             </p>
 
             <ul className="flex flex-wrap items-center gap-6 pt-2">
-              {heroMetrics.map((m, i) => (
+              {metrics.map((m, i) => (
                 <Fragment key={m.label}>
                   {i > 0 && <li aria-hidden="true" className="hidden h-8 w-px bg-outline/50 sm:block" />}
                   <li className="flex items-center gap-3">
@@ -87,15 +104,15 @@ export function HeroSection() {
             <FloatingBadge
               icon="material-symbols:thumb-up-outline"
               tone="bg-brand-green"
-              title="98% Terisi"
-              subtitle="Rekomendasi Favorit"
+              title={total === null ? 'Memuat…' : `${total} Kos Aktif`}
+              subtitle="Siap Disewa Sekarang"
               className="-top-6 -right-4"
             />
             <FloatingBadge
               icon="material-symbols:verified-user-outline"
               tone="bg-brand"
               title="100% Terverifikasi"
-              subtitle="Survei Tim KosPedia"
+              subtitle="Diperiksa Tim HuniYuk"
               className="-bottom-6 -left-6"
             />
           </div>

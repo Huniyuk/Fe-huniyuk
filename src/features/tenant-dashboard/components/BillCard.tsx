@@ -1,12 +1,25 @@
 import { Icon } from '@iconify/react';
 import { Card, CardHeader } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
-import { Button } from '@/shared/components/ui/Button';
+import { Link } from 'react-router-dom';
+import { buttonVariants } from '@/shared/components/ui/Button';
+import { PATHS } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import type { Bill } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 
-export function BillCard({ bill, className }: { bill: Bill; className?: string }) {
+export function BillCard({ bill, className }: { bill: Bill | null; className?: string }) {
+  if (!bill) {
+    return (
+      <Card id="tagihan" aria-labelledby="tagihan-title" className={cn('flex scroll-mt-24 flex-col gap-4 p-5 sm:p-6', className)}>
+        <CardHeader titleId="tagihan-title" icon="material-symbols:receipt" tone="teal" size="sm" title="Rincian Tagihan" />
+        <p className="rounded-xl bg-surface-low p-6 text-center text-sm text-muted">Tidak ada tagihan yang perlu dibayar saat ini.</p>
+        <Link to={PATHS.tenantBillingHistory} className="text-center text-sm font-semibold text-brand hover:underline">
+          Lihat Riwayat Pembayaran
+        </Link>
+      </Card>
+    );
+  }
   const total = bill.items.reduce((sum, item) => sum + item.amount, 0);
 
   return (
@@ -55,10 +68,10 @@ export function BillCard({ bill, className }: { bill: Bill; className?: string }
           </ul>
         </div>
 
-        <Button type="button" variant="brand" className="w-full py-3.5 font-bold tracking-button">
+        <Link to={PATHS.tenantBilling} className={cn(buttonVariants({ variant: 'brand' }), 'w-full py-3.5 font-bold tracking-button')}>
           <Icon icon="material-symbols:qr-code-scanner" className="size-5" aria-hidden="true" />
           Bayar Sekarang via QRIS / VA
-        </Button>
+        </Link>
 
         <p className="text-center text-2xs font-medium tracking-label text-muted">{bill.note}</p>
       </div>

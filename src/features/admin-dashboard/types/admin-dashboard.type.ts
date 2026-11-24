@@ -16,11 +16,12 @@ export type PartnerStatus = 'menunggu' | 'revisi' | 'terverifikasi';
 export interface PartnerApplication {
   id: string;
   name: string;
-  photo: string;
+  photo: string | null;
   owner: string;
   location: string;
   rooms: number;
   status: PartnerStatus;
+  note?: string | null;
   documents: { label: string; ok: boolean }[];
 }
 

@@ -13,9 +13,7 @@ interface InvoiceCardProps {
   paying: boolean;
   onDownload: () => void;
   downloading: boolean;
-  onCheckStatus: () => void;
-  checking: boolean;
-  awaitingPayment: boolean;
+  hasInstruction: boolean;
 }
 
 function dueText(due: string | null): string | null {
@@ -28,7 +26,7 @@ function dueText(due: string | null): string | null {
   return `${date} (Lewat ${Math.abs(days)} Hari)`;
 }
 
-export function InvoiceCard({ tagihan, onPay, paying, onDownload, downloading, onCheckStatus, checking, awaitingPayment }: InvoiceCardProps) {
+export function InvoiceCard({ tagihan, onPay, paying, onDownload, downloading, hasInstruction }: InvoiceCardProps) {
   const status = STATUS_META[tagihan.status];
   const paid = tagihan.status === 'lunas';
   const due = dueText(tagihan.dueDate);
@@ -120,18 +118,12 @@ export function InvoiceCard({ tagihan, onPay, paying, onDownload, downloading, o
               {!paid && (
                 <Button variant="brand" size="lg" onClick={onPay} disabled={paying} className="h-14 text-base">
                   <Icon icon="material-symbols:lock-outline" className="size-5" aria-hidden="true" />
-                  {paying ? 'Menyiapkan pembayaran…' : 'Bayar Sekarang'}
-                </Button>
-              )}
-              {awaitingPayment && !paid && (
-                <Button variant="outline" onClick={onCheckStatus} disabled={checking}>
-                  <Icon icon="material-symbols:refresh" className="size-5" aria-hidden="true" />
-                  {checking ? 'Mengecek…' : 'Saya Sudah Bayar, Cek Status'}
+                  {paying ? 'Menyiapkan pembayaran…' : hasInstruction ? 'Buat Ulang Instruksi Bayar' : 'Bayar Sekarang'}
                 </Button>
               )}
               <Button variant="secondary" onClick={onDownload} disabled={downloading}>
                 <Icon icon="material-symbols:download" className="size-5" aria-hidden="true" />
-                {downloading ? 'Mengunduh…' : paid ? 'Download Kuitansi PDF' : 'Download Tagihan PDF'}
+                {downloading ? 'Memuat…' : paid ? 'Cetak / Simpan Kuitansi PDF' : 'Cetak / Simpan Tagihan PDF'}
               </Button>
             </div>
           </aside>

@@ -1,6 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
-import { toast } from 'sonner';
 import { PATHS } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
 import { getErrorMessage } from '@/shared/utils/error-handler';
@@ -13,22 +12,20 @@ import { RiwayatTable } from '@/features/tagihan/components/RiwayatTable';
 import { RiwayatToolbar } from '@/features/tagihan/components/RiwayatToolbar';
 import { RiwayatPagination } from '@/features/tagihan/components/RiwayatPagination';
 import { exportRiwayatCsv } from '@/features/tagihan/components/riwayat-export';
-import { invoiceFileName } from '@/features/tagihan/components/tagihan-labels';
-import { useDownloadKuitansi } from '@/features/tagihan/hooks/useTagihan';
+import { usePrintKuitansi } from '@/features/tagihan/hooks/usePrintKuitansi';
 import { useRiwayatFilters } from '@/features/tagihan/hooks/useRiwayatFilters';
 import type { Tagihan } from '@/features/tagihan/types/tagihan.type';
 
 export function RiwayatView() {
   const r = useRiwayatFilters();
   const { isPending, isError, error, refetch, isRefetching, isPlaceholderData } = r.query;
-  const download = useDownloadKuitansi();
+  const kuitansi = usePrintKuitansi();
 
   useEffect(() => {
     document.title = 'Riwayat Pembayaran | HuniYuk';
   }, []);
 
-  const onDownload = (t: Tagihan) =>
-    download.mutate({ id: t.id, fileName: invoiceFileName(t) }, { onError: (e) => toast.error(getErrorMessage(e)) });
+  const onDownload = (t: Tagihan) => kuitansi.print(t.id);
 
   let content: ReactNode;
   if (isPending) {
@@ -61,7 +58,7 @@ export function RiwayatView() {
   } else {
     content = (
       <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
-        <RiwayatTable items={r.visible} onDownload={onDownload} downloadingId={download.isPending ? download.variables.id : null} />
+        <RiwayatTable items={r.visible} onDownload={onDownload} downloadingId={kuitansi.pendingId} />
       </div>
     );
   }

@@ -1,6 +1,6 @@
 import { Icon } from '@iconify/react';
 import { Card } from '@/shared/components/ui/Card';
-import type { Complaint } from '@/features/tenant-complaint/data/tenant-complaints.mock';
+import type { Complaint } from '@/features/tenant-complaint/types/complaint.type';
 
 export function ComplaintCard({ complaint }: { complaint: Complaint }) {
   return (
@@ -47,6 +47,20 @@ export function ComplaintCard({ complaint }: { complaint: Complaint }) {
                 aria-hidden="true"
               />
               Menunggu
+            </span>
+          )}
+
+          {complaint.status === 'Draf' && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-surface-high px-2.5 py-0.5 text-[11px] font-semibold text-body">
+              <Icon icon="material-symbols:edit-note-outline" className="size-3.5" aria-hidden="true" />
+              Draf
+            </span>
+          )}
+
+          {complaint.status === 'Ditolak' && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-0.5 text-[11px] font-semibold text-danger-ink">
+              <Icon icon="material-symbols:block" className="size-3.5" aria-hidden="true" />
+              Ditolak
             </span>
           )}
         </div>

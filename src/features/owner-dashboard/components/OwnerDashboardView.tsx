@@ -8,18 +8,13 @@ import { OwnerStatCards } from '@/features/owner-dashboard/components/OwnerStatC
 import { IncidentPanel } from '@/features/owner-dashboard/components/IncidentPanel';
 import { MovementPanel } from '@/features/owner-dashboard/components/MovementPanel';
 import { BillingNotice } from '@/features/owner-dashboard/components/BillingNotice';
-import {
-  demoOwner,
-  incidents,
-  movements,
-  ownerFooterLinks,
-  ownerNav,
-  ownerStats,
-} from '@/features/owner-dashboard/data/owner-dashboard.mock';
+import { demoOwner, movements, ownerFooterLinks, ownerNav } from '@/features/owner-dashboard/data/owner-dashboard.mock';
+import { useOwnerDashboard } from '@/features/owner-dashboard/hooks/useOwnerDashboard';
 
 export function OwnerDashboardView() {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
+  const dashboard = useOwnerDashboard();
 
   const profile: HeaderUser = user
     ? { fullName: user.name, firstName: user.name.split(/\s+/)[0] ?? user.name, avatarUrl: user.avatarUrl, roleBadge: 'Owner' }
@@ -40,14 +35,20 @@ export function OwnerDashboardView() {
               </>
             }
           />
-          <OwnerStatCards stats={ownerStats} />
+          <OwnerStatCards stats={dashboard.stats} loading={dashboard.loadingStats} />
 
           <div className="grid grid-cols-1 items-start gap-6 lg:gap-8 xl:grid-cols-2 [&>*]:min-w-0">
-            <IncidentPanel incidents={incidents} />
+            <IncidentPanel
+              incidents={dashboard.incidents}
+              total={dashboard.totalIncidents}
+              loading={dashboard.laporanQ.isPending}
+              error={dashboard.laporanQ.error}
+              onRetry={() => void dashboard.laporanQ.refetch()}
+            />
             <MovementPanel movements={movements} />
           </div>
 
-          <BillingNotice dueCount={3} />
+          <BillingNotice dueCount={dashboard.dueCount} />
         </div>
       </main>
 

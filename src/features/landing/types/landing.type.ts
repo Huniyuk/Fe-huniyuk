@@ -27,41 +27,15 @@ export interface RentStep {
   accent: Accent;
 }
 
-export interface Testimonial {
-  quote: string;
-  name: string;
-  role: string;
-  avatar: string;
-}
-
 export interface FaqItem {
   question: string;
   answer: string;
 }
 
-export type ListingFilter = 'semua' | 'kampus' | 'eksklusif' | 'promo';
-
-export interface KosListing {
-  id: string;
-  name: string;
-  photo: string;
-  category: string;
-  rating: number;
-  reviews: number;
-  highlight: string;
-  location: string;
-  facilities: { icon: string; label: string }[];
-  price: number;
-  tags: Exclude<ListingFilter, 'semua'>[];
-}
-
-export interface KosCategory {
-  id: string;
-  name: string;
+export interface CategoryMeta {
+  match: RegExp;
   description: string;
   icon: string;
   tone: string;
-  count: string;
-  priceFrom: string;
   accent: 'brand' | 'green';
 }

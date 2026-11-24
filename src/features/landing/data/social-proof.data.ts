@@ -1,28 +1,4 @@
-import type { FaqItem, Testimonial } from '@/features/landing/types/landing.type';
-
-export const testimonials: Testimonial[] = [
-  {
-    quote:
-      'Sebagai maba asal Surabaya yang kuliah di UI Depok, saya sempat bingung cari kos. Berkat KosPedia, saya dapat kos putri dengan gerbang smart lock 5 menit dari kampus. Fotonya sama persis dengan aslinya!',
-    name: 'Nadira Putri S.',
-    role: 'Mahasiswi FEB Universitas Indonesia',
-    avatar: '/images/landing/avatar-nadira.jpg',
-  },
-  {
-    quote:
-      'Kerja di SCBD butuh kosan strategis yang dekat stasiun KRL. Nemu kos di Tebet lewat KosPedia prosesnya cuma 1 jam sampai deal. Fasilitas WiFi 100Mbps sangat menunjang WFH tanpa kendala.',
-    name: 'Bagas Wicaksono',
-    role: 'Product Designer di Sudirman SCBD',
-    avatar: '/images/landing/avatar-bagas.jpg',
-  },
-  {
-    quote:
-      'Paling suka sama fitur escrow payment-nya. Dulu pernah tertipu transfer DP langsung ke oknum kos abal-abal di medsos. Di KosPedia uang baru cair ke pemilik setelah saya pegang kunci kamar!',
-    name: 'Farah Anindita',
-    role: 'Data Analyst BSD Digital Hub',
-    avatar: '/images/landing/avatar-farah.jpg',
-  },
-];
+import type { FaqItem } from '@/features/landing/types/landing.type';
 
 export const faqs: FaqItem[] = [
   {

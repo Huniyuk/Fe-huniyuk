@@ -1,4 +1,4 @@
 export { LandingView } from './components/LandingView';
-export type { KosListing, KosCategory } from './types/landing.type';
+export type { CategoryMeta } from '@/features/landing/types/landing.type';
 export { LandingHeader } from './components/LandingHeader';
 export { navLinks as landingNavLinks } from './data/landing.data';

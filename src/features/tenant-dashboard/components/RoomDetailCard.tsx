@@ -4,7 +4,15 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { cn } from '@/shared/utils/cn';
 import type { RoomDetail } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 
-export function RoomDetailCard({ room, className }: { room: RoomDetail; className?: string }) {
+export function RoomDetailCard({ room, className }: { room: RoomDetail | null; className?: string }) {
+  if (!room) {
+    return (
+      <Card id="kamar" aria-labelledby="kamar-title" className={cn('flex scroll-mt-24 flex-col gap-4 p-5 sm:p-7', className)}>
+        <CardHeader titleId="kamar-title" icon="material-symbols:meeting-room-outline" tone="teal" title="Detail Hunian & Kamar Saya" />
+        <p className="rounded-xl bg-surface-low p-6 text-center text-sm text-muted">Data kamar akan tampil setelah pengelola menerbitkan tagihan sewa untuk Anda.</p>
+      </Card>
+    );
+  }
   const { manager } = room;
 
   return (
@@ -25,7 +33,13 @@ export function RoomDetailCard({ room, className }: { room: RoomDetail; classNam
 
       <div className="grid min-w-0 gap-6 px-5 pb-5 sm:px-7 sm:pb-6 md:grid-cols-12">
         <figure className="relative min-w-0 self-start overflow-hidden rounded-xl md:col-span-5">
-          <img src={room.photo} alt={room.photoAlt} className="h-60 w-full object-cover sm:h-72 md:h-[308px]" />
+          {room.photo ? (
+            <img src={room.photo} alt={room.photoAlt} className="h-60 w-full object-cover sm:h-72 md:h-[308px]" />
+          ) : (
+            <div className="flex h-60 w-full items-center justify-center bg-surface-mid text-body sm:h-72 md:h-[308px]">
+              <Icon icon="material-symbols:imagesmode-outline" className="size-10" aria-hidden="true" />
+            </div>
+          )}
           <figcaption className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-lg bg-white/90 px-3 py-1.5 text-2xs font-semibold tracking-label text-ink shadow-xs backdrop-blur-md">
             <Icon icon="material-symbols:verified-outline" className="size-[18px] text-brand" aria-hidden="true" />
             {room.verifiedLabel}
@@ -57,6 +71,7 @@ export function RoomDetailCard({ room, className }: { room: RoomDetail; classNam
             </ul>
           </div>
 
+          {manager && (
           <div className="flex flex-col gap-3 rounded-xl bg-surface-low p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-aqua text-base font-bold text-brand">
@@ -79,6 +94,7 @@ export function RoomDetailCard({ room, className }: { room: RoomDetail; classNam
               WhatsApp
             </a>
           </div>
+          )}
         </div>
       </div>
     </Card>

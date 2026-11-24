@@ -9,7 +9,9 @@ import { PartnerPanel } from '@/features/admin-dashboard/components/PartnerPanel
 import { EscrowPanel } from '@/features/admin-dashboard/components/EscrowPanel';
 import { AccountPanel } from '@/features/admin-dashboard/components/AccountPanel';
 import { SystemHealthPanel } from '@/features/admin-dashboard/components/SystemHealthPanel';
-import { adminMetrics, adminNav } from '@/features/admin-dashboard/data/admin-dashboard.mock';
+import { adminNav, ticketMetric } from '@/features/admin-dashboard/data/admin-dashboard.mock';
+import { buildMetrics } from '@/features/admin-dashboard/api/admin.mapper';
+import { useAdminKos, useUserCounts } from '@/features/admin-dashboard/hooks/useAdminDashboard';
 
 const DEMO_ADMIN: HeaderUser = { fullName: 'Satriya kumara R R', firstName: 'Satriya', avatarUrl: '/images/avatar-satriya.png' };
 
@@ -45,6 +47,9 @@ function AdminFooter() {
 export function AdminDashboardView() {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
+  const kos = useAdminKos();
+  const users = useUserCounts();
+  const metrics = buildMetrics(kos.data?.partners ?? null, users.data ?? null, ticketMetric);
 
   const profile: HeaderUser = user
     ? { fullName: user.name, firstName: user.name.split(/\s+/)[0] ?? user.name, avatarUrl: user.avatarUrl }
@@ -60,7 +65,7 @@ export function AdminDashboardView() {
             title={`Halo Admin, ${profile.fullName}`}
             description="Kelola data properti, pantau ketersediaan kamar, atur informasi penghuni, serta kendalikan operasional kos dengan mudah untuk menciptakan pengelolaan yang lebih efisien, nyaman, dan terorganisir."
           />
-          <AdminMetricCards metrics={adminMetrics} />
+          <AdminMetricCards metrics={metrics} />
 
           <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
             <div className="flex min-w-0 flex-col gap-6 xl:col-span-8">

@@ -1,8 +1,29 @@
 import { http } from '@/shared/config/axios';
 import type { ApiResponse } from '@/shared/types/api-response.type';
-import type { CreateLaporanPayload, KosListApi, KosOption, LaporanApi } from '@/features/laporan-kerusakan/types/laporan.type';
+import type {
+  CreateLaporanPayload,
+  KosListApi,
+  KosOption,
+  LaporanApi,
+  LaporanCounters,
+  LaporanListResult,
+} from '@/features/laporan-kerusakan/types/laporan.type';
+
+const EMPTY_COUNTERS: LaporanCounters = { sedang_diproses: 0, menunggu: 0, selesai: 0, draft: 0, ditolak: 0, total: 0 };
 
 export const laporanApi = {
+  async list(): Promise<LaporanListResult> {
+    const { data } = await http.get<{ data?: LaporanApi[] | null; counters?: Partial<LaporanCounters> }>('/penghuni/laporan', {
+      params: { per_page: 100 },
+    });
+    return { items: Array.isArray(data.data) ? data.data : [], counters: { ...EMPTY_COUNTERS, ...data.counters } };
+  },
+
+  async dashboardSummary(): Promise<LaporanListResult> {
+    const { data } = await http.get<{ data?: LaporanApi[] | null; counters?: Partial<LaporanCounters> }>('/penghuni/laporan/dashboard-summary');
+    return { items: Array.isArray(data.data) ? data.data : [], counters: { ...EMPTY_COUNTERS, ...data.counters } };
+  },
+
   async create(payload: CreateLaporanPayload, files: File[]): Promise<ApiResponse<LaporanApi>> {
     const form = new FormData();
     for (const [key, value] of Object.entries(payload)) {

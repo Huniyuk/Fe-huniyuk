@@ -1,4 +1,15 @@
-import type { CheckoutResult, Raw, RiwayatResult, RiwayatSummary, Tagihan, TagihanItem, TagihanJenis, TagihanStatus } from '@/features/tagihan/types/tagihan.type';
+import type {
+  CheckoutResult,
+  KuitansiData,
+  PaymentTransaction,
+  Raw,
+  RiwayatResult,
+  RiwayatSummary,
+  Tagihan,
+  TagihanItem,
+  TagihanJenis,
+  TagihanStatus,
+} from '@/features/tagihan/types/tagihan.type';
 
 const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -45,94 +56,125 @@ export function unwrap(body: unknown): unknown {
   return body;
 }
 
-function toStatus(value: string | null): TagihanStatus {
+function toStatus(value: string | null, overdue: boolean): TagihanStatus {
   const v = (value ?? '').toLowerCase();
-  if (/unpaid|belum|pending|menunggu|tidak_lunas|tidak lunas/.test(v)) return 'menunggu';
-  if (/lunas|paid|settle|success|capture|berhasil/.test(v)) return 'lunas';
-  if (/telat|terlambat|overdue|lewat/.test(v)) return 'terlambat';
-  if (/gagal|fail|expire|cancel|deny|batal|ditolak/.test(v)) return 'gagal';
-  return 'menunggu';
+  if (/lunas|settle|success|capture|berhasil/.test(v) && !/tidak|belum/.test(v)) return 'lunas';
+  if (/proses|pending/.test(v)) return 'diproses';
+  if (/kadaluarsa|kedaluwarsa|expire|batal|cancel|fail|gagal|deny|ditolak/.test(v)) return 'gagal';
+  return overdue ? 'terlambat' : 'menunggu';
 }
 
 function toJenis(value: string | null): TagihanJenis {
   return /deposit|tambah|denda|lain|extra/i.test(value ?? '') ? 'tambahan' : 'sewa';
 }
 
+const COST_ROWS: [string, string][] = [
+  ['biaya_sewa', 'Sewa Pokok Kamar'],
+  ['biaya_listrik_air', 'Pemakaian Listrik & Air'],
+  ['biaya_kebersihan_keamanan', 'Iuran Kebersihan & Keamanan'],
+];
+
 function toItems(raw: Raw): TagihanItem[] {
-  const list = ['items', 'rincian', 'rincian_tagihan', 'detail', 'details', 'komponen'].map((k) => get(raw, k)).find(Array.isArray);
+  const rincian = get(raw, 'rincian_biaya');
+  if (isRaw(rincian)) {
+    const rows: TagihanItem[] = COST_ROWS.map(([key, label]) => ({ label, note: null, amount: pickNumber(rincian, [key]) ?? 0 })).filter(
+      (r) => r.amount !== 0,
+    );
+    const diskon = pickNumber(rincian, ['diskon']) ?? 0;
+    if (diskon) rows.push({ label: 'Diskon', note: null, amount: -Math.abs(diskon) });
+    return rows;
+  }
+  const list = ['items', 'rincian', 'detail'].map((k) => get(raw, k)).find(Array.isArray);
   if (!list) return [];
   return list.filter(isRaw).map((it) => ({
-    label: pickString(it, ['label', 'nama', 'nama_item', 'keterangan', 'deskripsi', 'name']) ?? 'Item tagihan',
-    note: pickString(it, ['catatan', 'note', 'sub_keterangan', 'detail']),
-    amount: pickNumber(it, ['nominal', 'jumlah', 'harga', 'amount', 'total', 'subtotal']) ?? 0,
+    label: pickString(it, ['label', 'nama', 'keterangan']) ?? 'Item tagihan',
+    note: pickString(it, ['catatan', 'note']),
+    amount: pickNumber(it, ['nominal', 'jumlah', 'amount']) ?? 0,
   }));
+}
+
+export function toTransaction(raw: unknown): PaymentTransaction | null {
+  if (!isRaw(raw)) return null;
+  return {
+    orderId: pickString(raw, ['order_id']),
+    method: pickString(raw, ['metode_pembayaran']),
+    vaNumber: pickString(raw, ['nomor_va']),
+    bank: pickString(raw, ['bank']),
+    qrUrl: pickString(raw, ['qr_code_url']),
+    deeplinkUrl: pickString(raw, ['deeplink_url']),
+    amount: pickNumber(raw, ['nominal']),
+    status: pickString(raw, ['status_transaksi']),
+    expiresAt: pickString(raw, ['waktu_kadaluarsa']),
+  };
 }
 
 export function toTagihan(raw: Raw): Tagihan {
   const items = toItems(raw);
   const itemsTotal = items.reduce((sum, it) => sum + it.amount, 0);
-  const roomNumber = pickString(raw, ['kamar_nomor', 'nomor_kamar', 'kamar.nomor', 'kamar.nomor_kamar', 'kamar.nama', 'kamar']);
+  const roomNumber = pickString(raw, ['kamar_nomor']);
+  const transaction = toTransaction(get(raw, 'transaksi_terakhir'));
+  const overdue = pickBool(raw, ['jatuh_tempo.is_terlewat']);
   return {
-    id: pickString(raw, ['id', 'tagihan_id', 'uuid']) ?? '',
-    invoiceNumber: pickString(raw, ['nomor_invoice', 'no_invoice', 'nomor_tagihan', 'invoice_number', 'kode_tagihan', 'kode', 'order_id']) ?? '-',
-    transactionId: pickString(raw, ['transaction_id', 'kode_transaksi', 'id_transaksi', 'pembayaran.transaction_id', 'order_id']),
-    status: toStatus(pickString(raw, ['status', 'status_pembayaran', 'status_tagihan', 'pembayaran.status'])),
-    jenis: toJenis(pickString(raw, ['jenis', 'jenis_tagihan', 'tipe', 'kategori', 'type'])),
-    title: pickString(raw, ['judul', 'nama_tagihan', 'keterangan', 'deskripsi', 'title']) ?? 'Tagihan Sewa Kamar',
-    kosId: pickString(raw, ['kost_id', 'kost.kost_id', 'kost.id', 'kos_id']),
-    kosName: pickString(raw, ['kost.nama_kost', 'nama_kost', 'kos.nama', 'kost.nama']),
+    id: pickString(raw, ['id']) ?? '',
+    invoiceNumber: pickString(raw, ['nomor_invoice', 'nomor_tagihan']) ?? '-',
+    transactionId: transaction?.orderId ?? pickString(raw, ['nomor_tagihan']),
+    status: toStatus(pickString(raw, ['status']), overdue),
+    jenis: toJenis(pickString(raw, ['jenis'])),
+    title: pickString(raw, ['keterangan']) ?? 'Tagihan Sewa Kamar',
+    kosId: pickString(raw, ['kost.kost_id']),
+    kosName: pickString(raw, ['kost.nama_kost', 'nama_kost']),
     roomName: roomNumber ? (/^kamar/i.test(roomNumber) ? roomNumber : `Kamar ${roomNumber}`) : null,
     roomNumber: roomNumber ? roomNumber.replace(/^kamar\s*/i, '') : null,
-    periodStart: pickString(raw, ['periode_mulai', 'periode_awal', 'periode_start', 'tanggal_mulai', 'start_date']),
-    periodEnd: pickString(raw, ['periode_selesai', 'periode_akhir', 'periode_end', 'tanggal_selesai', 'end_date']),
-    dueDate: pickString(raw, ['jatuh_tempo', 'tanggal_jatuh_tempo', 'due_date', 'batas_pembayaran']),
-    paidAt: pickString(raw, ['tanggal_bayar', 'dibayar_pada', 'paid_at', 'tanggal_pembayaran', 'pembayaran.paid_at', 'settlement_time']),
-    paymentMethod: pickString(raw, ['metode_pembayaran', 'payment_type', 'metode', 'pembayaran.metode', 'pembayaran.payment_type', 'channel']),
+    periodStart: pickString(raw, ['periode_sewa.mulai']),
+    periodEnd: pickString(raw, ['periode_sewa.selesai']),
+    dueDate: pickString(raw, ['jatuh_tempo.tanggal', 'jatuh_tempo']),
+    paidAt: pickString(raw, ['tanggal_bayar']),
+    paymentMethod: pickString(raw, ['metode_pembayaran']) ?? transaction?.method ?? null,
     items,
-    total: pickNumber(raw, ['total', 'total_tagihan', 'total_bayar', 'total_pembayaran', 'nominal', 'jumlah', 'amount', 'gross_amount']) ?? itemsTotal,
-    note: pickString(raw, ['catatan', 'note', 'keterangan_tambahan']),
-    autoDebit: pickBool(raw, ['auto_debit', 'is_auto_debit', 'auto_debit_aktif']),
+    total: pickNumber(raw, ['rincian_biaya.total_tagihan', 'nominal_total', 'total_tagihan']) ?? itemsTotal,
+    note: pickString(raw, ['catatan']),
+    autoDebit: pickBool(raw, ['auto_debit']),
+    transaction,
   };
 }
 
 export function toTagihanOrNull(body: unknown): Tagihan | null {
   const data = unwrap(body);
-  const raw = Array.isArray(data) ? data.find(isRaw) : data;
-  return isRaw(raw) ? toTagihan(raw) : null;
+  return isRaw(data) ? toTagihan(data) : null;
 }
 
 export function toRiwayat(body: unknown): RiwayatResult {
-  const data = unwrap(body);
-  const list = Array.isArray(data) ? data : isRaw(data) && Array.isArray(data.data) ? data.data : [];
-  const items = list.filter(isRaw).map(toTagihan);
   const root = isRaw(body) ? body : {};
-  const summaryRaw = ['summary', 'ringkasan', 'statistik', 'counters'].map((k) => get(root, k)).find(isRaw) ?? {};
+  const list = Array.isArray(root.data) ? root.data : [];
+  const items = list.filter(isRaw).map(toTagihan);
+  const stats = isRaw(root.statistik) ? root.statistik : {};
   const summary: RiwayatSummary = {
-    totalPaid: pickNumber(summaryRaw, ['total_dibayar', 'total_paid', 'total']),
-    averageMonthly: pickNumber(summaryRaw, ['rata_rata', 'rata_rata_bulanan', 'average', 'average_monthly']),
-    paidCount: pickNumber(summaryRaw, ['jumlah_lunas', 'total_lunas', 'paid_count', 'lunas']),
+    totalPaid: pickNumber(stats, ['total_akumulasi']),
+    averageMonthly: pickNumber(stats, ['rata_rata_bulanan']),
+    paidCount: pickNumber(stats, ['total_kuitansi']),
   };
-  const meta = ['meta', 'pagination'].map((k) => get(root, k)).find(isRaw) ?? (isRaw(data) ? data : {});
+  const meta = isRaw(root.meta) ? root.meta : {};
   return {
     items,
     summary,
-    page: pickNumber(meta, ['current_page', 'page']) ?? 1,
-    lastPage: pickNumber(meta, ['last_page', 'total_pages']) ?? 1,
+    page: pickNumber(meta, ['current_page']) ?? 1,
+    lastPage: pickNumber(meta, ['last_page']) ?? 1,
     total: pickNumber(meta, ['total']) ?? items.length,
   };
 }
 
 export function toCheckout(body: unknown): CheckoutResult {
   const root = isRaw(body) ? body : {};
-  const data = isRaw(root.data) ? root.data : root;
   return {
-    redirectUrl: pickString(data, ['redirect_url', 'payment_url', 'snap_redirect_url', 'url']) ?? pickString(root, ['redirect_url', 'payment_url']),
-    token: pickString(data, ['snap_token', 'token']) ?? pickString(root, ['snap_token', 'token']),
+    tagihan: isRaw(root.tagihan) ? toTagihan(root.tagihan) : null,
+    transaction: toTransaction(root.transaksi),
   };
 }
 
-export function toFileUrl(body: unknown): string | null {
+export function toKuitansi(body: unknown): KuitansiData {
   const root = isRaw(body) ? body : {};
-  const data = isRaw(root.data) ? root.data : root;
-  return pickString(data, ['url', 'file_url', 'kuitansi_url', 'pdf_url', 'download_url']);
+  return {
+    receipt: isRaw(root.kuitansi) ? toTagihan(root.kuitansi) : null,
+    detail: isRaw(root.detail) ? toTagihan(root.detail) : null,
+  };
 }

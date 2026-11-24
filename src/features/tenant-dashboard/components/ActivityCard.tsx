@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { PATHS } from '@/shared/config/paths';
 import { Card, CardHeader } from '@/shared/components/ui/Card';
 import { IconBox } from '@/shared/components/ui/IconBox';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -31,9 +33,9 @@ export function ActivityCard({ activities, className }: { activities: ActivityIt
         title="Aktivitas & Riwayat Terbaru"
         subtitle="Catatan transaksi dan layanan unit kamu"
         action={
-          <a href="#" className="text-2xs font-semibold tracking-label text-brand hover:underline">
+          <Link to={PATHS.tenantComplaints} className="text-2xs font-semibold tracking-label text-brand hover:underline">
             Lihat Semua
-          </a>
+          </Link>
         }
       />
 

@@ -6,7 +6,7 @@
 
 ## 2. Alur Pengguna (User Flow)
 1. Pengguna membuka `/kos/:kosId` (dari kartu listing atau tautan langsung).
-2. Sistem memanggil `GET /owner/lihat_semua_detail`, lalu mencari kos dengan `id === kosId`.
+2. Sistem memanggil endpoint publik `GET /lihat_detail_kost/{kosId}`.
 3. Selama request berjalan, halaman menampilkan skeleton.
 4. Bila kos ditemukan, halaman menampilkan detail. Bila tidak ada, tampil "Kos tidak ditemukan". Bila request gagal, tampil pesan error + tombol **Coba Lagi** (error juga muncul sebagai toast global).
 5. Pengguna memilih durasi sewa, tanggal check-in, jumlah penghuni, dan mengisi nama + WhatsApp. Rincian pembayaran pertama dihitung otomatis.
@@ -15,7 +15,7 @@
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/owner/lihat_semua_detail` | Mengambil semua kos beserta detailnya | Butuh token Sanctum role `owner_kos`. Response: `{ success, message, data: DetailKost[] }` |
+| `GET` | `/api/lihat_detail_kost/{id}` | Detail satu kos (publik) | Response: `{ success, message, data: DetailKost }`. ID tidak ditemukan dibalas `400` ("gagal melihat data kost"), dan FE menampilkan "Kos tidak ditemukan" |
 
 Bentuk `DetailKost` (Laravel `DetailkostResource`):
 
@@ -53,6 +53,5 @@ Bila kos belum punya fasilitas, backend mengirim `"nama_fasilitas": "Belum ada f
 - **Booking:** durasi & diskon ada di `schemas/booking.schema.ts` (`RENT_DURATIONS`), perhitungan tagihan di `hooks/useBookingPayment.ts`. Validasi form memakai Zod + React Hook Form.
 - **Data yang belum dikirim backend** (bagian terkait disembunyikan, komponennya tetap ada): pemilik kos + nomor WhatsApp (kartu pemilik & tombol survei), aturan kos, rating/ulasan, harga coret/promo, deposit, kapasitas kamar (pilihan penghuni dibatasi 2 orang lewat `DEFAULT_MAX_OCCUPANTS`).
 - **Catatan:**
-  - Endpoint berada di grup `owner`, sehingga tamu/penyewa akan mendapat 401/403. Backend juga menyediakan `GET /lihat_semua_detail` (publik) dan `GET /lihat_detail_kost/{id}`. Ganti `LIST_DETAIL_ENDPOINT` di `kos-detail.api.ts` bila endpoint publik yang dipakai.
-  - Kartu listing di landing page masih memakai data contoh dengan id non-UUID, sehingga detail dari sana menampilkan "Kos tidak ditemukan" sampai listing landing diambil dari API.
+  - Kartu katalog di landing sudah memakai UUID dari API, sehingga tautan **Lihat Detail** langsung cocok (lihat [landing.md](landing.md)).
   - Pengajuan sewa belum terhubung ke endpoint backend (belum tersedia).

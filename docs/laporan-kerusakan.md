@@ -40,4 +40,4 @@ Endpoint backend lain yang **sudah ada tetapi belum dipakai** FE: `GET /penghuni
   - Batas file mengikuti backend: 10MB, bukan 15MB.
   - Kategori duplikat di desain ("Pipa & Kamar Mandi" ×4) diganti 8 kategori sesuai enum backend.
   - Ditambahkan pilihan kos & nomor kamar karena `kost_id` wajib diisi dan belum ada endpoint "kamar saya".
-- **Daftar laporan** (`/penyewa/laporan`, fitur `tenant-complaint`) dibuat rekan tim dan masih memakai data contoh (`data/tenant-complaints.mock.ts`). Tautan "Kembali ke Daftar Laporan" dan dialog sukses mengarah ke halaman ini. Endpoint `GET /penghuni/laporan` siap disambungkan.
+- **Daftar laporan** (`/penyewa/laporan`, fitur `tenant-complaint`, UI dari rekan tim) memakai `GET /penghuni/laporan?per_page=100` (`useLaporanList`). Data dipetakan di `tenant-complaint/api/complaint.mapper.ts`: `counters` ke kartu ringkasan, `data[]` ke kartu tiket. Tab, pencarian, dan pagination (10 per halaman) berjalan di sisi klien.

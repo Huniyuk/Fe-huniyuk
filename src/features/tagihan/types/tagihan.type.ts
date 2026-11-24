@@ -1,13 +1,27 @@
-export type TagihanStatus = 'menunggu' | 'lunas' | 'terlambat' | 'gagal';
+export type TagihanStatus = 'menunggu' | 'diproses' | 'lunas' | 'terlambat' | 'gagal';
 
 export type TagihanJenis = 'sewa' | 'tambahan';
 
-export type MetodePembayaran = 'bca_va' | 'mandiri_va' | 'qris' | 'ewallet';
+export type MetodePembayaran = 'bca_va' | 'mandiri_va' | 'bri_va' | 'bni_va' | 'qris' | 'gopay' | 'shopeepay';
+
+export type StatusFilterApi = 'semua' | 'menunggu_pembayaran' | 'sedang_diproses' | 'lunas' | 'kadaluarsa' | 'batal';
 
 export interface TagihanItem {
   label: string;
   note: string | null;
   amount: number;
+}
+
+export interface PaymentTransaction {
+  orderId: string | null;
+  method: string | null;
+  vaNumber: string | null;
+  bank: string | null;
+  qrUrl: string | null;
+  deeplinkUrl: string | null;
+  amount: number | null;
+  status: string | null;
+  expiresAt: string | null;
 }
 
 export interface Tagihan {
@@ -30,6 +44,7 @@ export interface Tagihan {
   total: number;
   note: string | null;
   autoDebit: boolean;
+  transaction: PaymentTransaction | null;
 }
 
 export interface RiwayatSummary {
@@ -41,7 +56,7 @@ export interface RiwayatSummary {
 export interface RiwayatFilters {
   search: string;
   tahun: string;
-  status: '' | TagihanStatus;
+  status: StatusFilterApi;
   jenis: '' | TagihanJenis;
   page: number;
 }
@@ -55,8 +70,13 @@ export interface RiwayatResult {
 }
 
 export interface CheckoutResult {
-  redirectUrl: string | null;
-  token: string | null;
+  tagihan: Tagihan | null;
+  transaction: PaymentTransaction | null;
+}
+
+export interface KuitansiData {
+  receipt: Tagihan | null;
+  detail: Tagihan | null;
 }
 
 export type Raw = Record<string, unknown>;

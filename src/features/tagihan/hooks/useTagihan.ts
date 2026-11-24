@@ -16,8 +16,10 @@ export function useRiwayatPembayaran(filters: RiwayatFilters) {
 }
 
 export function useCheckoutTagihan() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, metode }: { id: string; metode: MetodePembayaran }) => tagihanApi.checkout(id, metode),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tagihanKeys.aktif() }),
   });
 }
 
@@ -37,8 +39,6 @@ export function useToggleAutoDebit() {
   });
 }
 
-export function useDownloadKuitansi() {
-  return useMutation({
-    mutationFn: ({ id, fileName }: { id: string; fileName: string }) => tagihanApi.downloadKuitansi(id, fileName),
-  });
+export function useKuitansi() {
+  return useMutation({ mutationFn: (id: string) => tagihanApi.kuitansi(id) });
 }
