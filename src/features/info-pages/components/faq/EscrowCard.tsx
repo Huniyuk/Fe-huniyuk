@@ -1,7 +1,6 @@
 import { Icon } from '@iconify/react';
 import { escrowSteps } from '@/features/info-pages/data/faq.data';
 
-/** Kolom kiri section FAQ: kartu escrow + alur 3 langkah + callout darurat. */
 export function EscrowCard() {
   return (
     <aside className="flex flex-col gap-6 lg:sticky lg:top-28">

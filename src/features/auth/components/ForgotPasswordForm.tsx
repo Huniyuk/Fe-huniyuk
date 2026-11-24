@@ -15,7 +15,6 @@ const COPY = {
   reset: { title: 'Buat Kata Sandi Baru', desc: 'Kode terverifikasi. Buat kata sandi baru minimal 8 karakter untuk akun Anda.' },
 } as const;
 
-/** Alur lupa kata sandi: email → OTP → sandi baru (POST /auth/forgot-password, /verify-reset-otp, /reset-password). */
 export function ForgotPasswordForm() {
   const navigate = useNavigate();
   const { state } = useLocation();

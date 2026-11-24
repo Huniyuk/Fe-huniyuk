@@ -12,7 +12,6 @@ interface FormFieldProps {
   children: ReactNode;
 }
 
-/** Label + kontrol + pesan error. */
 export function FormField({ id, label, required, aside, error, children }: FormFieldProps) {
   return (
     <div className="flex flex-col gap-1.5">

@@ -13,7 +13,6 @@ interface ConfirmDialogProps {
   loading?: boolean;
 }
 
-/** Popup konfirmasi tindakan berbahaya (Figma: "Hapus"). */
 export function ConfirmDialog({
   open,
   onClose,
@@ -36,13 +35,11 @@ export function ConfirmDialog({
   );
 }
 
-/** Varian popup hasil, sesuai frame Figma. */
 const RESULTS = {
   deleted: { illustration: '/images/illustrations/deleted.svg', action: 'Tutup Jendela', outline: true },
   saved: { illustration: '/images/illustrations/saved.svg', action: 'Oke, Mengerti', outline: false },
   secured: { illustration: '/images/illustrations/secured.svg', action: 'Selesai', outline: false },
   resolved: { illustration: '/images/illustrations/resolved.svg', action: 'Beri Ulasan Teknisi', outline: false },
-  // Ilustrasi "Laporan" belum terunduh (limit Figma) — sementara memakai ilustrasi "resolved".
   processing: { illustration: '/images/illustrations/resolved.svg', action: 'Pantau Status Tiket', outline: false },
 } as const;
 
@@ -54,13 +51,10 @@ interface ResultDialogProps {
   variant: ResultVariant;
   title: string;
   description: ReactNode;
-  /** Ganti label tombol bawaan varian. */
   actionLabel?: string;
-  /** Aksi tombol utama (default: tutup). */
   onAction?: () => void;
 }
 
-/** Popup hasil aksi (Figma: Berhasil di simpan, Sudah di hapus, Berhasil, Pengaduan selesai, Laporan). */
 export function ResultDialog({ open, onClose, variant, title, description, actionLabel, onAction }: ResultDialogProps) {
   const v = RESULTS[variant];
   return (

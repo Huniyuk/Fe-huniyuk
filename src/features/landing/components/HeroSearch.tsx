@@ -18,7 +18,6 @@ function FieldShell({ icon, label, htmlFor, children }: { icon: string; label: s
 
 const control = 'w-full truncate bg-transparent text-lg font-semibold text-ink outline-none';
 
-/** Kotak pencarian kos di hero. Belum ada endpoint pencarian di backend, jadi submit hanya mencegah reload. */
 export function HeroSearch() {
   const onSubmit = (e: FormEvent) => e.preventDefault();
 

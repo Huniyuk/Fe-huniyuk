@@ -45,7 +45,6 @@ function parseAuthResponse(res: AuthResponse): AuthResult {
   return { token, user: rawUser ? toSessionUser(rawUser) : null };
 }
 
-/** GET /auth/me bisa membalas user langsung, { user }, { data }, atau { data: { user } }. */
 function parseMeResponse(res: unknown): SessionUser {
   const candidates: unknown[] = [res];
   if (isRecord(res)) {
@@ -77,9 +76,6 @@ export const authApi = {
     await http.post('/auth/logout');
   },
 
-  // --- Lupa kata sandi (publik). Aturan validasi sudah dicek ke backend (422). ---
-
-  /** Kirim OTP reset ke email. Email harus terdaftar (422 "Alamat email tidak terdaftar."). Throttle 6x/menit. */
   async forgotPassword(email: string): Promise<MessageResponse> {
     const { data } = await http.post<MessageResponse>('/auth/forgot-password', { email }, { timeout: 60_000 });
     return data;

@@ -34,6 +34,7 @@ const AdminDashboardPage = lazy(() =>
 const AboutPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.ContactPage })));
 const FaqPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.FaqPage })));
+const KosDetailPage = lazy(() => import('@/pages/public/KosDetailPage').then((m) => ({ default: m.KosDetailPage })));
 const ProfilePage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.ProfilePage })));
 const ChangePasswordPage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.ChangePasswordPage })));
 const NotificationsPage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.NotificationsPage })));
@@ -44,21 +45,18 @@ export function AppRoutes() {
   return (
     <Suspense fallback={<FullPageLoader />}>
       <Routes>
-        {/* Publik */}
         <Route path={PATHS.home} element={<LandingPage />} />
         <Route path={PATHS.about} element={<AboutPage />} />
         <Route path={PATHS.contact} element={<ContactPage />} />
         <Route path={PATHS.faq} element={<FaqPage />} />
+        <Route path={PATHS.kosDetail} element={<KosDetailPage />} />
 
-        {/* Khusus tamu */}
         <Route path={PATHS.login} element={<GuestOnly><LoginPage /></GuestOnly>} />
         <Route path={PATHS.register} element={<GuestOnly><RegisterPage /></GuestOnly>} />
         <Route path={PATHS.forgotPassword} element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
         <Route path={PATHS.verifyEmail} element={<GuestOnly><VerifyEmailPage /></GuestOnly>} />
 
-        {/* Butuh login, dibatasi per role */}
         <Route path={PATHS.tenant} element={<RequireAuth roles={[ROLES.USER]}><TenantDashboardPage /></RequireAuth>} />
-        {/* Sementara tanpa RequireAuth selama slicing; bungkus kembali dengan <RequireAuth roles={[ROLES.USER]}> sebelum push */}
         <Route path={PATHS.tenantBilling} element={<RequireAuth roles={[ROLES.USER]}><TenantBillingPage /></RequireAuth>} />
         <Route path={PATHS.tenantBillingHistory} element={<RequireAuth roles={[ROLES.USER]}><TenantPaymentHistoryPage /></RequireAuth>} />
         <Route path={PATHS.tenantComplaints} element={<RequireAuth roles={[ROLES.USER]}><TenantComplaintsPage /></RequireAuth>} />
@@ -66,7 +64,6 @@ export function AppRoutes() {
         <Route path={PATHS.owner} element={<RequireAuth roles={[ROLES.OWNER]}><OwnerDashboardPage /></RequireAuth>} />
         <Route path={PATHS.admin} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminDashboardPage /></RequireAuth>} />
 
-        {/* Akun — semua role */}
         <Route path={PATHS.profile} element={<RequireAuth roles={ALL_ROLES}><ProfilePage /></RequireAuth>} />
         <Route path={PATHS.changePassword} element={<RequireAuth roles={ALL_ROLES}><ChangePasswordPage /></RequireAuth>} />
         <Route path={PATHS.notifications} element={<RequireAuth roles={ALL_ROLES}><NotificationsPage /></RequireAuth>} />

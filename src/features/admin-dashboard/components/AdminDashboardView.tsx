@@ -62,8 +62,6 @@ export function AdminDashboardView() {
           />
           <AdminMetricCards metrics={adminMetrics} />
 
-          {/* Desktop: 8/4 kolom. Mobile: ditumpuk. */}
-          {/* min-w-0: tabel lebar tidak boleh melebarkan kolom grid (cukup scroll di dalam panel). */}
           <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
             <div className="flex min-w-0 flex-col gap-6 xl:col-span-8">
               <PartnerPanel />

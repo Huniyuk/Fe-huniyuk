@@ -9,7 +9,6 @@ interface BrandProps {
   className?: string;
 }
 
-/** Logo + nama aplikasi. `subtitle` opsional (mis. "Tenant Portal"). */
 export function Brand({ name = 'HuniYuk', subtitle, to = '/', size = 'md', className }: BrandProps) {
   return (
     <Link to={to} className={cn('flex shrink-0 items-center gap-2.5', className)}>

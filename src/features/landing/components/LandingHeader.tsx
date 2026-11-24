@@ -11,7 +11,6 @@ const pill = 'rounded-full px-4 py-2 text-sm font-semibold tracking-button trans
 export function LandingHeader({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  // Link aktif bila path-nya sama dengan halaman saat ini.
   const isActive = (l: NavLink) => pathname === l.href;
 
   return (

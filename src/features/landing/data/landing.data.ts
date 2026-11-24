@@ -1,4 +1,3 @@
-// Konten statis Landing page (dari desain Figma). Ikon: nama Iconify.
 import type { Advantage, HeroMetric, KosCategory, NavLink, RentStep } from '@/features/landing/types/landing.type';
 
 export const navLinks: NavLink[] = [
@@ -27,7 +26,6 @@ export const kosTypes = ['Semua Tipe Kos', 'Kos Putra', 'Kos Putri', 'Kos Campur
 
 export const priceRanges = ['Semua Budget', '< Rp 1 juta', 'Rp 1 – 2 juta', 'Rp 2 – 3 juta', '> Rp 3 juta'];
 
-/** Warna aksen kartu (keunggulan & langkah) — kelas Tailwind lengkap agar terdeteksi saat build. */
 export const ACCENTS = {
   brand: { solid: 'bg-brand', soft: 'bg-brand/10', text: 'text-brand', shadow: 'shadow-[0_10px_15px_-3px_rgba(0,104,95,0.25)]' },
   green: { solid: 'bg-brand-green', soft: 'bg-brand-green/10', text: 'text-brand-green', shadow: 'shadow-[0_10px_15px_-3px_rgba(0,108,73,0.25)]' },

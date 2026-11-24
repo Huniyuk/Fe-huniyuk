@@ -1,2 +1,1 @@
-export { TenantComplaintsView } from './TenantComplaintsView';
-export { TenantCreateComplaintView } from './TenantCreateComplaintView';
+export { TenantComplaintsView } from '@/features/tenant-complaint/TenantComplaintsView';

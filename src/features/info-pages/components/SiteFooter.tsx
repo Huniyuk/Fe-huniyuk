@@ -21,7 +21,6 @@ const socials = [
 
 const linkClass = 'text-sm text-body transition hover:text-brand';
 
-/** Footer besar halaman info (Kontak, FAQ, Tentang Kami) — frame Figma "Kontak › Footer". */
 export function SiteFooter() {
   return (
     <footer className="bg-surface-low">

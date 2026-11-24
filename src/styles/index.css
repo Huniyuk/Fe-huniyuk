@@ -1,22 +1,16 @@
 @import "tailwindcss";
 
-/* ==========================================================
-   Design token HuniYuk — diambil dari file Figma "Huniyuk"
-   (frame Website / User / Dashboard user).
-   ========================================================== */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Liberation Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Brand */
   --color-brand: #00685f;
   --color-brand-green: #006c49;
   --color-brand-light: #008378;
   --color-on-brand-light: #f4fffc;
   --color-outline: #bcc9c6;
 
-  /* Aksen mint / aqua */
   --color-mint: #6cf8bb;
   --color-mint-bright: #6ffbbe;
   --color-on-mint: #00714d;
@@ -29,35 +23,26 @@
   --color-inverse: #283044;
   --color-on-inverse: #eef0ff;
 
-  /* Permukaan (lavender) */
   --color-surface: #faf8ff;
   --color-surface-low: #f2f3ff;
   --color-surface-mid: #eaedff;
   --color-surface-high: #e2e7ff;
   --color-surface-highest: #dae2fd;
 
-  /* Teks */
   --color-ink: #131b2e;
   --color-body: #3d4947;
   --color-muted: #6d7a77;
   --color-sage: #38645c;
   --color-subtle: #a7aab3;
 
-  /* Netral header */
   --color-line: #e6e6e6;
   --color-chip: #f7f7f9;
 
-  /* Bahaya / notifikasi */
   --color-danger: #ba1a1a;
   --color-danger-soft: #ffdad6;
   --color-danger-ink: #93000a;
   --color-alert: #e63946;
 
-  /*
-    Palet slate/teal/emerald/amber versi Tailwind v3 (hex) — halaman Login,
-    Register, Landing, Owner & Admin di Figma memakai nilai ini. Palet default
-    Tailwind v4 (OKLCH) sedikit berbeda, jadi ditimpa di sini agar persis.
-  */
   --color-slate-50: #f8fafc;
   --color-slate-100: #f1f5f9;
   --color-slate-200: #e2e8f0;
@@ -83,7 +68,6 @@
   --color-emerald-500: #10b981;
   --color-amber-400: #fbbf24;
 
-  /* Token semantik untuk komponen UI bersama (src/shared/components/ui) */
   --color-background: #ffffff;
   --color-foreground: #0f172a;
   --color-primary: #0d9488;
@@ -92,13 +76,11 @@
   --color-ring: #0d9488;
   --color-destructive: #dc2626;
 
-  /* Ukuran teks tambahan */
   --text-2xs: 11px;
   --text-2xs--line-height: 14px;
   --text-title: 18px;
   --text-title--line-height: 26px;
 
-  /* Letter spacing */
   --tracking-label: 0.02em;
   --tracking-eyebrow: 0.05em;
   --tracking-button: 0.01em;

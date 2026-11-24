@@ -93,7 +93,6 @@ function PartnerItem({ p, onReject, onApprove }: PartnerItemProps) {
 
 export function PartnerPanel() {
   const [filter, setFilter] = useState<Filter>('semua');
-  // State lokal sampai endpoint verifikasi mitra tersedia.
   const [applications, setApplications] = useState(partnerApplications);
   const [dialog, setDialog] = useState<{ kind: 'confirm-reject' | 'rejected' | 'approved'; partner: PartnerApplication } | null>(null);
   const visible = filter === 'semua' ? applications : applications.filter((p) => p.status === filter);

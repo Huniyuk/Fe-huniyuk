@@ -1,6 +1,5 @@
 import { Icon } from '@iconify/react';
 
-/** Banner pemberitahuan tagihan di bawah dashboard pemilik. */
 export function BillingNotice({ dueCount }: { dueCount: number }) {
   return (
     <section

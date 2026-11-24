@@ -3,7 +3,6 @@ import { WelcomeBanner as BaseBanner } from '@/shared/components/layout/WelcomeB
 import { buttonVariants } from '@/shared/components/ui/Button';
 import { cn } from '@/shared/utils/cn';
 
-/** Banner sambutan penyewa: teks + tombol Bayar Tagihan & Ajukan Laporan. */
 export function WelcomeBanner({ name }: { name: string }) {
   return (
     <BaseBanner

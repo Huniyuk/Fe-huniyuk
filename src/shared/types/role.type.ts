@@ -1,4 +1,3 @@
-/** Nilai role sesuai backend Laravel. */
 export const ROLES = {
   ADMIN: 'admin',
   OWNER: 'owner_kos',

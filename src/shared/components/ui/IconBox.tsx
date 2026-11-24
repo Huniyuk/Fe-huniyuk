@@ -2,7 +2,6 @@ import { Icon } from '@iconify/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/shared/utils/cn';
 
-// Ukuran dari Figma: 48px (kartu statistik), 40px (judul panel & item), 32px (judul kartu kanan).
 const iconBoxVariants = cva('flex shrink-0 items-center justify-center', {
   variants: {
     size: {

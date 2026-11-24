@@ -7,7 +7,6 @@ import { formatRupiah } from '@/shared/utils/format-currency';
 import type { Bill } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 
 export function BillCard({ bill, className }: { bill: Bill; className?: string }) {
-  // Derived state (SOP 5): total dihitung langsung, bukan disimpan sebagai state.
   const total = bill.items.reduce((sum, item) => sum + item.amount, 0);
 
   return (

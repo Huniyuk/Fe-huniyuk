@@ -7,7 +7,6 @@ interface FaqListProps {
   onReset: () => void;
 }
 
-/** Accordion FAQ memakai <details> native (keyboard & screen-reader friendly tanpa JS tambahan). */
 export function FaqList({ entries, query, onReset }: FaqListProps) {
   if (entries.length === 0) {
     return (

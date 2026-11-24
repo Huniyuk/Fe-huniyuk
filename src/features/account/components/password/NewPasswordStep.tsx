@@ -13,11 +13,9 @@ import { isOtpRequired } from '@/features/account/utils/profile-errors';
 interface NewPasswordStepProps {
   onBack: () => void;
   onDone: () => void;
-  /** Sesi OTP kedaluwarsa → kembali ke langkah OTP. */
   onOtpExpired: () => void;
 }
 
-/** Langkah 2: PUT /auth/change-password (setelah OTP terverifikasi). */
 export function NewPasswordStep({ onBack, onDone, onOtpExpired }: NewPasswordStepProps) {
   const [visible, setVisible] = useState(false);
   const change = useChangePassword();

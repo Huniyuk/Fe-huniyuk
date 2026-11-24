@@ -1,4 +1,3 @@
-// Konten halaman "Tentang kami" (Figma 1123:1991).
 export const aboutMetrics = [
   { label: 'Listing Aktif', value: '15.000+', note: 'Kamar Terverifikasi Lapangan', icon: 'material-symbols:bed-outline' },
   { label: 'Mitra Hunian', value: '850+', note: 'Mitra Juragan Kos Terdaftar', icon: 'material-symbols:handshake-outline' },

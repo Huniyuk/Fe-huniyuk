@@ -2,7 +2,6 @@ import { Icon } from '@iconify/react';
 import { SectionHeading } from '@/features/landing/components/SectionHeading';
 import { faqs } from '@/features/landing/data/social-proof.data';
 
-/** Accordion memakai <details>/<summary> native: aksesibel & tanpa state JS. */
 export function FaqSection() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 bg-surface-low py-16 lg:py-28">

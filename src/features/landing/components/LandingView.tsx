@@ -12,7 +12,6 @@ import { LandingFooter } from '@/features/landing/components/LandingFooter';
 import { navLinks } from '@/features/landing/data/landing.data';
 
 export function LandingView() {
-  // SOP: SEO ringan via document.title untuk halaman publik.
   useEffect(() => {
     document.title = 'HuniYuk — Temukan Kos Nyaman, Strategis & Terpercaya';
   }, []);

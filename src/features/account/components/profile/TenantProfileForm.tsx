@@ -15,7 +15,6 @@ export function TenantProfileForm({ initial, onSubmit, onCancel, saving }: Profi
     formState: { errors, isSubmitting },
   } = useForm<TenantProfileValues>({
     resolver: zodResolver(tenantProfileSchema),
-    // `values` = data server; ikut diperbarui saat GET /auth/me berubah tanpa menimpa isian yang sedang diketik.
     values: { name: initial.name, email: initial.email, phone: initial.phone, bankName: initial.bankName, accountNumber: initial.accountNumber },
     resetOptions: { keepDirtyValues: true },
   });

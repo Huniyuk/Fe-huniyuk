@@ -1,4 +1,3 @@
-// Pintu masuk publik fitur auth (SOP 4B: barrel export).
 export { LoginForm } from './components/LoginForm';
 export { RegisterForm } from './components/RegisterForm';
 export { VerifyEmailForm } from './components/VerifyEmailForm';

@@ -11,7 +11,6 @@ interface ForgotResetStepProps {
   email: string;
   otp: string;
   onDone: () => void;
-  /** OTP kedaluwarsa/salah saat disimpan → kembali ke langkah OTP. */
   onOtpInvalid: () => void;
 }
 

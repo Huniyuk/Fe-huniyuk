@@ -44,7 +44,6 @@ export function RegisterForm() {
       role: values.role,
     };
     registerUser.mutate(payload, {
-      // Bila backend langsung memberi token, <GuestOnly> mengarahkan ke dashboard.
       onSuccess: ({ token }) => {
         if (!token) navigate(PATHS.login, { state: { registered: true, email: payload.email } });
       },

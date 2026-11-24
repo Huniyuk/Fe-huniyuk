@@ -30,7 +30,6 @@ export function HeroSection() {
       aria-labelledby="hero-title"
       className="relative overflow-hidden bg-linear-to-b from-surface-low via-surface to-surface pt-10 pb-16 lg:pt-14 lg:pb-24"
     >
-      {/* Blob gradasi dekoratif */}
       <div aria-hidden="true" className="pointer-events-none absolute -top-32 -left-48 size-96 rounded-full bg-aqua/30 blur-[64px]" />
       <div aria-hidden="true" className="pointer-events-none absolute top-1/4 -right-36 bottom-[14.55%] w-[486px] rounded-full bg-mint/20 blur-[64px]" />
 

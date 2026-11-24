@@ -15,7 +15,6 @@ export function OwnerProfileForm({ initial, onSubmit, onCancel, saving }: Profil
     formState: { errors, isSubmitting },
   } = useForm<OwnerProfileValues>({
     resolver: zodResolver(ownerProfileSchema),
-    // `values` = data server; ikut diperbarui saat GET /auth/me berubah tanpa menimpa isian yang sedang diketik.
     values: { ...initial },
     resetOptions: { keepDirtyValues: true },
   });

@@ -8,7 +8,6 @@ import type { ListingFilter } from '@/features/landing/types/landing.type';
 
 export function ListingSection() {
   const [filter, setFilter] = useState<ListingFilter>('semua');
-  // Derived state: daftar hasil filter dihitung langsung.
   const visible = filter === 'semua' ? listings : listings.filter((l) => l.tags.includes(filter));
 
   return (

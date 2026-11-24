@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// Selain nama & email, field profil boleh dikosongkan (tidak semua user sudah mengisi data bank/HP).
 const optional = (schema: z.ZodString) => z.union([z.literal(''), schema]);
 
 const phone = optional(z.string().trim().regex(/^(\+62|62|0)[\s-]?8[0-9\s-]{7,14}$/, 'Gunakan format nomor Indonesia, mis. +62 838-xxxx.'));
@@ -35,14 +34,12 @@ export const adminProfileSchema = z
     twoFactor: z.boolean(),
   })
   .superRefine((d, ctx) => {
-    // Ganti sandi bersifat opsional: hanya divalidasi bila salah satu kolom diisi.
     if (!d.currentPassword && !d.newPassword) return;
     if (!d.currentPassword) ctx.addIssue({ code: 'custom', path: ['currentPassword'], message: 'Masukkan password saat ini.' });
     if (d.newPassword.length < 16) ctx.addIssue({ code: 'custom', path: ['newPassword'], message: 'Password admin minimal 16 karakter.' });
   });
 export type AdminProfileValues = z.infer<typeof adminProfileSchema>;
 
-// PUT /auth/change-password — min 8 mengikuti aturan sandi backend (register/reset).
 export const newPasswordSchema = z
   .object({
     current_password: z.string().min(1, 'Masukkan kata sandi saat ini.'),

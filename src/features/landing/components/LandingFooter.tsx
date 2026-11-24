@@ -8,7 +8,6 @@ const contacts = [
 
 const quickLinks = ['Cari Kos Jakarta', 'Kos Jogja', 'Kos Bandung', 'Kos Surabaya', 'Syarat & Ketentuan', 'Kebijakan Privasi'];
 
-// Ikon sosial di desain memakai Material Symbols (bukan logo merek).
 const socials = [
   { icon: 'material-symbols:photo-camera-outline', label: 'Instagram' },
   { icon: 'material-symbols:music-note', label: 'TikTok' },

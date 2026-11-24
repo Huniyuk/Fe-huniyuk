@@ -21,7 +21,6 @@ export function OwnerDashboardView() {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
 
-  // Nama dari akun yang login; data lain masih contoh (data/*.mock.ts).
   const profile: HeaderUser = user
     ? { fullName: user.name, firstName: user.name.split(/\s+/)[0] ?? user.name, avatarUrl: user.avatarUrl, roleBadge: 'Owner' }
     : demoOwner;

@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// Mengikuti validasi backend: POST /api/auth/forgot-password & /api/auth/reset-password.
 export const forgotEmailSchema = z.object({
   email: z.string().trim().min(1, 'Email wajib diisi.').email('Format email tidak valid.'),
 });

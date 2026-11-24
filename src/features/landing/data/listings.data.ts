@@ -1,4 +1,3 @@
-// Contoh listing "Rekomendasi Kos" dari desain Figma. Ganti dengan API katalog saat tersedia.
 import type { KosListing, ListingFilter } from '@/features/landing/types/landing.type';
 
 export const listingFilters: { value: ListingFilter; label: string }[] = [

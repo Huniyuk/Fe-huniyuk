@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 
-/** Kartu putih panel dashboard admin. */
 export function AdminPanel({ id, className, children }: { id?: string; className?: string; children: ReactNode }) {
   return (
     <section
@@ -23,7 +22,6 @@ interface PanelHeaderProps {
   action?: ReactNode;
 }
 
-/** Judul panel admin: ikon hijau inline + judul 18px bold + subjudul. */
 export function PanelHeader({ id, icon, title, subtitle, action }: PanelHeaderProps) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
