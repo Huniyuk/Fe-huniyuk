@@ -3,12 +3,12 @@ import { getErrorStatus } from '@/shared/utils/error-handler';
 import { toCheckout, toKuitansi, toRiwayat, toTagihanOrNull } from '@/features/tagihan/api/tagihan.mapper';
 import type { CheckoutResult, KuitansiData, MetodePembayaran, RiwayatFilters, RiwayatResult, Tagihan } from '@/features/tagihan/types/tagihan.type';
 
-const BASE = '/penghuni/tagihan';
+const BASE = '/tenant/invoices';
 
 export const tagihanApi = {
   async aktif(): Promise<Tagihan | null> {
     try {
-      const { data } = await http.get<unknown>(`${BASE}/aktif`);
+      const { data } = await http.get<unknown>(`${BASE}/active`);
       return toTagihanOrNull(data);
     } catch (error) {
       if (getErrorStatus(error) === 404) return null;
@@ -18,7 +18,7 @@ export const tagihanApi = {
 
   async riwayat(filters: RiwayatFilters): Promise<RiwayatResult> {
     const params = { search: filters.search || undefined, tahun: filters.tahun || undefined, status: filters.status, page: filters.page };
-    const { data } = await http.get<unknown>(`${BASE}/riwayat`, { params });
+    const { data } = await http.get<unknown>(`${BASE}/history`, { params });
     return toRiwayat(data);
   },
 
@@ -37,7 +37,7 @@ export const tagihanApi = {
   },
 
   async kuitansi(id: string): Promise<KuitansiData> {
-    const { data } = await http.get<unknown>(`${BASE}/${id}/kuitansi`);
+    const { data } = await http.get<unknown>(`${BASE}/${id}/receipt`);
     return toKuitansi(data);
   },
 };
