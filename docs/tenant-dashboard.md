@@ -14,10 +14,10 @@
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Dipakai untuk |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/penghuni/tagihan/aktif` | Tagihan aktif | Kartu status kamar, sisa masa sewa (`periode_sewa`), tagihan, dan rincian tagihan |
-| `GET` | `/api/penghuni/laporan/dashboard-summary` | `counters` + laporan terbaru | Kartu tiket aktif & aktivitas laporan |
-| `GET` | `/api/penghuni/tagihan/riwayat?status=lunas` | Pembayaran lunas | Aktivitas pembayaran (3 terakhir) |
-| `GET` | `/api/lihat_detail_kost/{kost_id}` | Detail kos (dari `tagihan.kost.kost_id`) | Kartu Detail Hunian: foto, kategori, alamat, fasilitas |
+| `GET` | `/api/tenant/invoices/active` | Tagihan aktif | Kartu status kamar, sisa masa sewa (`periode_sewa`), tagihan, dan rincian tagihan |
+| `GET` | `/api/tenant/damage-reports/dashboard-summary` | `counters` + laporan terbaru | Kartu tiket aktif & aktivitas laporan |
+| `GET` | `/api/tenant/invoices/history?status=lunas` | Pembayaran lunas | Aktivitas pembayaran (3 terakhir) |
+| `GET` | `/api/view-kost-details/{kost_id}` | Detail kos (dari `tagihan.kost.kost_id`) | Kartu Detail Hunian: foto, kategori, alamat, fasilitas |
 
 Nama & avatar di header diambil dari sesi login (`GET /auth/me`).
 

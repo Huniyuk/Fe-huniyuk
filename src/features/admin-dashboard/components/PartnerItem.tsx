@@ -4,6 +4,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { kosDetailPath } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
 import type { PartnerApplication, PartnerStatus } from '@/features/admin-dashboard/types/admin-dashboard.type';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const STATUS_PILL: Record<PartnerStatus, { label: string; className: string }> = {
   menunggu: { label: 'Menunggu Verifikasi', className: 'bg-aqua text-on-aqua' },
@@ -15,15 +16,16 @@ const btn = 'rounded-lg px-3 py-2 text-xs leading-4 font-semibold transition dis
 
 interface PartnerItemProps {
   p: PartnerApplication;
+  index: number;
   busy: boolean;
   onReject: () => void;
   onApprove: () => void;
 }
 
-export function PartnerItem({ p, busy, onReject, onApprove }: PartnerItemProps) {
+export function PartnerItem({ p, index, busy, onReject, onApprove }: PartnerItemProps) {
   const pill = STATUS_PILL[p.status];
   return (
-    <li className="flex flex-col gap-4 rounded-xl bg-surface-low p-4 md:flex-row md:items-center">
+    <MotionItem as="li" index={index} className="flex flex-col gap-4 rounded-xl bg-surface-low p-4 md:flex-row md:items-center">
       <div className="flex min-w-0 flex-1 gap-4">
         {p.photo ? (
           <img src={p.photo} alt={p.name} className="size-20 shrink-0 rounded-lg object-cover" loading="lazy" />
@@ -77,6 +79,6 @@ export function PartnerItem({ p, busy, onReject, onApprove }: PartnerItemProps) 
           </button>
         )}
       </div>
-    </li>
+    </MotionItem>
   );
 }

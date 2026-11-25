@@ -10,7 +10,13 @@ export const PATHS = {
   tenantComplaints: '/penyewa/laporan',
   tenantComplaintCreate: '/penyewa/laporan/buat',
   owner: '/pemilik',
+  ownerReports: '/pemilik/laporan',
+  ownerRooms: '/pemilik/kamar',
+  ownerRoomDetail: '/pemilik/kamar/:roomId',
+  ownerPropertyCreate: '/pemilik/properti/daftar',
+  ownerCheckin: '/pemilik/check-in',
   admin: '/admin',
+  adminKos: '/admin/kos',
   about: '/tentang',
   contact: '/kontak',
   faq: '/faq',
@@ -19,5 +25,7 @@ export const PATHS = {
   profile: '/profil',
   changePassword: '/profil/ubah-sandi',
 } as const;
+
+export const roomDetailPath = (roomId: string) => PATHS.ownerRoomDetail.replace(':roomId', encodeURIComponent(roomId));
 
 export const kosDetailPath = (kosId: string) => PATHS.kosDetail.replace(':kosId', encodeURIComponent(kosId));

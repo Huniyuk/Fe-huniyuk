@@ -9,6 +9,7 @@ import { METODE_OPTIONS, STATUS_META } from '@/features/tagihan/components/tagih
 import { useCekStatusTagihan, useCheckoutTagihan, useToggleAutoDebit } from '@/features/tagihan/hooks/useTagihan';
 import { usePrintKuitansi } from '@/features/tagihan/hooks/usePrintKuitansi';
 import type { MetodePembayaran, Tagihan } from '@/features/tagihan/types/tagihan.type';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const isMetode = (v: string | null | undefined): v is MetodePembayaran => METODE_OPTIONS.some((m) => m.value === v);
 
@@ -55,21 +56,29 @@ export function ActiveBill({ tagihan }: { tagihan: Tagihan }) {
 
   return (
     <>
-      <InvoiceCard
-        tagihan={tagihan}
-        onPay={pay}
-        paying={checkout.isPending}
-        onDownload={() => kuitansi.print(tagihan.id)}
-        downloading={kuitansi.pendingId === tagihan.id}
-        hasInstruction={Boolean(instruction)}
-      />
+      <MotionItem>
+        <InvoiceCard
+          tagihan={tagihan}
+          onPay={pay}
+          paying={checkout.isPending}
+          onDownload={() => kuitansi.print(tagihan.id)}
+          downloading={kuitansi.pendingId === tagihan.id}
+          hasInstruction={Boolean(instruction)}
+        />
+      </MotionItem>
 
-      {instruction && <PaymentInstruction transaction={instruction} total={tagihan.total} onCheckStatus={checkStatus} checking={cekStatus.isPending} />}
+      {instruction && (
+        <MotionItem>
+          <PaymentInstruction transaction={instruction} total={tagihan.total} onCheckStatus={checkStatus} checking={cekStatus.isPending} />
+        </MotionItem>
+      )}
 
       {!paid && (
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <PaymentMethods value={metode} onChange={setMetode} disabled={checkout.isPending} />
-          <AutoDebitPanel active={autoDebitOn} saving={autoDebit.isPending} dueDay={dueDay} onToggle={toggleAutoDebit} />
+          <MotionItem index={2}>
+            <AutoDebitPanel active={autoDebitOn} saving={autoDebit.isPending} dueDay={dueDay} onToggle={toggleAutoDebit} />
+          </MotionItem>
         </div>
       )}
     </>

@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { PATHS } from '@/shared/config/paths';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const perks = ['Pendaftaran 100% Gratis', 'Foto Kamar Gratis oleh Tim Kami', 'Penyewa Terverifikasi KTP'];
 
 export function CtaSection() {
   return (
     <section aria-labelledby="cta-title" className="bg-surface px-4 py-16 sm:px-6 lg:px-12 lg:py-24">
-      <div className="relative mx-auto max-w-[1184px] overflow-hidden rounded-[40px] bg-[linear-gradient(159deg,var(--color-brand)_0%,var(--color-brand-light)_50%,var(--color-brand-green)_100%)] p-8 shadow-[0_25px_50px_-12px_rgba(0,104,95,0.25)] sm:p-12 lg:p-16">
+      <MotionItem distance={40} hover className="relative mx-auto max-w-[1184px] overflow-hidden rounded-[40px] bg-[linear-gradient(159deg,var(--color-brand)_0%,var(--color-brand-light)_50%,var(--color-brand-green)_100%)] p-8 shadow-[0_25px_50px_-12px_rgba(0,104,95,0.25)] sm:p-12 lg:p-16">
         <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-mint/20 blur-[64px]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-20 size-80 rounded-full bg-aqua/20 blur-[40px]" />
 
@@ -56,7 +57,7 @@ export function CtaSection() {
             </a>
           </div>
         </div>
-      </div>
+      </MotionItem>
     </section>
   );
 }

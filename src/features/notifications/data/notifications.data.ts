@@ -1,120 +1,35 @@
-export type NotificationCategory = 'billing' | 'room' | 'report' | 'promo' | 'security';
-export type NotificationGroup = 'today' | 'yesterday' | 'week';
+import type { NotificationGroup } from '@/features/notifications/types/notification.type';
 
-export type NotificationAction =
-  | { kind: 'link'; label: string; to: string; primary?: boolean; icon?: string }
-  | { kind: 'ack'; label: string }
-  | { kind: 'download'; label: string; note: string }
-  | { kind: 'copy'; label: string; value: string }
-  | { kind: 'share'; label: string; value: string };
-
-export interface AppNotification {
-  id: string;
-  category: NotificationCategory;
-  group: NotificationGroup;
-  tag: string;
-  title: string;
-  time: string;
-  body: string;
-  highlight?: string;
-  footnote?: string;
-  read: boolean;
-  actions: NotificationAction[];
-}
-
-export const CATEGORY_META: Record<NotificationCategory, { label: string; icon: string; tone: string }> = {
-  billing: { label: 'Tagihan & Pembayaran', icon: 'material-symbols:receipt-long-outline', tone: 'bg-amber-100 text-amber-700' },
-  room: { label: 'Info Kamar & Fasilitas', icon: 'material-symbols:campaign-outline', tone: 'bg-sky-100 text-sky-700' },
-  report: { label: 'Laporan & Keluhan', icon: 'material-symbols:build-outline', tone: 'bg-brand/10 text-brand' },
-  promo: { label: 'Promo & Komunitas', icon: 'material-symbols:redeem', tone: 'bg-fuchsia-100 text-fuchsia-700' },
-  security: { label: 'Keamanan Akun', icon: 'material-symbols:shield-lock-outline', tone: 'bg-slate-100 text-slate-700' },
+export const CATEGORY_META: Record<string, { label: string; icon: string; tone: string }> = {
+  tagihan_pembayaran: { label: 'Tagihan & Pembayaran', icon: 'material-symbols:receipt-long-outline', tone: 'bg-amber-100 text-amber-700' },
+  info_kamar: { label: 'Info Kamar & Fasilitas', icon: 'material-symbols:campaign-outline', tone: 'bg-sky-100 text-sky-700' },
+  laporan_keluhan: { label: 'Laporan & Keluhan', icon: 'material-symbols:build-outline', tone: 'bg-brand/10 text-brand' },
+  promo_komunitas: { label: 'Promo & Komunitas', icon: 'material-symbols:redeem', tone: 'bg-fuchsia-100 text-fuchsia-700' },
+  booking: { label: 'Booking & Sewa', icon: 'material-symbols:event-available-outline', tone: 'bg-teal-100 text-teal-700' },
+  properti: { label: 'Akun & Properti', icon: 'material-symbols:apartment', tone: 'bg-slate-100 text-slate-700' },
+  penghuni: { label: 'Aktivitas Penghuni', icon: 'material-symbols:groups-outline', tone: 'bg-indigo-100 text-indigo-700' },
+  keuangan: { label: 'Keuangan & Pembayaran', icon: 'material-symbols:account-balance-wallet-outline', tone: 'bg-emerald-100 text-emerald-700' },
+  verifikasi: { label: 'Verifikasi Sistem', icon: 'material-symbols:verified-user-outline', tone: 'bg-teal-100 text-teal-700' },
+  moderasi: { label: 'Moderasi & Laporan', icon: 'material-symbols:shield-outline', tone: 'bg-rose-100 text-rose-700' },
 };
 
-export const FILTER_CATEGORIES: NotificationCategory[] = ['billing', 'room', 'report', 'promo'];
+export const DEFAULT_CATEGORY = { label: 'Lainnya', icon: 'material-symbols:notifications-outline', tone: 'bg-slate-100 text-slate-700' };
+
+export const BADGE_TONE: Record<string, string> = {
+  danger: 'bg-danger-soft text-danger-ink',
+  warning: 'bg-amber-100 text-amber-800',
+  info: 'bg-sky-100 text-sky-700',
+  teal: 'bg-teal-100 text-teal-800',
+  success: 'bg-mint-bright/60 text-on-mint',
+  purple: 'bg-fuchsia-100 text-fuchsia-700',
+  secondary: 'bg-surface-high text-body',
+};
+
+export const GROUP_ORDER: NotificationGroup[] = ['today', 'yesterday', 'week', 'older'];
 
 export const GROUP_LABEL: Record<NotificationGroup, string> = {
   today: 'Hari Ini (Terbaru)',
   yesterday: 'Kemarin',
   week: 'Minggu Ini',
+  older: 'Lebih Lama',
 };
-
-export const notifications: AppNotification[] = [
-  {
-    id: 'n1',
-    category: 'billing',
-    group: 'today',
-    tag: 'Jatuh Tempo',
-    title: 'Tagihan Sewa Bulan Maret 2025 Telah Terbit',
-    time: '10 menit yang lalu',
-    body: 'Tagihan sewa untuk Kamar Deluxe #204 (Griya Asri Harmoni) sebesar Rp 1.850.000 jatuh tempo pada tanggal 10 Maret 2025. Segera lakukan pembayaran untuk menghindari denda keterlambatan.',
-    read: false,
-    actions: [
-      { kind: 'link', label: 'Bayar Sekarang', to: '/penyewa#tagihan', primary: true, icon: 'material-symbols:payments-outline' },
-      { kind: 'link', label: 'Lihat Rincian Tagihan', to: '/penyewa#tagihan' },
-    ],
-  },
-  {
-    id: 'n2',
-    category: 'report',
-    group: 'today',
-    tag: 'Dalam Pengerjaan',
-    title: 'Laporan Kerusakan AC Sedang Ditangani',
-    time: '2 jam yang lalu',
-    body: 'Teknisi Pak Joko telah ditugaskan oleh pengelola Griya Asri Harmoni untuk pengecekan dan servis filter AC kamar Anda pada pukul 14:00 WIB hari ini.',
-    read: false,
-    actions: [
-      { kind: 'link', label: 'Detail Tiket #TKT-402', to: '/penyewa#laporan', primary: true, icon: 'material-symbols:confirmation-number-outline' },
-      { kind: 'link', label: 'Hubungi Teknisi', to: 'https://wa.me/628970245793', icon: 'material-symbols:call-outline' },
-    ],
-  },
-  {
-    id: 'n3',
-    category: 'room',
-    group: 'today',
-    tag: 'Pengumuman Kos',
-    title: 'Pengumuman Pengurasan Toren Air Bersih',
-    time: '5 jam yang lalu',
-    body: 'Pemberitahuan dari pengelola Griya Asri Harmoni: Akan dilakukan pembersihan toren air pada hari Sabtu, pukul 09.00 - 11.00 WIB. Pasokan air akan dimatikan sementara selama proses sterilisasi tangki.',
-    footnote: 'Diposkan oleh Pengelola Utama',
-    read: false,
-    actions: [{ kind: 'ack', label: 'Saya Mengerti' }],
-  },
-  {
-    id: 'n4',
-    category: 'security',
-    group: 'yesterday',
-    tag: 'Keamanan Akun',
-    title: 'Profil & Rekening Pengembalian Deposit Diperbarui',
-    time: 'Kemarin, 16:45 WIB',
-    body: 'Perubahan informasi rekening pengembalian deposit (BCA •••• 9812 a.n Sarah Annisa) telah tersimpan dengan aman menggunakan enkripsi platform.',
-    read: true,
-    actions: [{ kind: 'link', label: 'Cek Pengaturan Akun', to: '/profil' }],
-  },
-  {
-    id: 'n5',
-    category: 'billing',
-    group: 'yesterday',
-    tag: 'Pembayaran Lunas',
-    title: 'Pembayaran Sewa Bulan Februari 2025 Terverifikasi',
-    time: 'Kemarin, 09:12 WIB',
-    body: 'Kuitansi digital resmi nomor #INV-202502-089 senilai Rp 1.850.000 telah lunas dan siap diunduh untuk arsip Anda.',
-    highlight: '#INV-202502-089',
-    read: true,
-    actions: [{ kind: 'download', label: 'Unduh Kuitansi (PDF)', note: 'Ukuran: 184 KB' }],
-  },
-  {
-    id: 'n6',
-    category: 'promo',
-    group: 'week',
-    tag: 'Program Eksklusif',
-    title: 'Cashback Rp 50.000 untuk Rekomendasi Teman!',
-    time: '3 hari yang lalu',
-    body: 'Ajak rekan kuliah atau kantor Anda tinggal di jaringan KosPedia menggunakan kode referral SARAHKOS24 dan dapatkan potongan sewa langsung bulan depan.',
-    highlight: 'SARAHKOS24',
-    read: true,
-    actions: [
-      { kind: 'share', label: 'Bagikan Kode', value: 'Pakai kode SARAHKOS24 di HuniYuk dan dapatkan potongan sewa!' },
-      { kind: 'copy', label: 'Salin Kode', value: 'SARAHKOS24' },
-    ],
-  },
-];

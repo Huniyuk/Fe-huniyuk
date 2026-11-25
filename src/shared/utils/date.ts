@@ -51,3 +51,17 @@ export function daysUntil(value: string | null | undefined): number | null {
   const target = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   return Math.round((target.getTime() - today.getTime()) / 86_400_000);
 }
+
+export function timeAgo(value: string | null | undefined): string | null {
+  const d = parseDate(value);
+  if (!d) return null;
+  const minutes = Math.round((Date.now() - d.getTime()) / 60_000);
+  if (minutes < 1) return 'Baru saja';
+  if (minutes < 60) return `${minutes} menit yang lalu`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} jam yang lalu`;
+  const days = Math.round(hours / 24);
+  if (days === 1) return `Kemarin, ${formatTime(value) ?? ''}`.trim().replace(/,$/, '');
+  if (days < 7) return `${days} hari yang lalu`;
+  return formatDateLong(value);
+}

@@ -4,6 +4,8 @@ import { Card } from '@/shared/components/ui/Card';
 import { cn } from '@/shared/utils/cn';
 import type { Complaint } from '@/features/tenant-complaint/types/complaint.type';
 import { ComplaintCard } from '@/features/tenant-complaint/components/ComplaintCard';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 type FilterStatus = 'Semua' | 'Dalam Proses' | 'Selesai';
 
@@ -74,9 +76,13 @@ export function ComplaintHistory({ complaints }: { complaints: Complaint[] }) {
         </div>
       </Card>
 
-      <div className="flex flex-col gap-4">
+      <MotionGroup className="flex flex-col gap-4">
         {pageItems.length > 0 ? (
-          pageItems.map((complaint) => <ComplaintCard key={complaint.id} complaint={complaint} />)
+          pageItems.map((complaint, i) => (
+            <MotionItem key={`${page}-${complaint.id}`} index={i} hover>
+              <ComplaintCard complaint={complaint} />
+            </MotionItem>
+          ))
         ) : (
           <Card className="flex flex-col items-center justify-center rounded-2xl py-12 text-center">
             <Icon icon="material-symbols:search-off" className="size-12 text-muted" aria-hidden="true" />
@@ -86,7 +92,7 @@ export function ComplaintHistory({ complaints }: { complaints: Complaint[] }) {
             </p>
           </Card>
         )}
-      </div>
+      </MotionGroup>
 
       {lastPage > 1 && (
         <div className="flex flex-col items-center justify-between gap-4 pt-2 text-xs text-muted sm:flex-row">

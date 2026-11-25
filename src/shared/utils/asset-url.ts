@@ -6,10 +6,12 @@ export function resolveAssetUrl(path: string | null | undefined): string | null 
   if (path === undefined || path === null) return path;
   if (/^(data:|blob:)/.test(path)) return path;
   const apiOrigin = new URL(env.apiBaseUrl).origin;
+  const assetOrigin = env.assetOrigin ?? apiOrigin;
   if (/^https?:\/\//.test(path)) {
     const url = new URL(path);
-    return LOCAL_HOSTS.has(url.hostname) && !LOCAL_HOSTS.has(new URL(apiOrigin).hostname) ? `${apiOrigin}${url.pathname}${url.search}` : path;
+    const fromLocal = LOCAL_HOSTS.has(url.hostname) && !LOCAL_HOSTS.has(new URL(apiOrigin).hostname);
+    return fromLocal || url.origin === apiOrigin ? `${assetOrigin}${url.pathname}${url.search}` : path;
   }
   const clean = path.replace(/^\/+/, '');
-  return `${apiOrigin}/${clean.startsWith('storage/') ? clean : `storage/${clean}`}`;
+  return `${assetOrigin}/${clean.startsWith('storage/') ? clean : `storage/${clean}`}`;
 }

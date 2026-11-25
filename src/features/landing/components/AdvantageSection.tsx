@@ -2,6 +2,8 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { SectionHeading } from '@/features/landing/components/SectionHeading';
 import { ACCENTS, advantages } from '@/features/landing/data/landing.data';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 export function AdvantageSection() {
   return (
@@ -17,11 +19,11 @@ export function AdvantageSection() {
           description="Kami menyingkirkan drama kos tidak sesuai foto, biaya siluman, dan penipuan uang muka dengan sistem kurasi berstandar industri."
         />
 
-        <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {advantages.map((a) => {
+        <MotionGroup as="ul" className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {advantages.map((a, i) => {
             const accent = ACCENTS[a.accent];
             return (
-              <li key={a.title} className="flex flex-col gap-4 rounded-3xl bg-surface-low p-8">
+              <MotionItem as="li" index={i} hover key={a.title} className="flex flex-col gap-4 rounded-3xl bg-surface-low p-8">
                 <span className={cn('flex size-14 items-center justify-center rounded-2xl text-white', accent.solid, accent.shadow)}>
                   <Icon icon={a.icon} className="size-7" aria-hidden="true" />
                 </span>
@@ -31,10 +33,10 @@ export function AdvantageSection() {
                   <Icon icon="material-symbols:check-circle-outline" className="size-4" aria-hidden="true" />
                   {a.badge}
                 </p>
-              </li>
+              </MotionItem>
             );
           })}
-        </ul>
+        </MotionGroup>
       </div>
     </section>
   );

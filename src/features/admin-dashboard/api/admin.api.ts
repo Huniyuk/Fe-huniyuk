@@ -2,7 +2,7 @@ import { http } from '@/shared/config/axios';
 import type { ApiResponse } from '@/shared/types/api-response.type';
 import type { AdminKosApi, AdminUserApi } from '@/features/admin-dashboard/types/admin-api.type';
 
-export type VerifikasiStatus = 'terverifikasi' | 'ditolak';
+export type VerifikasiStatus = 'terverifikasi' | 'perlu_revisi' | 'ditolak';
 
 interface Paginated<T> {
   data?: T[] | null;
@@ -16,12 +16,12 @@ async function countUsers(role?: string): Promise<number> {
 
 export const adminApi = {
   async kos(): Promise<AdminKosApi[]> {
-    const { data } = await http.get<ApiResponse<AdminKosApi[] | null>>('/admin/lihat_semua_detail');
+    const { data } = await http.get<ApiResponse<AdminKosApi[] | null>>('/admin/view-all-details');
     return Array.isArray(data.data) ? data.data : [];
   },
 
   async verifyKos(kos: AdminKosApi, status: VerifikasiStatus, catatan: string): Promise<void> {
-    await http.patch('/admin/ubah_kost', {
+    await http.patch('/admin/update-kost', {
       kost_id: kos.id,
       nama_kost: kos.nama_kost ?? 'Kos',
       jumlah_kamar: kos.jumlah_kamar ?? 0,
