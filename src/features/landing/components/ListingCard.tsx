@@ -15,10 +15,10 @@ export function ListingCard({ listing }: { listing: KatalogItem }) {
   const more = listing.facilities.length - shown.length;
 
   return (
-    <article className={cn('flex h-full flex-col overflow-hidden rounded-3xl bg-white', chipShadow)}>
-      <div className="relative h-[227px] bg-surface-mid">
+    <article className={cn('group flex h-full flex-col overflow-hidden rounded-3xl bg-white transition-shadow duration-300 hover:shadow-[0_24px_40px_-16px_rgba(0,104,95,0.3)]', chipShadow)}>
+      <div className="relative h-[227px] overflow-hidden bg-surface-mid">
         {listing.photo ? (
-          <img src={listing.photo} alt={listing.name} className="size-full object-cover" loading="lazy" />
+          <img src={listing.photo} alt={listing.name} className="size-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-2 text-body">
             <Icon icon="material-symbols:imagesmode-outline" className="size-10" aria-hidden="true" />

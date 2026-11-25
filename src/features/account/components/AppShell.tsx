@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { Header } from '@/shared/components/layout/Header';
 import { Footer } from '@/shared/components/layout/Footer';
 import type { HeaderUser } from '@/shared/components/layout/layout.type';
-import { ROLE_NAV } from '@/shared/config/role-nav';
+import { useRoleNav } from '@/shared/hooks/useRoleNav';
 import { useAuthStore } from '@/shared/stores/auth.store';
-import { ROLES } from '@/shared/types/role.type';
 import { useLogout } from '@/features/auth';
+import { useUnreadNotifications } from '@/features/notifications/hooks/useNotifications';
 
 const FOOTER_LINKS = [
   { label: 'Kebijakan Hunian', href: '#' },
@@ -16,7 +16,8 @@ const FOOTER_LINKS = [
 export function AppShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
-  const nav = ROLE_NAV[user?.role ?? ROLES.USER];
+  const unread = useUnreadNotifications();
+  const nav = useRoleNav();
 
   const profile: HeaderUser = {
     fullName: user?.name ?? 'Pengguna',
@@ -27,7 +28,7 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
-      <Header user={profile} navItems={nav.items} portalLabel={nav.portalLabel} notificationCount={10} onLogout={() => logout.mutate()} />
+      <Header user={profile} navItems={nav.items} homeHref={nav.homeHref} portalLabel={nav.portalLabel} notificationCount={unread} onLogout={() => logout.mutate()} />
       <main className="flex-1 pt-16 xl:pt-20">{children}</main>
       {footer ?? <Footer links={FOOTER_LINKS} />}
     </div>

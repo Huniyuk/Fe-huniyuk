@@ -6,6 +6,8 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { cn } from '@/shared/utils/cn';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import type { ActivityItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 function ActivityMeta({ item }: { item: ActivityItem }) {
   if ('amount' in item) {
@@ -42,9 +44,11 @@ export function ActivityCard({ activities, className }: { activities: ActivityIt
       {activities.length === 0 ? (
         <p className="rounded-xl bg-surface-low p-6 text-center text-sm text-muted">Belum ada aktivitas.</p>
       ) : (
-        <ul className="flex flex-col gap-4">
-          {activities.map((item) => (
-            <li
+        <MotionGroup as="ul" className="flex flex-col gap-4">
+          {activities.map((item, i) => (
+            <MotionItem
+              as="li"
+              index={i}
               key={item.id}
               className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-xl bg-surface-low p-4 sm:grid-cols-[40px_minmax(0,1fr)_auto]"
             >
@@ -59,9 +63,9 @@ export function ActivityCard({ activities, className }: { activities: ActivityIt
               <div className="col-start-2 sm:col-start-3 sm:row-start-1">
                 <ActivityMeta item={item} />
               </div>
-            </li>
+            </MotionItem>
           ))}
-        </ul>
+        </MotionGroup>
       )}
     </Card>
   );

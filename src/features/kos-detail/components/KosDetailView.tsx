@@ -17,6 +17,8 @@ import { BookingCard } from '@/features/kos-detail/components/booking/BookingCar
 import { MobileBookingBar } from '@/features/kos-detail/components/booking/MobileBookingBar';
 import { useKosDetail } from '@/features/kos-detail/hooks/useKosDetail';
 import type { KosDetail } from '@/features/kos-detail/types/kos-detail.type';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const footer = (
   <>
@@ -96,21 +98,45 @@ function DetailContent({ kos }: { kos: KosDetail }) {
           </ol>
         </nav>
 
-        <PhotoGallery photos={kos.photos} />
+        <MotionItem distance={16}>
+          <PhotoGallery photos={kos.photos} />
+        </MotionItem>
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_345px] lg:gap-10">
-          <div className="flex flex-col gap-6 lg:gap-7">
-            <KosSummaryCard chips={kos.chips} name={kos.name} address={kos.address} verified={kos.verified} mapUrl={mapUrl} />
-            {kos.owner && <OwnerCard owner={kos.owner} kosName={kos.name} />}
-            {kos.description && <KosDescription description={kos.description} />}
-            {kos.specs.length > 0 && <RoomSpecs specs={kos.specs} />}
-            <FacilityList facilities={kos.facilities} />
-            {kos.rules.length > 0 && <HouseRules rules={kos.rules} />}
-            <LocationSection name={kos.name} address={kos.address} location={kos.location} mapUrl={mapUrl} />
-          </div>
-          <div className="lg:self-stretch">
+          <MotionGroup className="flex flex-col gap-6 lg:gap-7">
+            <MotionItem index={0}>
+              <KosSummaryCard chips={kos.chips} name={kos.name} address={kos.address} verified={kos.verified} mapUrl={mapUrl} />
+            </MotionItem>
+            {kos.owner && (
+              <MotionItem index={1}>
+                <OwnerCard owner={kos.owner} kosName={kos.name} />
+              </MotionItem>
+            )}
+            {kos.description && (
+              <MotionItem index={1}>
+                <KosDescription description={kos.description} />
+              </MotionItem>
+            )}
+            {kos.specs.length > 0 && (
+              <MotionItem index={2}>
+                <RoomSpecs specs={kos.specs} />
+              </MotionItem>
+            )}
+            <MotionItem index={3}>
+              <FacilityList facilities={kos.facilities} />
+            </MotionItem>
+            {kos.rules.length > 0 && (
+              <MotionItem index={4}>
+                <HouseRules rules={kos.rules} />
+              </MotionItem>
+            )}
+            <MotionItem index={4}>
+              <LocationSection name={kos.name} address={kos.address} location={kos.location} mapUrl={mapUrl} />
+            </MotionItem>
+          </MotionGroup>
+          <MotionItem index={1} className="lg:self-stretch">
             <BookingCard pricing={kos.pricing} owner={kos.owner} kosName={kos.name} />
-          </div>
+          </MotionItem>
         </div>
       </div>
       <MobileBookingBar monthly={kos.pricing.monthly} original={kos.pricing.original} />

@@ -17,14 +17,14 @@ export const katalogApi = {
     const filtered = Object.values(params).some((v) => v !== undefined);
     const { data } = filtered
       ? await http.get<ApiResponse<KostApi[] | null>>('/search/filter', { params })
-      : await http.get<ApiResponse<KostApi[] | null>>('/lihat_semua');
+      : await http.get<ApiResponse<KostApi[] | null>>('/view-all');
     return list(data)
       .map(toKatalogItem)
       .filter((item) => matchesLocation(item, filters.lokasi));
   },
 
   async ulasan(): Promise<Ulasan[]> {
-    const { data } = await http.get<ApiResponse<UlasanApi[] | null>>('/lihat_semua_ulasan');
+    const { data } = await http.get<ApiResponse<UlasanApi[] | null>>('/view-all-reviews');
     return list(data).map(toUlasan);
   },
 };

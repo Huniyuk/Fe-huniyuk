@@ -1,17 +1,9 @@
-import type { NavItem } from '@/shared/components/layout/layout.type';
 import type {
   AdminMetric,
   EscrowTransaction,
   ServiceHealth,
   SupportTicket,
 } from '@/features/admin-dashboard/types/admin-dashboard.type';
-
-export const adminNav: NavItem[] = [
-  { label: 'Manajemen', href: '#kemitraan', active: true },
-  { label: 'Kelola akun & Pengguna', href: '#akun' },
-  { label: 'Monitoring Transaksi', href: '#escrow' },
-  { label: 'Bantuan', href: '#sistem' },
-];
 
 export const ticketMetric: AdminMetric = {
   id: 'tiket',

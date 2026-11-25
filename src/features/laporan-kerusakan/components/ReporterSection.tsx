@@ -4,8 +4,8 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { PATHS } from '@/shared/config/paths';
 import type { SessionUser } from '@/shared/stores/auth.store';
 import { Badge } from '@/shared/components/ui/Badge';
-import { FormSection } from '@/features/laporan-kerusakan/components/FormSection';
-import { fieldControl, fieldError, fieldLabel } from '@/features/laporan-kerusakan/components/form-styles';
+import { FormSection } from '@/shared/components/form/FormSection';
+import { fieldControl, fieldError, fieldLabel } from '@/shared/components/form/form-styles';
 import type { LaporanFormValues } from '@/features/laporan-kerusakan/schemas/laporan.schema';
 import type { KosOption } from '@/features/laporan-kerusakan/types/laporan.type';
 

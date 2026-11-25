@@ -6,7 +6,7 @@
 
 ## 2. Alur Pengguna (User Flow)
 1. Pengguna membuka `/kos/:kosId` (dari kartu listing atau tautan langsung).
-2. Sistem memanggil endpoint publik `GET /lihat_detail_kost/{kosId}`.
+2. Sistem memanggil endpoint publik `GET /view-kost-details/{kosId}`.
 3. Selama request berjalan, halaman menampilkan skeleton.
 4. Bila kos ditemukan, halaman menampilkan detail. Bila tidak ada, tampil "Kos tidak ditemukan". Bila request gagal, tampil pesan error + tombol **Coba Lagi** (error juga muncul sebagai toast global).
 5. Pengguna memilih durasi sewa, tanggal check-in, jumlah penghuni, dan mengisi nama + WhatsApp. Rincian pembayaran pertama dihitung otomatis.
@@ -15,7 +15,7 @@
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/lihat_detail_kost/{id}` | Detail satu kos (publik) | Response: `{ success, message, data: DetailKost }`. ID tidak ditemukan dibalas `400` ("gagal melihat data kost"), dan FE menampilkan "Kos tidak ditemukan" |
+| `GET` | `/api/view-kost-details/{id}` | Detail satu kos (publik) | Response: `{ success, message, data: DetailKost }`. ID tidak ditemukan dibalas `400` ("gagal melihat data kost"), dan FE menampilkan "Kos tidak ditemukan" |
 
 Bentuk `DetailKost` (Laravel `DetailkostResource`):
 

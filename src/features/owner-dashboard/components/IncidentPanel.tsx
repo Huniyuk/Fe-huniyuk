@@ -1,21 +1,21 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { PATHS } from '@/shared/config/paths';
 import { Card, CardHeader } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
-import { ConfirmDialog, ResultDialog } from '@/shared/components/feedback/dialogs';
 import { cn } from '@/shared/utils/cn';
-import { getErrorMessage, notifyApiError } from '@/shared/utils/error-handler';
+import { getErrorMessage } from '@/shared/utils/error-handler';
 import { ActionButtons } from '@/features/owner-dashboard/components/ActionButtons';
-import { useUpdateLaporanStatus } from '@/features/owner-dashboard/hooks/useOwnerDashboard';
+import { ReportDialogs } from '@/features/owner-dashboard/components/laporan/ReportDialogs';
 import type { ActionButton, Incident } from '@/features/owner-dashboard/types/owner-dashboard.type';
-
-type DialogState =
-  | { kind: 'confirm-reject'; incident: Incident }
-  | { kind: 'rejected' | 'assigned' | 'completed'; incident: Incident }
-  | null;
+import type { ReportCardData, ReportDialog } from '@/features/owner-dashboard/types/owner-report.type';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 interface IncidentPanelProps {
   incidents: Incident[];
+  reports: ReportCardData[];
   total: number;
   loading: boolean;
   error: unknown;
@@ -23,18 +23,13 @@ interface IncidentPanelProps {
   className?: string;
 }
 
-export function IncidentPanel({ incidents, total, loading, error, onRetry, className }: IncidentPanelProps) {
-  const [dialog, setDialog] = useState<DialogState>(null);
-  const update = useUpdateLaporanStatus();
+export function IncidentPanel({ incidents, reports, total, loading, error, onRetry, className }: IncidentPanelProps) {
+  const [dialog, setDialog] = useState<ReportDialog>(null);
   const pending = incidents.filter((i) => !i.done).length;
 
-  const run = (incident: Incident, status: 'dalam_proses' | 'selesai' | 'ditolak', kind: 'assigned' | 'completed' | 'rejected') =>
-    update.mutate({ id: incident.id, status }, { onSuccess: () => setDialog({ kind, incident }), onError: (e) => { setDialog(null); notifyApiError(e); } });
-
   const handleAction = (incident: Incident, action: ActionButton) => {
-    if (action.intent === 'reject') setDialog({ kind: 'confirm-reject', incident });
-    if (action.intent === 'assign') run(incident, 'dalam_proses', 'assigned');
-    if (action.intent === 'complete') run(incident, 'selesai', 'completed');
+    const report = reports.find((r) => r.id === incident.id);
+    if (report && action.intent) setDialog({ kind: action.intent, report });
   };
 
   let body;
@@ -60,9 +55,9 @@ export function IncidentPanel({ incidents, total, loading, error, onRetry, class
     body = <p className="rounded-xl bg-surface-low p-6 text-center text-sm text-muted">Tidak ada laporan kerusakan.</p>;
   } else {
     body = (
-      <ul className={cn('flex flex-col gap-4', update.isPending && 'pointer-events-none opacity-70')}>
-        {incidents.map((i) => (
-          <li key={i.id} className={cn('flex flex-col gap-3 rounded-xl bg-surface-low p-4', i.done && 'opacity-90')}>
+      <MotionGroup as="ul" className="flex flex-col gap-4">
+        {incidents.map((i, idx) => (
+          <MotionItem as="li" index={idx} key={i.id} className={cn('flex flex-col gap-3 rounded-xl bg-surface-low p-4', i.done && 'opacity-90')}>
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
                 <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', i.iconClass)}>
@@ -85,9 +80,9 @@ export function IncidentPanel({ incidents, total, loading, error, onRetry, class
               {i.actions && <ActionButtons actions={i.actions} onAction={(a) => handleAction(i, a)} />}
               {i.footnote && <span className="text-2xs font-medium tracking-label text-muted">{i.footnote}</span>}
             </div>
-          </li>
+          </MotionItem>
         ))}
-      </ul>
+      </MotionGroup>
     );
   }
 
@@ -109,48 +104,16 @@ export function IncidentPanel({ incidents, total, loading, error, onRetry, class
             <Badge tone="danger" shape="pill" weight="bold" className="py-0.5">
               {pending} Perlu Tindakan
             </Badge>
-            <span className="text-2xs font-bold tracking-label text-muted">Total {total}</span>
+            <Link to={PATHS.ownerReports} className="text-2xs font-bold tracking-label text-brand hover:underline">
+              Lihat Semua ({total})
+            </Link>
           </div>
         }
       />
 
       {body}
 
-      <ConfirmDialog
-        open={dialog?.kind === 'confirm-reject'}
-        onClose={() => setDialog(null)}
-        onConfirm={() => dialog && run(dialog.incident, 'ditolak', 'rejected')}
-        loading={update.isPending}
-        title="Tolak laporan kerusakan ini?"
-        confirmLabel="Tolak"
-        description={
-          <>
-            Laporan <b className="text-slate-700">“{dialog?.incident.title}”</b> dari {dialog?.incident.room} akan ditandai ditolak.
-          </>
-        }
-      />
-      <ResultDialog
-        open={dialog?.kind === 'rejected'}
-        onClose={() => setDialog(null)}
-        variant="deleted"
-        title="Laporan berhasil ditolak!"
-        description="Status laporan sudah diperbarui dan penghuni bisa melihatnya di daftar laporan."
-      />
-      <ResultDialog
-        open={dialog?.kind === 'assigned'}
-        onClose={() => setDialog(null)}
-        variant="processing"
-        title="Laporan sedang diproses"
-        description={`Laporan ${dialog?.incident.room ?? ''} kini berstatus Dalam Proses.`}
-      />
-      <ResultDialog
-        open={dialog?.kind === 'completed'}
-        onClose={() => setDialog(null)}
-        variant="resolved"
-        actionLabel="Selesai"
-        title="Perbaikan ditandai selesai!"
-        description={`Laporan ${dialog?.incident.room ?? ''} sudah berstatus Selesai.`}
-      />
+      <ReportDialogs dialog={dialog} onClose={() => setDialog(null)} />
     </Card>
   );
 }

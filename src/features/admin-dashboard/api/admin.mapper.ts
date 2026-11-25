@@ -2,7 +2,7 @@ import { resolveAssetUrl } from '@/shared/utils/asset-url';
 import type { AdminKosApi } from '@/features/admin-dashboard/types/admin-api.type';
 import type { AdminMetric, PartnerApplication, PartnerStatus, UserBreakdown } from '@/features/admin-dashboard/types/admin-dashboard.type';
 
-const STATUS: Record<string, PartnerStatus> = { terverifikasi: 'terverifikasi', ditolak: 'revisi' };
+const STATUS: Record<string, PartnerStatus> = { terverifikasi: 'terverifikasi', perlu_revisi: 'revisi', ditolak: 'revisi' };
 
 const areaOf = (alamat: string | null) => {
   const parts = (alamat ?? '').split(',').map((p) => p.trim()).filter(Boolean);

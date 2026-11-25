@@ -4,14 +4,18 @@ import { WelcomeBanner } from '@/shared/components/layout/WelcomeBanner';
 import type { HeaderUser } from '@/shared/components/layout/layout.type';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { useLogout } from '@/features/auth';
+import { useRoleNav } from '@/shared/hooks/useRoleNav';
+import { ROLES } from '@/shared/types/role.type';
 import { AdminMetricCards } from '@/features/admin-dashboard/components/AdminMetricCards';
 import { PartnerPanel } from '@/features/admin-dashboard/components/PartnerPanel';
 import { EscrowPanel } from '@/features/admin-dashboard/components/EscrowPanel';
 import { AccountPanel } from '@/features/admin-dashboard/components/AccountPanel';
 import { SystemHealthPanel } from '@/features/admin-dashboard/components/SystemHealthPanel';
-import { adminNav, ticketMetric } from '@/features/admin-dashboard/data/admin-dashboard.mock';
+import { ticketMetric } from '@/features/admin-dashboard/data/admin-dashboard.mock';
 import { buildMetrics } from '@/features/admin-dashboard/api/admin.mapper';
 import { useAdminKos, useUserCounts } from '@/features/admin-dashboard/hooks/useAdminDashboard';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
+import { useUnreadNotifications } from '@/features/notifications/hooks/useNotifications';
 
 const DEMO_ADMIN: HeaderUser = { fullName: 'Satriya kumara R R', firstName: 'Satriya', avatarUrl: '/images/avatar-satriya.png' };
 
@@ -47,6 +51,8 @@ function AdminFooter() {
 export function AdminDashboardView() {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
+  const unread = useUnreadNotifications();
+  const nav = useRoleNav(ROLES.ADMIN);
   const kos = useAdminKos();
   const users = useUserCounts();
   const metrics = buildMetrics(kos.data?.partners ?? null, users.data ?? null, ticketMetric);
@@ -57,7 +63,7 @@ export function AdminDashboardView() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header user={profile} navItems={adminNav} portalLabel="Admin Panel" notificationCount={10} onLogout={() => logout.mutate()} />
+      <Header user={profile} navItems={nav.items} homeHref={nav.homeHref} portalLabel={nav.portalLabel} notificationCount={unread} onLogout={() => logout.mutate()} />
 
       <main className="flex-1 pt-16 xl:pt-20">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:gap-10 lg:px-8 lg:py-6">
@@ -69,12 +75,20 @@ export function AdminDashboardView() {
 
           <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
             <div className="flex min-w-0 flex-col gap-6 xl:col-span-8">
-              <PartnerPanel />
-              <EscrowPanel />
+              <MotionItem index={0}>
+                <PartnerPanel />
+              </MotionItem>
+              <MotionItem index={1}>
+                <EscrowPanel />
+              </MotionItem>
             </div>
             <div className="flex min-w-0 flex-col gap-6 xl:col-span-4">
-              <AccountPanel />
-              <SystemHealthPanel />
+              <MotionItem index={1}>
+                <AccountPanel />
+              </MotionItem>
+              <MotionItem index={2}>
+                <SystemHealthPanel />
+              </MotionItem>
             </div>
           </div>
         </div>

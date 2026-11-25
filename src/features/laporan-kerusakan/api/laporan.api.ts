@@ -13,14 +13,14 @@ const EMPTY_COUNTERS: LaporanCounters = { sedang_diproses: 0, menunggu: 0, seles
 
 export const laporanApi = {
   async list(): Promise<LaporanListResult> {
-    const { data } = await http.get<{ data?: LaporanApi[] | null; counters?: Partial<LaporanCounters> }>('/penghuni/laporan', {
+    const { data } = await http.get<{ data?: LaporanApi[] | null; counters?: Partial<LaporanCounters> }>('/tenant/damage-reports', {
       params: { per_page: 100 },
     });
     return { items: Array.isArray(data.data) ? data.data : [], counters: { ...EMPTY_COUNTERS, ...data.counters } };
   },
 
   async dashboardSummary(): Promise<LaporanListResult> {
-    const { data } = await http.get<{ data?: LaporanApi[] | null; counters?: Partial<LaporanCounters> }>('/penghuni/laporan/dashboard-summary');
+    const { data } = await http.get<{ data?: LaporanApi[] | null; counters?: Partial<LaporanCounters> }>('/tenant/damage-reports/dashboard-summary');
     return { items: Array.isArray(data.data) ? data.data : [], counters: { ...EMPTY_COUNTERS, ...data.counters } };
   },
 
@@ -31,12 +31,12 @@ export const laporanApi = {
       form.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : value);
     }
     for (const file of files) form.append('bukti_files[]', file);
-    const { data } = await http.post<ApiResponse<LaporanApi>>('/penghuni/laporan', form, { timeout: 120_000 });
+    const { data } = await http.post<ApiResponse<LaporanApi>>('/tenant/damage-reports', form, { timeout: 120_000 });
     return data;
   },
 
   async kosOptions(): Promise<KosOption[]> {
-    const { data } = await http.get<ApiResponse<KosListApi[] | null>>('/penghuni/lihat_semua');
+    const { data } = await http.get<ApiResponse<KosListApi[] | null>>('/tenant/view-all');
     const list = Array.isArray(data.data) ? data.data : [];
     return list.map((k) => ({ id: String(k.id), name: k.nama_kost?.trim() || 'Kos Tanpa Nama', address: k.alamat?.trim() || null }));
   },

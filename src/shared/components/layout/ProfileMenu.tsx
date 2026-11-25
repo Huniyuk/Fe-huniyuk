@@ -3,17 +3,19 @@ import { Icon } from '@iconify/react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/shared/utils/cn';
 import { PATHS } from '@/shared/config/paths';
+import type { HeaderUser } from '@/shared/components/layout/layout.type';
 
 const MENU_LINKS = [
   { to: PATHS.profile, label: 'Profil Saya', icon: 'material-symbols:person-outline' },
   { to: PATHS.changePassword, label: 'Ubah Kata Sandi', icon: 'material-symbols:lock-reset' },
   { to: PATHS.notifications, label: 'Notifikasi', icon: 'material-symbols:notifications-outline' },
 ];
-import type { HeaderUser } from '@/shared/components/layout/layout.type';
 
 function Avatar({ user, className }: { user: HeaderUser; className?: string }) {
-  if (user.avatarUrl) {
-    return <img src={user.avatarUrl} alt="" className={cn('rounded-full object-cover', className)} />;
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  if (user.avatarUrl && failedUrl !== user.avatarUrl) {
+    const src = user.avatarUrl;
+    return <img src={src} alt="" onError={() => setFailedUrl(src)} className={cn('rounded-full object-cover', className)} />;
   }
   const initials = (user.fullName || user.firstName || '?')
     .split(/\s+/)

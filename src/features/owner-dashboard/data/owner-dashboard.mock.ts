@@ -1,4 +1,4 @@
-import type { FooterLink, HeaderUser, NavItem } from '@/shared/components/layout/layout.type';
+import type { FooterLink, HeaderUser } from '@/shared/components/layout/layout.type';
 import type { Movement } from '@/features/owner-dashboard/types/owner-dashboard.type';
 
 export const demoOwner: HeaderUser = {
@@ -7,13 +7,6 @@ export const demoOwner: HeaderUser = {
   avatarUrl: '/images/avatar-satriya.png',
   roleBadge: 'Owner',
 };
-
-export const ownerNav: NavItem[] = [
-  { label: 'Properti', href: '#properti', active: true },
-  { label: 'Operasional & Tamu', href: '#operasional' },
-  { label: 'Laporan Kerusakan', href: '#laporan' },
-  { label: 'Reservasi', href: '#properti' },
-];
 
 export const ownerFooterLinks: FooterLink[] = [
   { label: 'Kebijakan Hunian', href: '#' },

@@ -1,46 +1,98 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
+import { getErrorMessage, notifyApiError } from '@/shared/utils/error-handler';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { AppShell } from '@/features/account';
 import { NotificationCard } from '@/features/notifications/components/NotificationCard';
-import { NotificationFilters, type CategoryFilter, type StatusFilter } from '@/features/notifications/components/NotificationFilters';
-import { FILTER_CATEGORIES, GROUP_LABEL, notifications as seed, type NotificationGroup } from '@/features/notifications/data/notifications.data';
+import { NotificationFilters } from '@/features/notifications/components/NotificationFilters';
+import { GROUP_LABEL, GROUP_ORDER } from '@/features/notifications/data/notifications.data';
+import { useDeleteNotification, useMarkAllNotificationsRead, useMarkNotificationRead, useNotificationList } from '@/features/notifications/hooks/useNotifications';
+import type { NotificationFilters as Filters } from '@/features/notifications/types/notification.type';
 
-const GROUPS: NotificationGroup[] = ['today', 'yesterday', 'week'];
+const DEFAULT_FILTERS: Filters = { kategori: 'semua', status: 'semua', rentang: 'semua', search: '' };
+const ghostBtn =
+  'flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-50';
 
 export function NotificationsView() {
-  const [items, setItems] = useState(seed);
-  const [category, setCategory] = useState<CategoryFilter>('all');
-  const [status, setStatus] = useState<StatusFilter>('all');
-  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [searchInput, setSearchInput] = useState('');
+  const list = useNotificationList(filters);
+  const markRead = useMarkNotificationRead();
+  const markAll = useMarkAllNotificationsRead();
+  const remove = useDeleteNotification();
 
   useEffect(() => {
     document.title = 'Pusat Notifikasi | HuniYuk';
   }, []);
 
-  const unread = items.filter((n) => !n.read).length;
+  useEffect(() => {
+    const t = setTimeout(() => setFilters((f) => (f.search === searchInput ? f : { ...f, search: searchInput })), 400);
+    return () => clearTimeout(t);
+  }, [searchInput]);
 
-  const counts = useMemo(() => {
-    const c = { all: items.length } as Record<CategoryFilter, number>;
-    for (const cat of [...FILTER_CATEGORIES, 'security' as const]) c[cat] = items.filter((n) => n.category === cat).length;
-    return c;
-  }, [items]);
+  const items = useMemo(() => (list.data?.pages ?? []).flatMap((p) => p.items), [list.data]);
+  const firstPage = list.data?.pages[0];
+  const unread = firstPage?.unreadTotal ?? 0;
+  const counts = firstPage?.counts ?? { semua: 0 };
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter(
-      (n) =>
-        (category === 'all' || n.category === category) &&
-        (status === 'all' || (status === 'unread' ? !n.read : n.read)) &&
-        (!q || `${n.title} ${n.body} ${n.tag}`.toLowerCase().includes(q)),
+  const onMarkAll = () =>
+    markAll.mutate(undefined, { onSuccess: () => toast.success('Semua notifikasi ditandai sudah dibaca.'), onError: notifyApiError });
+  const onDelete = (id: string) => remove.mutate(id, { onSuccess: () => toast.success('Notifikasi dihapus.'), onError: notifyApiError });
+  const onRead = (id: string) => markRead.mutate(id, { onError: notifyApiError });
+
+  let body: ReactNode;
+  if (list.isPending) {
+    body = (
+      <div role="status" aria-label="Memuat notifikasi" className="flex flex-col gap-3">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="h-36 animate-pulse rounded-3xl bg-surface-mid" />
+        ))}
+      </div>
     );
-  }, [items, category, status, query]);
-
-  const markRead = (id: string) => setItems((list) => list.map((n) => (n.id === id ? { ...n, read: true } : n)));
-  const markAll = () => {
-    setItems((list) => list.map((n) => ({ ...n, read: true })));
-    toast.success('Semua notifikasi ditandai sudah dibaca.');
-  };
+  } else if (list.isError) {
+    body = (
+      <div className="flex flex-col items-center gap-3 rounded-3xl border border-line bg-white p-12 text-center">
+        <Icon icon="material-symbols:cloud-off-outline" className="size-10 text-brand" aria-hidden="true" />
+        <p className="font-semibold text-ink">Gagal memuat notifikasi</p>
+        <p className="text-sm text-body">{getErrorMessage(list.error)}</p>
+        <button type="button" onClick={() => void list.refetch()} className="text-sm font-semibold text-brand hover:underline">
+          Coba Lagi
+        </button>
+      </div>
+    );
+  } else if (items.length === 0) {
+    const filtered = JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS);
+    body = (
+      <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-line bg-white p-12 text-center">
+        <Icon icon="material-symbols:notifications-off-outline" className="size-10 text-muted" aria-hidden="true" />
+        <p className="font-semibold text-ink">{filtered ? 'Tidak ada notifikasi yang cocok' : 'Belum ada notifikasi'}</p>
+        <p className="text-sm text-body">{filtered ? 'Ubah kategori, status, waktu, atau kata kunci pencarian.' : 'Pemberitahuan tagihan, laporan, dan info kos akan muncul di sini.'}</p>
+      </div>
+    );
+  } else {
+    body = GROUP_ORDER.map((g) => {
+      const group = items.filter((n) => n.group === g);
+      if (group.length === 0) return null;
+      const fresh = group.filter((n) => !n.read).length;
+      return (
+        <section key={g} aria-labelledby={`grp-${g}`} className="flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <h2 id={`grp-${g}`} className="text-xs font-bold tracking-[0.1em] text-muted uppercase">
+              {GROUP_LABEL[g]}
+            </h2>
+            {fresh > 0 && <span className="text-xs font-semibold text-brand">{fresh} pesan baru</span>}
+            <span aria-hidden="true" className="h-px flex-1 bg-line/60" />
+          </div>
+          {group.map((n, i) => (
+            <MotionItem key={n.id} index={i % 15}>
+              <NotificationCard item={n} onRead={onRead} onDelete={onDelete} deleting={remove.isPending && remove.variables === n.id} />
+            </MotionItem>
+          ))}
+        </section>
+      );
+    });
+  }
 
   return (
     <AppShell>
@@ -57,59 +109,30 @@ export function NotificationsView() {
               Kelola pemberitahuan seputar tagihan sewa, pengajuan keluhan, info kamar, dan pembaruan sistem kos Anda secara terpusat.
             </p>
           </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={markAll}
-              disabled={unread === 0}
-              className="flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Icon icon="material-symbols:done-all" className="size-4" aria-hidden="true" />
-              Tandai Semua Dibaca
-            </button>
-          </div>
+          <button type="button" onClick={onMarkAll} disabled={unread === 0 || markAll.isPending} className={ghostBtn}>
+            <Icon icon="material-symbols:done-all" className="size-4" aria-hidden="true" />
+            {markAll.isPending ? 'Memproses…' : 'Tandai Semua Dibaca'}
+          </button>
         </header>
 
-        <NotificationFilters category={category} onCategory={setCategory} counts={counts} query={query} onQuery={setQuery} status={status} onStatus={setStatus} />
+        <NotificationFilters
+          filters={filters}
+          onChange={(patch) => setFilters((f) => ({ ...f, ...patch }))}
+          counts={counts}
+          searchInput={searchInput}
+          onSearchInput={setSearchInput}
+        />
 
-        {visible.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-line bg-white p-12 text-center">
-            <Icon icon="material-symbols:notifications-off-outline" className="size-10 text-muted" aria-hidden="true" />
-            <p className="font-semibold text-ink">Tidak ada notifikasi yang cocok</p>
-            <p className="text-sm text-body">Ubah kategori, status, atau kata kunci pencarian.</p>
+        {body}
+
+        {list.hasNextPage && (
+          <div className="flex justify-center pt-2">
+            <button type="button" onClick={() => void list.fetchNextPage()} disabled={list.isFetchingNextPage} className={`${ghostBtn} rounded-full px-6 py-3`}>
+              <Icon icon="material-symbols:history" className="size-4" aria-hidden="true" />
+              {list.isFetchingNextPage ? 'Memuat…' : 'Muat Notifikasi Sebelumnya'}
+            </button>
           </div>
-        ) : (
-          GROUPS.map((g) => {
-            const list = visible.filter((n) => n.group === g);
-            if (list.length === 0) return null;
-            const fresh = list.filter((n) => !n.read).length;
-            return (
-              <section key={g} aria-labelledby={`grp-${g}`} className="flex flex-col gap-3">
-                <div className="flex items-center gap-3">
-                  <h2 id={`grp-${g}`} className="text-xs font-bold tracking-[0.1em] text-muted uppercase">
-                    {GROUP_LABEL[g]}
-                  </h2>
-                  {fresh > 0 && <span className="text-xs font-semibold text-brand">{fresh} pesan baru</span>}
-                  <span aria-hidden="true" className="h-px flex-1 bg-line/60" />
-                </div>
-                {list.map((n) => (
-                  <NotificationCard key={n.id} item={n} onRead={markRead} />
-                ))}
-              </section>
-            );
-          })
         )}
-
-        <div className="flex justify-center pt-2">
-          <button
-            type="button"
-            onClick={() => toast.info('Tidak ada notifikasi lebih lama dari 30 hari terakhir.')}
-            className="flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
-          >
-            <Icon icon="material-symbols:history" className="size-4" aria-hidden="true" />
-            Muat Notifikasi Sebelumnya
-          </button>
-        </div>
       </div>
     </AppShell>
   );

@@ -18,12 +18,12 @@
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/admin/lihat_semua_detail` | Semua kos + detail | `data[]`: `DetailkostResource` (`status_verifikasi`: `pending` / `terverifikasi` / `ditolak`, `catatan_admin`) |
-| `PATCH` | `/api/admin/ubah_kost` | Ubah status verifikasi | Body: `{ kost_id, nama_kost, jumlah_kamar, status_kamar, status_verifikasi, catatan_admin }`. Tiga field pertama wajib menurut `KostRequest` |
+| `GET` | `/api/admin/view-all-details` | Semua kos + detail | `data[]`: `DetailkostResource` (`status_verifikasi`: `pending` / `terverifikasi` / `ditolak`, `catatan_admin`) |
+| `PATCH` | `/api/admin/update-kost` | Ubah status verifikasi | Body: `{ kost_id, nama_kost, jumlah_kamar, status_kamar, status_verifikasi, catatan_admin }`. Tiga field pertama wajib menurut `KostRequest` |
 | `GET` | `/api/admin/users?per_page=1[&role=…]` | Jumlah akun | Dibaca dari `meta.total` (semua, `penghuni_kos`, `owner_kos`, `admin`) |
 | `GET` | `/api/admin/users?search=…&per_page=5` | Pencarian akun | `data[]`: `UserResource` (`name`, `email`, `phone_number`, `role`) |
 
-Endpoint backend yang **tersedia tetapi belum dipakai**: `GET/POST/PUT/DELETE /admin/users/{user}` (CRUD pengguna), `DELETE /admin/hapus_kost/{id}`.
+Endpoint backend yang **tersedia tetapi belum dipakai**: `GET/POST/PUT/DELETE /admin/users/{user}` (CRUD pengguna), `DELETE /admin/delete-kost/{id}`.
 
 ## 4. Komponen & Catatan Teknis
 - **Komponen Utama:** `AdminDashboardView.tsx`, `AdminMetricCards.tsx`, `PartnerPanel.tsx`, `PartnerItem.tsx`, `AccountPanel.tsx`, `EscrowPanel.tsx`, `SystemHealthPanel.tsx`, `AdminPanel.tsx`.
@@ -34,3 +34,33 @@ Endpoint backend yang **tersedia tetapi belum dipakai**: `GET/POST/PUT/DELETE /a
   - Error: pesan + **Coba Lagi**. Gagal verifikasi tampil sebagai toast.
 - **Masih statis (belum ada endpoint):** metrik "Kendala Teknis & Tiket" (`ticketMetric`), panel escrow, kesehatan sistem & tiket, footer.
 - **Catatan:** tab "Ditolak / Perlu Revisi" memetakan `status_verifikasi = ditolak`. Catatan admin diisi otomatis dengan teks standar saat menyetujui atau menolak.
+
+
+## 5. Halaman Verifikasi & Kurasi Properti Kos (`/admin/kos`)
+- **Desain Figma:** `1453:82`. Halaman dibuka dari menu **Manajemen** atau tautan **Buka Halaman Kurasi** di panel kemitraan.
+- **Alur:**
+  1. Tab **Menunggu Kurasi / Semua Kos Terverifikasi / Perlu Revisi / Ditolak**, masing-masing dengan jumlahnya.
+  2. Filter:
+     - Pencarian: nama, alamat, atau pemilik.
+     - Tipe kos: dari `kategori.nama_kategori`.
+     - Status kelayakan: data lengkap / belum lengkap.
+     - Area/kota: segmen terakhir alamat.
+  3. Kolom tabel:
+     - Properti: foto, tipe • kamar, alamat.
+     - Pemilik: `owner.nama` + jumlah listing.
+     - Kelengkapan: foto, alamat, fasilitas, harga, deskripsi.
+     - Status kurasi.
+     - Tombol tinjau.
+  4. Modal **Tinjau & Kurasi Properti** berisi ringkasan kos dan pilihan keputusan:
+     - Pilihan: **Setujui & Publikasikan**, **Minta Revisi**, atau **Tolak Listing**.
+     - Catatan wajib untuk revisi atau tolak.
+  5. **Ekspor Data Listing (CSV)** mengunduh baris pada tab aktif (UTF-8 BOM, aman untuk Excel).
+- **Endpoint:**
+  - `GET /admin/view-all-details`.
+  - `PATCH /admin/update-kost` dengan `status_verifikasi`: `terverifikasi` | `perlu_revisi` | `ditolak`, plus `catatan_admin`.
+  - Kolom `status_verifikasi` di BE berupa string bebas (default `pending`).
+- **Komponen:** `components/kurasi/KosCurationView.tsx`, `CurationToolbar.tsx`, `CurationRow.tsx`, `CurationReviewDialog.tsx`, dan `shared/components/ui/Pagination.tsx`.
+- **Data:** `api/curation.mapper.ts` (`toCurationRows`, `curationCsv`) → `hooks/useKosCuration.ts`. Query key-nya sama dengan panel dashboard (`adminKeys.kos()`).
+- **Batasan backend:**
+  - Dokumen legal (sertifikat/PBB/KTP) belum ada di BE, jadi kolom kelengkapan hanya memeriksa data listing.
+  - `update_kost` jatuh ke `Kost::first()` bila `kost_id` tidak ditemukan.
