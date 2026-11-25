@@ -7,12 +7,13 @@ import type { HeaderUser } from '@/shared/components/layout/layout.type';
 
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { useLogout } from '@/features/auth';
+import { useRoleNav } from '@/shared/hooks/useRoleNav';
+import { ROLES } from '@/shared/types/role.type';
+import { useUnreadNotifications } from '@/features/notifications/hooks/useNotifications';
 
 import {
   demoTenant,
   footerLinks,
-  navItems,
-  notificationCount,
 } from '@/features/tenant-dashboard/data/tenant-dashboard.mock';
 
 import { PATHS } from '@/shared/config/paths';
@@ -25,6 +26,8 @@ import { useComplaints } from '@/features/tenant-complaint/hooks/useComplaints';
 export function TenantComplaintsView() {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
+  const unread = useUnreadNotifications();
+  const nav = useRoleNav(ROLES.USER);
   const { complaints, counts, isPending, isError, error, refetch, isRefetching } = useComplaints();
 
   const profile: HeaderUser = user
@@ -35,17 +38,14 @@ export function TenantComplaintsView() {
       }
     : demoTenant;
 
-  const activeNavItems = navItems.map((item) => ({
-    ...item,
-    active: item.href === PATHS.tenantComplaints,
-  }));
-
   return (
     <div className="flex min-h-screen flex-col">
       <Header
         user={profile}
-        navItems={activeNavItems}
-        notificationCount={notificationCount}
+        navItems={nav.items}
+        homeHref={nav.homeHref}
+        portalLabel={nav.portalLabel}
+        notificationCount={unread}
         onLogout={() => logout.mutate()}
       />
 

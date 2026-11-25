@@ -3,6 +3,8 @@ import { Icon } from '@iconify/react';
 import { PATHS } from '@/shared/config/paths';
 import { Card } from '@/shared/components/ui/Card';
 import { IconBox, type IconBoxTone } from '@/shared/components/ui/IconBox';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const CARDS: { icon: string; tone: IconBoxTone; title: string; body: string; cta: string; to: string }[] = [
   {
@@ -33,21 +35,23 @@ const CARDS: { icon: string; tone: IconBoxTone; title: string; body: string; cta
 
 export function BillingInfoCards() {
   return (
-    <div className="grid gap-5 md:grid-cols-3">
-      {CARDS.map((c) => (
-        <Card key={c.title} className="flex flex-col gap-4 p-6">
-          <div className="flex items-center gap-3">
-            <IconBox icon={c.icon} tone={c.tone} />
-            <h3 className="text-base font-bold text-ink">{c.title}</h3>
-          </div>
-          <p className="flex-1 text-sm leading-6 text-body">{c.body}</p>
-          <Link to={c.to} className="flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
-            {c.cta}
-            <Icon icon="material-symbols:arrow-forward" className="size-4" aria-hidden="true" />
-          </Link>
-        </Card>
+    <MotionGroup className="grid gap-5 md:grid-cols-3">
+      {CARDS.map((c, i) => (
+        <MotionItem key={c.title} index={i} hover className="h-full">
+          <Card className="flex h-full flex-col gap-4 p-6">
+            <div className="flex items-center gap-3">
+              <IconBox icon={c.icon} tone={c.tone} />
+              <h3 className="text-base font-bold text-ink">{c.title}</h3>
+            </div>
+            <p className="flex-1 text-sm leading-6 text-body">{c.body}</p>
+            <Link to={c.to} className="flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+              {c.cta}
+              <Icon icon="material-symbols:arrow-forward" className="size-4" aria-hidden="true" />
+            </Link>
+          </Card>
+        </MotionItem>
       ))}
-    </div>
+    </MotionGroup>
   );
 }
 

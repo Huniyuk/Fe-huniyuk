@@ -1,5 +1,4 @@
-import { PATHS } from '@/shared/config/paths';
-import type { FooterLink, HeaderUser, NavItem } from '@/shared/components/layout/layout.type';
+import type { FooterLink, HeaderUser } from '@/shared/components/layout/layout.type';
 import type { ImportantInfo } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 
 export const demoTenant: HeaderUser = {
@@ -7,15 +6,6 @@ export const demoTenant: HeaderUser = {
   firstName: 'Satriya',
   avatarUrl: '/images/avatar-satriya.png',
 };
-
-export const navItems: NavItem[] = [
-  { label: 'Kamar Saya', href: PATHS.tenant, active: true },
-  { label: 'Tagihan & Pembayaran', href: PATHS.tenantBilling },
-  { label: 'Laporan & Keluhan', href: PATHS.tenantComplaints },
-  { label: 'Bantuan', href: '#informasi' },
-];
-
-export const notificationCount = 10;
 
 export const importantInfo: ImportantInfo = {
   wifi: {

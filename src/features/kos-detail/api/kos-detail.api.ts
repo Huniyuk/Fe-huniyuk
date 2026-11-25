@@ -7,7 +7,7 @@ import type { KosDetail, KosDetailApi } from '@/features/kos-detail/types/kos-de
 export const kosDetailApi = {
   async getById(id: string): Promise<KosDetail | null> {
     try {
-      const { data } = await http.get<ApiResponse<KosDetailApi | null>>(`/lihat_detail_kost/${encodeURIComponent(id)}`);
+      const { data } = await http.get<ApiResponse<KosDetailApi | null>>(`/view-kost-details/${encodeURIComponent(id)}`);
       return data.data ? toKosDetail(data.data) : null;
     } catch (error) {
       const status = getErrorStatus(error);

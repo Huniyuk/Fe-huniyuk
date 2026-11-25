@@ -6,6 +6,8 @@ import { PRICE_RANGES, useKatalog, useKatalogStats } from '@/features/katalog';
 import { SectionHeading } from '@/features/landing/components/SectionHeading';
 import { ListingCard } from '@/features/landing/components/ListingCard';
 import { useLandingFilters } from '@/features/landing/hooks/useLandingFilters';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const PAGE = 6;
 const chip = 'flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-2xs font-semibold text-ink shadow-xs';
@@ -55,11 +57,13 @@ export function ListingSection() {
     );
   } else {
     content = (
-      <div className={cn('grid items-stretch gap-8 transition-opacity md:grid-cols-2 lg:grid-cols-3', isPlaceholderData && 'opacity-60')}>
-        {visible.map((l) => (
-          <ListingCard key={l.id} listing={l} />
+      <MotionGroup className={cn('grid items-stretch gap-8 transition-opacity md:grid-cols-2 lg:grid-cols-3', isPlaceholderData && 'opacity-60')}>
+        {visible.map((l, i) => (
+          <MotionItem key={l.id} index={i % PAGE} hover className="h-full">
+            <ListingCard listing={l} />
+          </MotionItem>
         ))}
-      </div>
+      </MotionGroup>
     );
   }
 

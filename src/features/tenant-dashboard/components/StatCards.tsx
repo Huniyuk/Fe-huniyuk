@@ -6,6 +6,9 @@ import { cn } from '@/shared/utils/cn';
 import { NavAnchor } from '@/shared/components/layout/NavAnchor';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import type { StatFooter as StatFooterData, StatItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
+import { CountUp } from '@/shared/components/motion/CountUp';
 
 function StatFooter({ footer }: { footer: StatFooterData }) {
   switch (footer.type) {
@@ -54,10 +57,10 @@ function StatFooter({ footer }: { footer: StatFooterData }) {
 
 function StatCard({ stat }: { stat: StatItem }) {
   const isAmount = stat.amount !== undefined;
-  const value = isAmount ? formatRupiah(stat.amount ?? 0) : stat.value;
+  const value = isAmount ? <CountUp value={stat.amount ?? 0} format={formatRupiah} /> : stat.value;
 
   return (
-    <Card className="flex flex-col p-4 sm:p-6">
+    <Card className="flex h-full flex-col p-4 sm:p-6">
       <div className="flex flex-wrap-reverse items-end justify-between gap-2">
         <IconBox icon={stat.icon} tone={stat.tone} size="lg" />
         {stat.badge && (
@@ -94,10 +97,12 @@ function StatCard({ stat }: { stat: StatItem }) {
 
 export function StatCards({ stats }: { stats: StatItem[] }) {
   return (
-    <section aria-label="Ringkasan hunian" className="grid grid-cols-1 gap-3 min-[370px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-      {stats.map((stat) => (
-        <StatCard key={stat.id} stat={stat} />
+    <MotionGroup as="section" aria-label="Ringkasan hunian" className="grid grid-cols-1 gap-3 min-[370px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+      {stats.map((stat, i) => (
+        <MotionItem key={stat.id} index={i} hover className="h-full">
+          <StatCard stat={stat} />
+        </MotionItem>
       ))}
-    </section>
+    </MotionGroup>
   );
 }

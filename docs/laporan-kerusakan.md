@@ -9,7 +9,7 @@
 1. Pengguna membuka **Laporan & Keluhan** dari header.
 2. **Bagian 1 (Data Kamar & Penghuni):**
    - Nama & nomor WhatsApp diambil dari sesi login.
-   - Kos dipilih dari daftar `GET /penghuni/lihat_semua`. Pilihan terisi otomatis bila tagihan aktif menyebut kos, atau bila hanya ada satu kos.
+   - Kos dipilih dari daftar `GET /tenant/view-all`. Pilihan terisi otomatis bila tagihan aktif menyebut kos, atau bila hanya ada satu kos.
    - Nomor kamar terisi dari tagihan aktif bila tersedia.
 3. **Bagian 2:** pengguna memilih kategori (8 pilihan sesuai enum backend), mengisi judul, dan deskripsi (20–500 karakter).
 4. **Bagian 3:** pengguna menyeret atau memilih file (maks. 3 foto JPG/PNG + 1 video MP4/MOV, masing-masing ≤ 10MB). Pratinjau tampil dan file bisa dihapus.
@@ -19,13 +19,13 @@
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/penghuni/laporan` | Buat laporan / draf | Multipart: `kost_id`*, `kamar_nomor`, `kategori`*, `judul`*, `deskripsi`*, `kontak_pelapor`, `is_draft` (`1`/`0`), `bukti_files[]`. Response 201: `{ message, data: LaporanKerusakanResource }` |
-| `GET` | `/api/penghuni/lihat_semua` | Pilihan kos | `data: KostResource[]` (`id`, `nama_kost`, `alamat`) |
-| `GET` | `/api/penghuni/tagihan/aktif` | Prefill kos & kamar | Opsional, dipanggil tanpa toast error (`meta.silent`). Lihat [tagihan.md](tagihan.md) |
+| `POST` | `/api/tenant/damage-reports` | Buat laporan / draf | Multipart: `kost_id`*, `kamar_nomor`, `kategori`*, `judul`*, `deskripsi`*, `kontak_pelapor`, `is_draft` (`1`/`0`), `bukti_files[]`. Response 201: `{ message, data: LaporanKerusakanResource }` |
+| `GET` | `/api/tenant/view-all` | Pilihan kos | `data: KostResource[]` (`id`, `nama_kost`, `alamat`) |
+| `GET` | `/api/tenant/invoices/active` | Prefill kos & kamar | Opsional, dipanggil tanpa toast error (`meta.silent`). Lihat [tagihan.md](tagihan.md) |
 
 Nilai `kategori`: `ac_pendingin`, `kelistrikan_lampu`, `pipa_kamar_mandi`, `mebel_furnitur`, `pintu_kunci`, `dinding_plafon`, `kebersihan_area`, `lainnya`.
 
-Endpoint backend lain yang **sudah ada tetapi belum dipakai** FE: `GET /penghuni/laporan` (daftar + `counters` + `meta`), `GET /penghuni/laporan/dashboard-summary`, `GET/PUT/POST/DELETE /penghuni/laporan/{id}`.
+Endpoint backend lain yang **sudah ada tetapi belum dipakai** FE: `GET /tenant/damage-reports` (daftar + `counters` + `meta`), `GET /tenant/damage-reports/dashboard-summary`, `GET/PUT/POST/DELETE /tenant/damage-reports/{id}`.
 
 ## 4. Komponen & Catatan Teknis
 - **Komponen Utama:** `LaporanFormView.tsx` (layout), `ReporterSection.tsx` (Bagian 1), `DamageDetailsSection.tsx` (Bagian 2), `EvidenceUploader.tsx` (Bagian 3), `CategoryPicker.tsx`, `FormSection.tsx`, `form-styles.ts`.
@@ -40,4 +40,4 @@ Endpoint backend lain yang **sudah ada tetapi belum dipakai** FE: `GET /penghuni
   - Batas file mengikuti backend: 10MB, bukan 15MB.
   - Kategori duplikat di desain ("Pipa & Kamar Mandi" ×4) diganti 8 kategori sesuai enum backend.
   - Ditambahkan pilihan kos & nomor kamar karena `kost_id` wajib diisi dan belum ada endpoint "kamar saya".
-- **Daftar laporan** (`/penyewa/laporan`, fitur `tenant-complaint`, UI dari rekan tim) memakai `GET /penghuni/laporan?per_page=100` (`useLaporanList`). Data dipetakan di `tenant-complaint/api/complaint.mapper.ts`: `counters` ke kartu ringkasan, `data[]` ke kartu tiket. Tab, pencarian, dan pagination (10 per halaman) berjalan di sisi klien.
+- **Daftar laporan** (`/penyewa/laporan`, fitur `tenant-complaint`, UI dari rekan tim) memakai `GET /tenant/damage-reports?per_page=100` (`useLaporanList`). Data dipetakan di `tenant-complaint/api/complaint.mapper.ts`: `counters` ke kartu ringkasan, `data[]` ke kartu tiket. Tab, pencarian, dan pagination (10 per halaman) berjalan di sisi klien.

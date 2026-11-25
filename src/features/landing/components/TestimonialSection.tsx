@@ -1,6 +1,8 @@
 import { Icon } from '@iconify/react';
 import { useUlasan } from '@/features/katalog';
 import { SectionHeading } from '@/features/landing/components/SectionHeading';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const MAX_REVIEWS = 6;
 const initials = (name: string) =>
@@ -27,9 +29,9 @@ export function TestimonialSection() {
           description="Ulasan asli dari penghuni kos yang menyewa lewat HuniYuk."
         />
 
-        <ul className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {reviews.map((u) => (
-            <li key={u.id}>
+        <MotionGroup as="ul" className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {reviews.map((u, i) => (
+            <MotionItem as="li" index={i} hover key={u.id}>
               <figure className="flex h-full flex-col overflow-hidden rounded-3xl bg-surface-low drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
                 <div className="flex flex-1 flex-col gap-4 p-8 pb-6">
                   <div className="flex text-brand" role="img" aria-label={`Rating ${u.rating} dari 5`}>
@@ -54,9 +56,9 @@ export function TestimonialSection() {
                   </span>
                 </figcaption>
               </figure>
-            </li>
+            </MotionItem>
           ))}
-        </ul>
+        </MotionGroup>
       </div>
     </section>
   );

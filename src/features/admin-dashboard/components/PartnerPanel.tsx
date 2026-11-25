@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { PATHS } from '@/shared/config/paths';
 import { ConfirmDialog, ResultDialog } from '@/shared/components/feedback/dialogs';
 import { cn } from '@/shared/utils/cn';
 import { getErrorMessage, notifyApiError } from '@/shared/utils/error-handler';
@@ -7,6 +9,7 @@ import { PartnerItem } from '@/features/admin-dashboard/components/PartnerItem';
 import { partnerCounts } from '@/features/admin-dashboard/api/admin.mapper';
 import { useAdminKos, useVerifyKos } from '@/features/admin-dashboard/hooks/useAdminDashboard';
 import type { PartnerApplication, PartnerStatus } from '@/features/admin-dashboard/types/admin-dashboard.type';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
 
 type Filter = 'semua' | PartnerStatus;
 
@@ -62,17 +65,18 @@ export function PartnerPanel() {
     body = <p className="rounded-xl bg-surface-low p-6 text-center text-sm text-muted">Tidak ada kos pada status ini.</p>;
   } else {
     body = (
-      <ul className="flex flex-col gap-3">
-        {visible.map((p) => (
+      <MotionGroup as="ul" className="flex flex-col gap-3">
+        {visible.map((p, i) => (
           <PartnerItem
             key={p.id}
+            index={i}
             p={p}
             busy={verify.isPending}
             onReject={() => setDialog({ kind: 'confirm-reject', partner: p })}
             onApprove={() => decide(p, true)}
           />
         ))}
-      </ul>
+      </MotionGroup>
     );
   }
 
@@ -83,6 +87,11 @@ export function PartnerPanel() {
         icon="material-symbols:verified-user-outline"
         title="Manajemen Kemitraan & Verifikasi Kos"
         subtitle="Periksa kelengkapan data kos sebelum tampil di katalog publik."
+        action={
+          <Link to={PATHS.adminKos} className="text-sm font-semibold text-brand hover:underline">
+            Buka Halaman Kurasi
+          </Link>
+        }
       />
 
       <div role="tablist" aria-label="Filter status kos" className="flex flex-wrap gap-2">

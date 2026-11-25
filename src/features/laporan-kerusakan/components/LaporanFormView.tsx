@@ -7,7 +7,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { ResultDialog } from '@/shared/components/feedback/dialogs';
 import { AppShell } from '@/features/account';
-import { FormSection } from '@/features/laporan-kerusakan/components/FormSection';
+import { FormSection } from '@/shared/components/form/FormSection';
 import { ReporterSection } from '@/features/laporan-kerusakan/components/ReporterSection';
 import { DamageDetailsSection } from '@/features/laporan-kerusakan/components/DamageDetailsSection';
 import { EvidenceUploader } from '@/features/laporan-kerusakan/components/EvidenceUploader';

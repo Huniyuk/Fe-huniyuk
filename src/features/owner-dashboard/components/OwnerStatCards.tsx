@@ -4,6 +4,8 @@ import { IconBox } from '@/shared/components/ui/IconBox';
 import { Badge } from '@/shared/components/ui/Badge';
 import { cn } from '@/shared/utils/cn';
 import type { OwnerStat, OwnerStatFooter } from '@/features/owner-dashboard/types/owner-dashboard.type';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 function StatFooter({ footer }: { footer: OwnerStatFooter }) {
   switch (footer.type) {
@@ -57,7 +59,7 @@ function StatFooter({ footer }: { footer: OwnerStatFooter }) {
 
 function StatCard({ stat }: { stat: OwnerStat }) {
   return (
-    <Card className="flex flex-col rounded-2xl p-4 shadow-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] sm:p-6">
+    <Card className="flex h-full flex-col rounded-2xl p-4 shadow-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] sm:p-6">
       <div className="flex flex-wrap-reverse items-end justify-between gap-2">
         <IconBox icon={stat.icon} tone={stat.tone} size="lg" />
         <Badge tone={stat.badge.tone} dot={stat.badge.dot} shape="md" weight={stat.badge.tone === 'info' ? 'semibold' : 'bold'}>
@@ -81,10 +83,14 @@ function StatCard({ stat }: { stat: OwnerStat }) {
 
 export function OwnerStatCards({ stats, loading = false }: { stats: OwnerStat[]; loading?: boolean }) {
   return (
-    <section id="properti" aria-label="Ringkasan properti" className="grid scroll-mt-24 grid-cols-1 gap-3 min-[370px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+    <MotionGroup as="section" id="properti" aria-label="Ringkasan properti" className="grid scroll-mt-24 grid-cols-1 gap-3 min-[370px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
       {loading
         ? Array.from({ length: 4 }, (_, i) => <div key={i} role="status" aria-label="Memuat ringkasan" className="h-48 animate-pulse rounded-2xl bg-surface-mid" />)
-        : stats.map((s) => <StatCard key={s.id} stat={s} />)}
-    </section>
+        : stats.map((s, i) => (
+            <MotionItem key={s.id} index={i} hover className="h-full">
+              <StatCard stat={s} />
+            </MotionItem>
+          ))}
+    </MotionGroup>
   );
 }

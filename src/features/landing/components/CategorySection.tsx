@@ -5,6 +5,8 @@ import { useKatalogStats } from '@/features/katalog';
 import { ArrowLink, SectionHeading } from '@/features/landing/components/SectionHeading';
 import { CATEGORY_META, DEFAULT_CATEGORY_META } from '@/features/landing/data/landing.data';
 import { useLandingFilters } from '@/features/landing/hooks/useLandingFilters';
+import { MotionGroup } from '@/shared/components/motion/MotionGroup';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const metaFor = (name: string) => CATEGORY_META.find((m) => m.match.test(name)) ?? DEFAULT_CATEGORY_META;
 
@@ -26,18 +28,18 @@ export function CategorySection() {
           action={<ArrowLink href="#rekomendasi">Lihat Semua Kos</ArrowLink>}
         />
 
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <MotionGroup as="ul" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {isPending
             ? Array.from({ length: 3 }, (_, i) => <li key={i} className="h-64 animate-pulse rounded-3xl bg-surface-low" />)
-            : categories.map((c) => {
+            : categories.map((c, i) => {
                 const meta = metaFor(c.name);
                 const accent = meta.accent === 'green' ? 'text-brand-green' : 'text-brand';
                 return (
-                  <li key={c.name}>
+                  <MotionItem as="li" index={i} hover key={c.name}>
                     <button
                       type="button"
                       onClick={() => apply({ tipe: c.name })}
-                      className="group flex h-full w-full flex-col justify-between rounded-3xl bg-surface-low p-6 text-left transition hover:-translate-y-1 hover:shadow-[0_20px_25px_-5px_rgba(0,104,95,0.1)]"
+                      className="group flex h-full w-full flex-col justify-between rounded-3xl bg-surface-low p-6 text-left transition-shadow hover:shadow-[0_20px_25px_-5px_rgba(0,104,95,0.1)]"
                     >
                       <div className="flex flex-col gap-4">
                         <div className="flex items-center justify-between">
@@ -64,10 +66,10 @@ export function CategorySection() {
                         </span>
                       </div>
                     </button>
-                  </li>
+                  </MotionItem>
                 );
               })}
-        </ul>
+        </MotionGroup>
       </div>
     </section>
   );

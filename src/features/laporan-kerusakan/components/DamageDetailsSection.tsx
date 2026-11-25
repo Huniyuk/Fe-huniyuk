@@ -1,8 +1,8 @@
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { cn } from '@/shared/utils/cn';
-import { FormSection } from '@/features/laporan-kerusakan/components/FormSection';
+import { FormSection } from '@/shared/components/form/FormSection';
 import { CategoryPicker } from '@/features/laporan-kerusakan/components/CategoryPicker';
-import { fieldControl, fieldError, fieldLabel } from '@/features/laporan-kerusakan/components/form-styles';
+import { fieldControl, fieldError, fieldLabel } from '@/shared/components/form/form-styles';
 import { DESC_MAX, DESC_MIN, type LaporanFormValues } from '@/features/laporan-kerusakan/schemas/laporan.schema';
 
 export function DamageDetailsSection({ form }: { form: UseFormReturn<LaporanFormValues> }) {

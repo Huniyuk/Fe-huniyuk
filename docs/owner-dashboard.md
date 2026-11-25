@@ -21,11 +21,11 @@
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/owner/laporan?per_page=50` | Laporan kerusakan di kos milik owner | `data[]`: `LaporanKerusakanResource` (termasuk `kost`, `pelapor`, `teknisi`), `meta.total`. Draf tidak ditampilkan |
-| `PATCH` | `/api/owner/laporan/{id}/status` | Ubah status penanganan | Body: `{ status: dalam_proses \| selesai \| ditolak }` (opsional di BE: `prioritas`, `nama_teknisi`, `catatan_penanganan`, `jadwal_perbaikan`, `tanggal_selesai`) |
-| `GET` | `/api/owner/tagihan?per_page=100` | Tagihan sewa di kos milik owner | `data[]`: `TagihanSewaResource` (dipetakan dengan mapper fitur `tagihan`) |
+| `GET` | `/api/owner/damage-reports?per_page=50` | Laporan kerusakan di kos milik owner | `data[]`: `LaporanKerusakanResource` (termasuk `kost`, `pelapor`, `teknisi`), `meta.total`. Draf tidak ditampilkan |
+| `PATCH` | `/api/owner/damage-reports/{id}/status` | Ubah status penanganan | Body: `{ status: dalam_proses \| selesai \| ditolak }` (opsional di BE: `prioritas`, `nama_teknisi`, `catatan_penanganan`, `jadwal_perbaikan`, `tanggal_selesai`) |
+| `GET` | `/api/owner/invoices?per_page=100` | Tagihan sewa di kos milik owner | `data[]`: `TagihanSewaResource` (dipetakan dengan mapper fitur `tagihan`) |
 
-Endpoint backend yang **tersedia tetapi belum dipakai**: `POST /owner/tambah_kost`, `PATCH /owner/ubah_kost`, `DELETE /owner/hapus_kost/{id}`, `POST /owner/tambah_kategori`, `POST /owner/tambah_fasilitas`, `POST /owner/tagihan` (terbitkan tagihan), `GET /owner/tagihan/{id}`.
+Endpoint backend yang **tersedia tetapi belum dipakai** (`POST /owner/add-kost` kini dipakai di [owner-property.md](owner-property.md)): `PATCH /owner/update-kost`, `DELETE /owner/delete-kost/{id}`, `POST /owner/add-category`, `DELETE /owner/delete-category/{id}`, `POST /owner/add-facility`, `POST /owner/invoices` (terbitkan tagihan), `GET /owner/invoices/{id}`.
 
 ## 4. Komponen & Catatan Teknis
 - **Komponen Utama:** `OwnerDashboardView.tsx`, `OwnerStatCards.tsx` (skeleton saat loading), `IncidentPanel.tsx`, `ActionButtons.tsx`, `MovementPanel.tsx`, `BillingNotice.tsx`.
@@ -34,5 +34,39 @@ Endpoint backend yang **tersedia tetapi belum dipakai**: `POST /owner/tambah_kos
   - Loading: skeleton kartu statistik & daftar laporan.
   - Empty: "Tidak ada laporan kerusakan".
   - Error: pesan + **Coba Lagi** di panel laporan. Gagal mengubah status tampil sebagai toast.
-- **Masih statis (belum ada endpoint):** panel check-in/check-out (`movements` di `data/owner-dashboard.mock.ts`) dan angka badge notifikasi.
-- **Catatan backend:** `GET /owner/lihat_semua` & `/owner/lihat_semua_detail` mengembalikan **semua kos** (`Kost::all()`), bukan hanya milik owner. Karena itu kartu statistik tidak memakai data kos (kapasitas/okupansi), melainkan tagihan & laporan yang sudah dibatasi per owner. Setelah BE memfilter berdasarkan `user_id`, statistik kapasitas kamar bisa ditambahkan.
+- **Masih statis (belum ada endpoint):** panel check-in/check-out (`movements` di `data/owner-dashboard.mock.ts`). Halaman penuhnya ada di `/pemilik/check-in` (lihat [owner-checkin.md](owner-checkin.md)).
+- **Catatan backend:** `GET /owner/view-all` & `/owner/view-all_detail` mengembalikan **semua kos** (`Kost::all()`), bukan hanya milik owner. Karena itu kartu statistik tidak memakai data kos (kapasitas/okupansi), melainkan tagihan & laporan yang sudah dibatasi per owner. Setelah BE memfilter berdasarkan `user_id`, statistik kapasitas kamar bisa ditambahkan.
+
+
+## 5. Halaman Manajemen & Penanganan Laporan Kerusakan (`/pemilik/laporan`)
+- **Desain Figma:** `1565:3677` (halaman), `1568:4227` & `1572:4517` (modal tolak / konfirmasi selesai).
+- **Alur:**
+  1. Tab **Semua / Laporan Baru / Sedang Diproses / Selesai / Ditolak**:
+     - Setiap tab menampilkan jumlahnya.
+     - Badge merah muncul bila ada laporan baru.
+  2. Filter lain: pencarian (kamar, penghuni, judul, tiket, kos) dan filter kategori kerusakan.
+  3. Kartu laporan menampilkan:
+     - Nomor kamar, penghuni, dan waktu lapor (`timeAgo`).
+     - Prioritas, status, dan kategori.
+     - Deskripsi atau catatan pengerjaan.
+     - Teknisi dan jadwal, dengan tombol **Hubungi Penghuni** (WhatsApp).
+     - Foto bukti dan ID tiket.
+  4. Aksi `menunggu`:
+     - **Tolak Laporan**: modal alasan (radio, 5 pilihan) + penjelasan wajib (≥10 karakter).
+     - **Tugaskan Teknisi**: modal nama teknisi, jadwal, prioritas, dan catatan.
+     - **Tandai Selesai**: modal keterangan pengerjaan + teknisi bertugas.
+  5. Aksi `dalam_proses`: **Batalkan / Tolak** atau **Selesaikan & Konfirmasi Selesai**.
+  6. **Cetak Rekap Laporan** memakai `window.print()`.
+  7. Panel di dashboard punya tautan **Lihat Semua** ke halaman ini.
+  8. Tombol **Tolak / Tugaskan Tukang / Tandai Selesai** di panel dashboard membuka modal yang sama dengan halaman ini (`ReportDialogs`). Modal tolak (Figma `1572:4518`) berisi:
+     - Alasan dengan keterangan.
+     - Penjelasan dengan penghitung karakter.
+     - Checkbox **Kirim notifikasi via WhatsApp**: membuka `wa.me` ke nomor penghuni dengan pesan berisi alasan penolakan.
+- **Endpoint:** sama seperti panel dashboard (`GET /owner/damage-reports?per_page=100`, `PATCH /owner/damage-reports/{id}/status`). Body PATCH kini juga mengirim `catatan_penanganan`, `nama_teknisi`, `jadwal_perbaikan` (`YYYY-MM-DD HH:mm:ss`), dan `prioritas`.
+- **Komponen:**
+  - `components/laporan/OwnerReportsView.tsx`, `ReportToolbar.tsx`, `ReportCard.tsx`
+  - `ReportDialogs.tsx` (`RejectReportDialog`, `AssignReportDialog`, `CompleteReportDialog`)
+  - `ReportSubject.tsx`, `NoteField.tsx`
+  - Modal memakai `shared/components/feedback/FormDialog.tsx`.
+- **Data:** `api/report.mapper.ts` (`toReportCard`, `REPORT_STATUS`) → `hooks/useOwnerReports.ts`. Filter, hitungan tab, dan paginasi (10/halaman) berjalan di klien. Query key-nya sama dengan panel dashboard, jadi kedua tampilan selalu sinkron.
+- **Catatan backend:** `LaporanKerusakanService::updateStatusPenanganan` memakai `StatusLaporanKerusakan::DIPROSES`, padahal enum yang ada adalah `DALAM_PROSES`. Error ini tertelan `try/catch`, sehingga notifikasi "sedang ditangani" ke penghuni tidak terkirim.

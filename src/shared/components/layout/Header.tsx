@@ -11,24 +11,29 @@ interface HeaderProps {
   user: HeaderUser;
   navItems: NavItem[];
   portalLabel?: string;
+  homeHref?: string;
   notificationCount?: number;
   onLogout?: () => void;
 }
 
-export function Header({ user, navItems, portalLabel = 'Tenant Portal', notificationCount = 0, onLogout }: HeaderProps) {
+export function Header({ user, navItems, portalLabel = 'Tenant Portal', homeHref, notificationCount = 0, onLogout }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 bg-surface/85 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 xl:h-20 xl:px-12">
         <div className="flex items-center gap-8">
-          <Brand subtitle={portalLabel} />
+          <Brand subtitle={portalLabel} to={homeHref} />
           <nav aria-label="Navigasi utama" className="hidden items-center gap-1 xl:flex">
             {navItems.map((item) => (
               <NavAnchor
                 key={item.label}
                 href={item.href}
-                className="rounded-lg px-3.5 py-2 text-sm font-semibold tracking-button text-body transition-colors hover:bg-surface-low hover:text-brand"
+                aria-current={item.active ? 'page' : undefined}
+                className={cn(
+                  'rounded-lg px-3.5 py-2 text-sm font-semibold tracking-button transition-colors hover:bg-surface-low hover:text-brand',
+                  item.active ? 'bg-mint-bright/60 text-on-mint-bright' : 'text-body',
+                )}
               >
                 {item.label}
               </NavAnchor>
