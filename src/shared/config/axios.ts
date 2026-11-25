@@ -7,6 +7,7 @@ export const http = axios.create({
   timeout: 20_000,
   headers: {
     Accept: 'application/json',
+    'ngrok-skip-browser-warning': 'true',
   },
 });
 

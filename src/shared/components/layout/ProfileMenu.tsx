@@ -3,27 +3,33 @@ import { Icon } from '@iconify/react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/shared/utils/cn';
 import { PATHS } from '@/shared/config/paths';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
+import type { HeaderUser } from '@/shared/components/layout/layout.type';
 
 const MENU_LINKS = [
   { to: PATHS.profile, label: 'Profil Saya', icon: 'material-symbols:person-outline' },
   { to: PATHS.changePassword, label: 'Ubah Kata Sandi', icon: 'material-symbols:lock-reset' },
   { to: PATHS.notifications, label: 'Notifikasi', icon: 'material-symbols:notifications-outline' },
 ];
-import type { HeaderUser } from '@/shared/components/layout/layout.type';
 
 function Avatar({ user, className }: { user: HeaderUser; className?: string }) {
-  if (user.avatarUrl) {
-    return <img src={user.avatarUrl} alt="" className={cn('rounded-full object-cover', className)} />;
-  }
   const initials = (user.fullName || user.firstName || '?')
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w.charAt(0).toUpperCase())
     .join('');
+
   return (
-    <span className={cn('flex items-center justify-center rounded-full bg-aqua text-[10px] font-bold text-brand', className)}>
-      {initials}
-    </span>
+    <SafeImage
+      src={user.avatarUrl}
+      alt={user.firstName || 'Foto profil'}
+      className={cn('rounded-full object-cover', className)}
+      fallback={
+        <span className={cn('flex items-center justify-center rounded-full bg-aqua text-[10px] font-bold text-brand', className)}>
+          {initials}
+        </span>
+      }
+    />
   );
 }
 
