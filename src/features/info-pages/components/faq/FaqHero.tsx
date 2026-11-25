@@ -32,7 +32,7 @@ export function FaqHero({ query, onQueryChange }: FaqHeroProps) {
 
         <p className="flex items-center gap-2 rounded-full bg-brand/10 px-4 py-1.5 text-2xs font-bold tracking-[0.05em] text-brand uppercase">
           <Icon icon="material-symbols:support-agent" className="size-4" aria-hidden="true" />
-          Pusat Bantuan &amp; Panduan KosPedia
+          Pusat Bantuan &amp; Panduan HuniYuk
         </p>
 
         <h1 id="faq-title" className="text-[34px] leading-[1.15] font-extrabold tracking-[-0.03em] text-ink sm:text-5xl lg:text-[56px] lg:leading-[64px]">

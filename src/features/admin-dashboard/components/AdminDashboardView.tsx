@@ -26,7 +26,7 @@ function AdminFooter() {
     <footer className="bg-white">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 py-6 text-sm sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body">
-          <span className="font-semibold text-ink">KosPedia Platform Engine</span>
+          <span className="font-semibold text-ink">HuniYuk Platform Engine</span>
           <span aria-hidden="true">•</span>
           <span>v2.8.4-core</span>
           <span aria-hidden="true">•</span>
@@ -41,7 +41,7 @@ function AdminFooter() {
               {l}
             </a>
           ))}
-          <span className="font-medium text-ink">© 2024 PT KosPedia Digital Nusantara</span>
+          <span className="font-medium text-ink">© 2024 PT HuniYuk Digital Nusantara</span>
         </nav>
       </div>
     </footer>

@@ -66,9 +66,9 @@ export function KosDetailFooter() {
             <p className="max-w-[220px] text-sm leading-6 text-body">
               Layanan pelanggan siaga setiap hari 08.00 - 22.00 WIB untuk membantu proses check-in Anda.
             </p>
-            <a href="mailto:support@kospedia.id" className="flex items-center gap-1.5 text-sm text-ink hover:text-brand">
+            <a href="mailto:support@huniyuk.id" className="flex items-center gap-1.5 text-sm text-ink hover:text-brand">
               <Icon icon="material-symbols:support-agent" className="size-4 text-brand-green" aria-hidden="true" />
-              support@kospedia.id
+              support@huniyuk.id
             </a>
             <p className="flex items-center gap-1.5 text-sm text-ink">
               <Icon icon="material-symbols:location-on-outline" className="size-4 text-brand-green" aria-hidden="true" />
@@ -80,7 +80,7 @@ export function KosDetailFooter() {
         <div className="flex flex-col gap-4 text-xs text-body sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-1.5">
             <Icon icon="material-symbols:shield-outline" className="size-4 text-brand-green" aria-hidden="true" />
-            © {new Date().getFullYear()} KosPedia (HuniYuk Indonesia). Hak Cipta Dilindungi Undang-Undang.
+            © {new Date().getFullYear()} HuniYuk Indonesia. Hak Cipta Dilindungi Undang-Undang.
           </p>
           <ul className="flex flex-wrap gap-5">
             {legal.map((label) => (

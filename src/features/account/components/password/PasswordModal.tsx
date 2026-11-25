@@ -4,20 +4,14 @@ import { cn } from '@/shared/utils/cn';
 import { OtpStep } from '@/features/account/components/password/OtpStep';
 import { NewPasswordStep } from '@/features/account/components/password/NewPasswordStep';
 
-type Purpose = 'password' | 'profile';
-
 interface PasswordModalProps {
   open: boolean;
-  purpose: Purpose;
   destination: string;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-const COPY = {
-  password: { title: 'Ubah Kata Sandi', steps: ['Verifikasi OTP', 'Kata Sandi Baru'] },
-  profile: { title: 'Verifikasi Keamanan', steps: ['Verifikasi OTP sebelum mengganti kata sandi'] },
-} as const;
+const STEPS = ['Verifikasi OTP', 'Kata Sandi Baru'] as const;
 
 export function PasswordModal({ open, onClose, ...body }: PasswordModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -44,9 +38,8 @@ export function PasswordModal({ open, onClose, ...body }: PasswordModalProps) {
   );
 }
 
-function ModalBody({ purpose, destination, onClose, onSuccess }: Omit<PasswordModalProps, 'open'>) {
+function ModalBody({ destination, onClose, onSuccess }: Omit<PasswordModalProps, 'open'>) {
   const [step, setStep] = useState<0 | 1>(0);
-  const copy = COPY[purpose];
 
   return (
     <div className="flex flex-col gap-5 p-6 sm:p-8">
@@ -57,10 +50,10 @@ function ModalBody({ purpose, destination, onClose, onSuccess }: Omit<PasswordMo
           </span>
           <div>
             <h2 id="password-modal-title" className="text-lg font-bold text-ink">
-              {copy.title}
+              Ubah Kata Sandi
             </h2>
             <p className="text-xs text-muted">
-              {copy.steps.length > 1 ? `Langkah ${step + 1} dari ${copy.steps.length}: ${copy.steps[step]}` : copy.steps[0]}
+              Langkah {step + 1} dari {STEPS.length}: {STEPS[step]}
             </p>
           </div>
         </div>
@@ -69,20 +62,17 @@ function ModalBody({ purpose, destination, onClose, onSuccess }: Omit<PasswordMo
         </button>
       </div>
 
-      {copy.steps.length > 1 && (
-        <div className="grid grid-cols-2 gap-2" aria-hidden="true">
-          {copy.steps.map((s, i) => (
-            <span key={s} className={cn('h-1.5 rounded-full transition', i <= step ? 'bg-brand' : 'bg-surface-high')} />
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-2 gap-2" aria-hidden="true">
+        {STEPS.map((s, i) => (
+          <span key={s} className={cn('h-1.5 rounded-full transition', i <= step ? 'bg-brand' : 'bg-surface-high')} />
+        ))}
+      </div>
 
       {step === 0 ? (
         <OtpStep
           destination={destination}
           onCancel={onClose}
-          verifyLabel={purpose === 'profile' ? 'Verifikasi & Ganti Sandi' : undefined}
-          onVerified={() => (purpose === 'profile' ? onSuccess() : setStep(1))}
+          onVerified={() => setStep(1)}
         />
       ) : (
         <NewPasswordStep onBack={() => setStep(0)} onDone={onSuccess} onOtpExpired={() => setStep(0)} />

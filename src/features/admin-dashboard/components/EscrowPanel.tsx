@@ -41,7 +41,7 @@ export function EscrowPanel() {
         </div>
         <p className="flex items-center gap-2 text-sm text-body">
           <Icon icon="material-symbols:verified-outline" className="size-4 shrink-0 text-brand" aria-hidden="true" />
-          Aman di Rekening Penampung KosPedia (BCA &amp; Mandiri Custody)
+          Aman di Rekening Penampung HuniYuk (BCA &amp; Mandiri Custody)
         </p>
       </div>
 

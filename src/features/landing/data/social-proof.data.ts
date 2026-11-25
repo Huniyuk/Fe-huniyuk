@@ -2,7 +2,7 @@ import type { FaqItem } from '@/features/landing/types/landing.type';
 
 export const faqs: FaqItem[] = [
   {
-    question: 'Apakah ada biaya tambahan untuk memesan kos di KosPedia?',
+    question: 'Apakah ada biaya tambahan untuk memesan kos di HuniYuk?',
     answer:
       'Tidak. Harga yang tertera adalah tarif resmi dari pemilik kos tanpa markup maupun biaya admin tersembunyi. Kamu hanya membayar sewa sesuai yang tercantum di halaman kos.',
   },
@@ -19,10 +19,10 @@ export const faqs: FaqItem[] = [
   {
     question: 'Bagaimana kebijakan pengembalian dana jika terjadi ketidaksesuaian?',
     answer:
-      'Dana sewa ditahan di escrow resmi KosPedia dan baru diteruskan ke pemilik setelah kamu check-in. Jika kamar berbeda dari deskripsi, kamu berhak atas pengembalian dana 100%.',
+      'Dana sewa ditahan di escrow resmi HuniYuk dan baru diteruskan ke pemilik setelah kamu check-in. Jika kamar berbeda dari deskripsi, kamu berhak atas pengembalian dana 100%.',
   },
   {
-    question: 'Saya pemilik kos, bagaimana cara mendaftarkan properti saya di KosPedia?',
+    question: 'Saya pemilik kos, bagaimana cara mendaftarkan properti saya di HuniYuk?',
     answer:
       'Klik "Pasang Iklan Kos", daftar sebagai Pemilik Kos, lalu lengkapi data properti dan kamar. Tim kami akan menjadwalkan survei verifikasi sebelum iklanmu tayang.',
   },
