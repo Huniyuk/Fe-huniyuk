@@ -70,8 +70,7 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
           {role === ROLES.USER && <TenantProfileForm {...formProps} />}
         </section>
 
-        {role !== ROLES.ADMIN && (
-          <section className="flex flex-col gap-4 rounded-3xl border border-line/50 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <section className="flex flex-col gap-4 rounded-3xl border border-line/50 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="flex items-center gap-3">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand">
                 <Icon icon="material-symbols:shield-lock-outline" className="size-6" aria-hidden="true" />
@@ -85,14 +84,10 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
               <Icon icon="material-symbols:lock-reset" className="size-4" aria-hidden="true" />
               Ubah Kata Sandi
             </Link>
-          </section>
-        )}
+        </section>
       </div>
 
-      <PasswordModal purpose="profile" open={profile.otpOpen} destination={destination} onClose={profile.cancelOtp} onSuccess={profile.onOtpVerified} />
-
       <PasswordModal
-        purpose="password"
         open={passwordOpen}
         destination={destination}
         onClose={() => navigate(PATHS.profile, { replace: true })}

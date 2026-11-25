@@ -43,7 +43,7 @@ export function LoginForm() {
         <AuthTabs />
 
         <AuthHeading title="Selamat Datang Kembali!">
-          Masuk ke akun KosPedia untuk kelola pencarian dan booking kos impianmu dengan cepat.
+          Masuk ke akun HuniYuk untuk kelola pencarian dan booking kos impianmu dengan cepat.
         </AuthHeading>
 
         {(state.registered || state.passwordReset) && (

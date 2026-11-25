@@ -15,7 +15,7 @@ export function AdvantageSection() {
           eyebrowStyle="pill"
           icon="material-symbols:shield-outline"
           eyebrow="Standar Perlindungan Penyewa"
-          title="Kenapa Cari dan Sewa Kos Lebih Tenang di KosPedia?"
+          title="Kenapa Cari dan Sewa Kos Lebih Tenang di HuniYuk?"
           description="Kami menyingkirkan drama kos tidak sesuai foto, biaya siluman, dan penipuan uang muka dengan sistem kurasi berstandar industri."
         />
 

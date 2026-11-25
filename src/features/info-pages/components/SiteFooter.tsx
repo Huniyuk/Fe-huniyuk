@@ -6,7 +6,7 @@ const explore = ['Kos Dekat Kampus', 'Kos Khusus Putri', 'Kos Khusus Putra', 'Ko
 
 const company = [
   { label: 'Tentang HuniYuk', to: PATHS.about },
-  { label: 'Ekosistem KosPedia', to: PATHS.about },
+  { label: 'Ekosistem HuniYuk', to: PATHS.about },
   { label: 'Hubungi Tim Kami', to: PATHS.contact },
   { label: 'Bantuan & Panduan', to: PATHS.faq },
   { label: 'Karir di PropTech', to: PATHS.about },
@@ -28,10 +28,10 @@ export function SiteFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="flex flex-col gap-4 lg:col-span-2">
             <div className="flex items-center gap-2">
-              <img src="/images/kospedia-logo.png" alt="" className="size-8 object-cover" />
+              <img src="/images/huniyuk-logo.png" alt="" className="size-8 object-cover" />
               <span className="flex flex-col">
                 <span className="text-xl leading-5 font-bold tracking-[-0.025em] text-brand">HuniYuk</span>
-                <span className="text-2xs font-semibold tracking-eyebrow text-muted uppercase">KosPedia Network</span>
+                <span className="text-2xs font-semibold tracking-eyebrow text-muted uppercase">HuniYuk Network</span>
               </span>
             </div>
             <p className="max-w-[388px] text-sm text-body">
@@ -41,11 +41,11 @@ export function SiteFooter() {
             <ul className="flex flex-col gap-2 text-sm text-body">
               <li className="flex items-start gap-2">
                 <Icon icon="material-symbols:location-on-outline" className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-                Gedung KosPedia Tower Lt. 8, Jl. TB Simatupang No. 18, Jakarta Selatan 12430
+                Gedung HuniYuk Tower Lt. 8, Jl. TB Simatupang No. 18, Jakarta Selatan 12430
               </li>
               <li className="flex items-center gap-2">
                 <Icon icon="material-symbols:mail-outline" className="size-4 shrink-0 text-brand" aria-hidden="true" />
-                halo@huniyuk.id / kontak@kospedia.id
+                halo@huniyuk.id / kontak@huniyuk.id
               </li>
               <li className="flex items-center gap-2">
                 <Icon icon="material-symbols:call-outline" className="size-4 shrink-0 text-brand" aria-hidden="true" />
@@ -96,7 +96,7 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-slate-200/60 pt-6 text-sm text-muted lg:flex-row lg:items-center lg:justify-between">
-          <p>© 2025 HuniYuk Indonesia • Terhubung dengan Jaringan KosPedia. Seluruh hak cipta dilindungi.</p>
+          <p>© 2025 HuniYuk Indonesia. Seluruh hak cipta dilindungi.</p>
           <nav aria-label="Tautan legal" className="flex flex-wrap gap-x-6 gap-y-2">
             <a href="#" className="hover:text-brand">Syarat &amp; Ketentuan</a>
             <a href="#" className="hover:text-brand">Kebijakan Privasi</a>

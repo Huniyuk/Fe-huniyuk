@@ -12,11 +12,11 @@
 2. Form per role:
    - **User:** nama, HP, email, bank, nomor rekening.
    - **Owner:** field User + nama usaha & nama pemilik rekening.
-   - **Admin:** nama, HP, email + ganti sandi opsional (min 16 karakter) & toggle 2FA.
+   - **Admin:** nama, HP, email & toggle 2FA.
 3. Pengguna boleh mengganti foto, lalu menekan **Simpan**.
 4. Sistem memanggil `PUT /auth/profile` tanpa OTP. Bila ada foto, request dikirim sebagai multipart lewat `POST`.
 5. Data sesi di store langsung diperbarui, lalu `GET /auth/me` di-refresh. Dialog "tersimpan" tampil.
-6. Khusus admin yang mengisi sandi baru: setelah profil tersimpan, modal OTP tampil. Setelah OTP lolos, ganti sandi dijalankan otomatis.
+6. Simpan profil **tidak pernah** meminta OTP untuk semua role, termasuk admin. OTP hanya dipakai saat ganti kata sandi (kartu **Kata Sandi & Keamanan**, tampil untuk semua role) dan reset kata sandi.
 
 **Ubah kata sandi (`/profil/ubah-sandi`)**: modal 2 langkah.
 1. **Verifikasi OTP:** `POST /auth/otp/send` mengirim kode ke email, lalu pengguna mengisi kode, lalu `POST /auth/otp/verify`.
@@ -33,7 +33,7 @@
 
 ## 4. Komponen & Catatan Teknis
 - **Komponen Utama:** `ProfileView.tsx`, `AppShell.tsx`, `profile/ProfileHeaderCard.tsx`, `profile/TenantProfileForm.tsx`, `profile/OwnerProfileForm.tsx`, `profile/AdminProfileForm.tsx`, `password/PasswordModal.tsx`, `password/OtpStep.tsx` (+ `OtpNotice.tsx`, `OtpDigits.tsx`), `password/NewPasswordStep.tsx`.
-- **Hooks:** `useAccountMutations.ts` (`useUpdateProfile`, `useSendSecurityOtp`, `useVerifySecurityOtp`, `useChangePassword`), `useProfileSave.ts` (mengatur simpan profil, modal OTP, dan retry ganti sandi).
+- **Hooks:** `useAccountMutations.ts` (`useUpdateProfile`, `useSendSecurityOtp`, `useVerifySecurityOtp`, `useChangePassword`), `useProfileSave.ts` (simpan profil + perbarui sesi).
 - **Skema:** `profile.schema.ts` (`tenantProfileSchema`, `ownerProfileSchema`, `adminProfileSchema`, `newPasswordSchema`). Selain nama & email, field profil boleh kosong.
 - **Cooldown OTP:** `utils/otp-cooldown.ts` disimpan di level modul. Membuka-tutup modal tidak meminta kode baru, dan waktu tunggu dibaca dari header `Retry-After` (default 60 detik).
 - **Penanganan State:**

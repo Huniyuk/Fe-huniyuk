@@ -43,7 +43,7 @@ export const advantages: Advantage[] = [
   {
     title: 'Transaksi Aman & Terlindungi',
     description:
-      'Dana sewa ditampung dalam escrow resmi KosPedia dan baru diteruskan ke pemilik setelah kamu check-in sukses. Garansi 100% uang kembali jika kamar berbeda dari deskripsi.',
+      'Dana sewa ditampung dalam escrow resmi HuniYuk dan baru diteruskan ke pemilik setelah kamu check-in sukses. Garansi 100% uang kembali jika kamar berbeda dari deskripsi.',
     icon: 'material-symbols:lock-reset',
     badge: 'Garansi Escrow & CS 24/7',
     accent: 'sage',

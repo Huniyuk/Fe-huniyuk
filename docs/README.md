@@ -47,3 +47,6 @@ Aturan pakai:
 - Seluruh navbar portal (penyewa, pemilik, admin) bersumber dari satu tempat: `src/shared/config/role-nav.ts`.
 - Hook `src/shared/hooks/useRoleNav.ts` menandai menu aktif berdasarkan path dan hash.
 - Logo header membawa pengguna kembali ke dashboard sesuai role (`homeHref`).
+
+## Audit
+- [audit-2026-11-25.md](audit-2026-11-25.md): status slicing per frame Figma, ketidakcocokan desain, miss fungsional, dan keterbatasan backend.

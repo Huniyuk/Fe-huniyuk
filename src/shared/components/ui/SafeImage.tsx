@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 
 interface SafeImageProps extends Omit<ComponentProps<'img'>, 'src'> {
   src?: string | null;
@@ -11,7 +11,6 @@ function resolveImageUrl(url: string): string {
   try {
     const parsed = new URL(url, window.location.origin);
 
-    // Jika URL gambar memakai ngrok lama sementara API aktif di server/ngrok lain, samakan origin-nya
     if (parsed.hostname.includes('ngrok') && apiBase) {
       const targetOrigin = new URL(apiBase).origin;
       parsed.protocol = new URL(targetOrigin).protocol;
@@ -29,13 +28,9 @@ function resolveImageUrl(url: string): string {
 }
 
 export function SafeImage({ src, fallback = null, alt = '', ...props }: SafeImageProps) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
-
-  if (!src || failed) return <>{fallback}</>;
+  if (!src || failedSrc === src) return <>{fallback}</>;
 
   const finalSrc = resolveImageUrl(src);
 
@@ -45,7 +40,7 @@ export function SafeImage({ src, fallback = null, alt = '', ...props }: SafeImag
       alt={alt}
       onError={() => {
         console.warn('[SafeImage] Gagal memuat gambar:', finalSrc);
-        setFailed(true);
+        setFailedSrc(src);
       }}
       {...props}
     />

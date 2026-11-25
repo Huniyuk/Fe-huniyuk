@@ -2,7 +2,7 @@ import { Icon } from '@iconify/react';
 
 const contacts = [
   { icon: 'material-symbols:location-on-outline', label: 'Jl. Sudirman No. 45, Jakarta Selatan', href: undefined },
-  { icon: 'material-symbols:mail-outline', label: 'halo@kospedia.id', href: 'mailto:halo@kospedia.id' },
+  { icon: 'material-symbols:mail-outline', label: 'halo@huniyuk.id', href: 'mailto:halo@huniyuk.id' },
   { icon: 'material-symbols:chat-outline', label: '+62 838-5498-5505', href: 'https://wa.me/6283854985505' },
 ];
 
@@ -23,8 +23,8 @@ export function LandingFooter() {
       <div className="mx-auto grid max-w-[1200px] gap-10 px-4 pb-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-0">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
-            <img src="/images/kospedia-logo.png" alt="" className="size-8 object-cover" />
-            <span className="text-2xl leading-8 font-semibold tracking-[-0.025em] text-brand">KosPedia</span>
+            <img src="/images/huniyuk-logo.png" alt="" className="size-8 object-cover" />
+            <span className="text-2xl leading-8 font-semibold tracking-[-0.025em] text-brand">HuniYuk</span>
           </div>
           <p className="text-sm leading-[23px] text-body">Solusi cari kos nyaman, aman, dan tanpa ribet di seluruh kota Indonesia.</p>
           <p className="flex items-center gap-2 text-2xs font-semibold tracking-[0.05em] text-brand-green uppercase">
@@ -97,7 +97,7 @@ export function LandingFooter() {
 
       <div className="bg-surface-high px-6 py-4">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-body">© 2025 KosPedia Indonesia. Hak Cipta Dilindungi.</p>
+          <p className="text-sm text-body">© 2025 HuniYuk Indonesia. Hak Cipta Dilindungi.</p>
           <p className="flex items-center gap-1 text-2xs font-medium tracking-label text-body">
             <Icon icon="material-symbols:bolt" className="size-4 text-brand" aria-hidden="true" />
             Dirancang untuk Kemudahan Pencarian Kos

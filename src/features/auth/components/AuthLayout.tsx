@@ -7,7 +7,7 @@ import { AuthHero } from '@/features/auth/components/AuthHero';
 function AuthLogo({ className }: { className?: string }) {
   return (
     <Link to={PATHS.home} className={cn('flex items-center gap-2', className)} aria-label="HuniYuk — Beranda">
-      <img src="/images/kospedia-logo.png" alt="" className="size-8 object-cover" />
+      <img src="/images/huniyuk-logo.png" alt="" className="size-8 object-cover" />
       <span className="text-2xl leading-8 font-extrabold tracking-[-0.025em] text-black">
         Huni<span className="text-teal-600">Yuk</span>
       </span>

@@ -176,7 +176,7 @@ export function BookingCard({ pricing, owner, kosName }: BookingCardProps) {
           </li>
           <li className="flex items-start gap-2 text-body">
             <Icon icon="material-symbols:lock-outline" className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
-            Pembayaran aman via Rekening Bersama KosPedia Escrow
+            Pembayaran aman via Rekening Bersama HuniYuk Escrow
           </li>
         </ul>
       </form>

@@ -16,7 +16,7 @@ export function AboutHero() {
         </nav>
 
         <p className="w-fit rounded-full bg-brand/10 px-3 py-1 text-2xs font-bold tracking-[0.05em] text-brand uppercase">
-          Tentang HuniYuk / KosPedia
+          Tentang HuniYuk
         </p>
 
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">

@@ -14,7 +14,7 @@ export function AdminProfileForm({ initial, onSubmit, onCancel, saving }: Profil
     formState: { errors, isSubmitting },
   } = useForm<AdminProfileValues>({
     resolver: zodResolver(adminProfileSchema),
-    values: { name: initial.name, email: initial.email, phone: initial.phone, currentPassword: '', newPassword: '', twoFactor: true },
+    values: { name: initial.name, email: initial.email, phone: initial.phone, twoFactor: true },
     resetOptions: { keepDirtyValues: true },
   });
 
@@ -35,18 +35,6 @@ export function AdminProfileForm({ initial, onSubmit, onCancel, saving }: Profil
           </Field>
           <Field id="phone" label="Nomor HP / Hotline" error={errors.phone?.message}>
             <input id="phone" type="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} className={inputClass} {...register('phone')} />
-          </Field>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-4 border-t border-line/60 pt-6">
-        <SectionHeading icon="material-symbols:lock-reset" title="Ganti Kata Sandi" description="Kosongkan bila tidak ingin mengganti kata sandi." />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field id="currentPassword" label="Password Saat Ini" error={errors.currentPassword?.message}>
-            <input id="currentPassword" type="password" autoComplete="current-password" placeholder="••••••••••••" aria-invalid={Boolean(errors.currentPassword)} className={inputClass} {...register('currentPassword')} />
-          </Field>
-          <Field id="newPassword" label="Password Baru" error={errors.newPassword?.message}>
-            <input id="newPassword" type="password" autoComplete="new-password" placeholder="Minimal 16 karakter" aria-invalid={Boolean(errors.newPassword)} className={inputClass} {...register('newPassword')} />
           </Field>
         </div>
       </div>

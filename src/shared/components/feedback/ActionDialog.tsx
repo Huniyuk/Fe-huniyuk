@@ -46,9 +46,13 @@ export function ActionDialog({ open, onClose, illustration, title, description, 
           <Icon icon="material-symbols:close" className="size-4" aria-hidden="true" />
         </button>
 
-        <div className="flex h-[146px] items-start justify-center pb-4">
-          {illustration && <img src={illustration} alt="" className="size-[130px]" />}
-        </div>
+        {illustration ? (
+          <div className="flex h-[146px] items-start justify-center pb-4">
+            <img src={illustration} alt="" className="size-[130px]" />
+          </div>
+        ) : (
+          <div className="h-6" aria-hidden="true" />
+        )}
         <h2 id="action-dialog-title" className="pb-1 text-lg leading-7 font-bold text-slate-900">
           {title}
         </h2>

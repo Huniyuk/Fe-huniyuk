@@ -26,18 +26,10 @@ export const ownerProfileSchema = z.object({
 });
 export type OwnerProfileValues = z.infer<typeof ownerProfileSchema>;
 
-export const adminProfileSchema = z
-  .object({
-    ...base,
-    currentPassword: z.string(),
-    newPassword: z.string(),
-    twoFactor: z.boolean(),
-  })
-  .superRefine((d, ctx) => {
-    if (!d.currentPassword && !d.newPassword) return;
-    if (!d.currentPassword) ctx.addIssue({ code: 'custom', path: ['currentPassword'], message: 'Masukkan password saat ini.' });
-    if (d.newPassword.length < 16) ctx.addIssue({ code: 'custom', path: ['newPassword'], message: 'Password admin minimal 16 karakter.' });
-  });
+export const adminProfileSchema = z.object({
+  ...base,
+  twoFactor: z.boolean(),
+});
 export type AdminProfileValues = z.infer<typeof adminProfileSchema>;
 
 export const newPasswordSchema = z

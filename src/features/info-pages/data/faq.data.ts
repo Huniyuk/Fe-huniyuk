@@ -9,7 +9,7 @@ export const popularKeywords = ['Booking Kos Baru', 'Jaminan Uang Kembali', 'Lap
 export const faqEntries: FaqEntry[] = [
   {
     category: 'Pemesanan & Sewa',
-    question: 'Bagaimana cara memesan kamar kos melalui HuniYuk / KosPedia?',
+    question: 'Bagaimana cara memesan kamar kos melalui HuniYuk?',
     answer:
       'Cari kos lewat kolom pencarian, buka detail kamar, lalu klik "Booking". Isi tanggal mulai sewa, pilih metode pembayaran, dan selesaikan pembayaran ke rekening escrow. Booking terkonfirmasi otomatis begitu pembayaran terverifikasi.',
   },
@@ -49,7 +49,7 @@ export const faqEntries: FaqEntry[] = [
   },
   {
     category: 'Kemitraan Juragan Kos',
-    question: 'Bagaimana prosedur mendaftarkan properti kos saya ke KosPedia & jadwal pencairan dana?',
+    question: 'Bagaimana prosedur mendaftarkan properti kos saya ke HuniYuk & jadwal pencairan dana?',
     answer:
       'Daftar sebagai Pemilik Kos, lengkapi data properti dan dokumen legalitas, lalu tim kami menjadwalkan survei verifikasi. Dana sewa dicairkan ke rekening pemilik H+1 setelah penyewa check-in.',
   },
