@@ -3,15 +3,44 @@ import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { PATHS } from '@/shared/config/paths';
+import { ROLES } from '@/shared/types/role.type';
+import { useAuthStore } from '@/shared/stores/auth.store';
 import { NavAnchor } from '@/shared/components/layout/NavAnchor';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
 import type { NavLink } from '@/features/landing/types/landing.type';
 
 const pill = 'rounded-full px-4 py-2 text-sm font-semibold tracking-button transition-colors';
 
+const ROLE_CONFIG: Record<string, { label: string; path: string }> = {
+  [ROLES.USER]: { label: 'Penghuni', path: PATHS.tenant },
+  [ROLES.OWNER]: { label: 'Owner', path: PATHS.owner },
+  [ROLES.ADMIN]: { label: 'Admin', path: PATHS.admin },
+};
+
 export function LandingHeader({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
-  const isActive = (l: NavLink) => pathname === l.href;
+  const { pathname, hash } = useLocation();
+  const user = useAuthStore((s) => s.user);
+  const token = useAuthStore((s) => s.token);
+
+  const isLoggedIn = Boolean(token || user);
+  const roleNav = user?.role ? ROLE_CONFIG[user.role] : undefined;
+
+  const ctaLabel = isLoggedIn ? (roleNav?.label ?? 'Dashboard') : 'Masuk / Daftar';
+  const ctaPath = isLoggedIn ? (roleNav?.path ?? PATHS.tenant) : PATHS.login;
+
+  const isActive = (l: NavLink) => {
+    if (l.href.includes('#')) {
+      const targetHash = l.href.slice(l.href.indexOf('#'));
+      const targetPath = l.href.split('#')[0] || '/';
+      return pathname === targetPath && hash === targetHash;
+    }
+    if (l.href === '/') {
+      const hasActiveHash = links.some((item) => item.href.includes('#') && item.href.endsWith(hash) && hash !== '');
+      return pathname === '/' && !hasActiveHash;
+    }
+    return pathname === l.href || pathname.startsWith(`${l.href}/`);
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-surface/85 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
@@ -39,13 +68,22 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
             Pasang Iklan Kos
           </a>
           <Link
-            to={PATHS.login}
+            to={ctaPath}
             className={cn(pill, 'hidden bg-brand px-5 py-2.5 text-white shadow-[0_4px_7px_rgba(0,104,95,0.2)] hover:brightness-110 sm:inline-flex')}
           >
-            Masuk / Daftar
+            {ctaLabel}
           </Link>
-          <Link to={PATHS.login} aria-label="Akun" className="flex size-8 items-center justify-center rounded-full bg-brand text-white">
-            <Icon icon="material-symbols:person" className="size-4" aria-hidden="true" />
+          <Link
+            to={ctaPath}
+            aria-label="Akun"
+            className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-brand text-white"
+          >
+            <SafeImage
+              src={user?.avatarUrl}
+              alt={user?.name || 'Akun'}
+              className="size-full object-cover"
+              fallback={<Icon icon="material-symbols:person" className="size-4" aria-hidden="true" />}
+            />
           </Link>
           <button
             type="button"
@@ -77,8 +115,8 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
           <a href="#" className={cn(pill, 'bg-aqua/20 text-center text-brand')}>
             Pasang Iklan Kos
           </a>
-          <Link to={PATHS.login} className={cn(pill, 'bg-brand text-center text-white')}>
-            Masuk / Daftar
+          <Link to={ctaPath} className={cn(pill, 'bg-brand text-center text-white')}>
+            {ctaLabel}
           </Link>
         </div>
       </div>

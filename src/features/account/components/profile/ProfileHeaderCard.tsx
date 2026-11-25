@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/cn';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
 import type { ProfileSummary } from '@/features/account/data/profile.data';
 
 const BADGE_TONE = {
@@ -52,7 +53,12 @@ export function ProfileHeaderCard({ name, email, avatarUrl, summary, onFileChang
     <div className="flex flex-col gap-5 border-b border-line/60 pb-6 sm:flex-row sm:items-center">
       <div className="relative w-fit shrink-0">
         <div className="flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-brand/10 shadow-[0_10px_20px_-8px_rgba(0,104,95,0.35)] sm:size-28">
-          {photo ? <img src={photo} alt={`Foto profil ${name}`} className="size-full object-cover" /> : <span className="text-3xl font-extrabold text-brand">{initials}</span>}
+          <SafeImage
+            src={photo}
+            alt={`Foto profil ${name}`}
+            className="size-full object-cover"
+            fallback={<span className="text-3xl font-extrabold text-brand">{initials}</span>}
+          />
         </div>
         <button
           type="button"

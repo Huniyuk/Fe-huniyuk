@@ -3,6 +3,7 @@ import { Icon } from '@iconify/react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/shared/utils/cn';
 import { PATHS } from '@/shared/config/paths';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
 import type { HeaderUser } from '@/shared/components/layout/layout.type';
 
 const MENU_LINKS = [
@@ -12,20 +13,23 @@ const MENU_LINKS = [
 ];
 
 function Avatar({ user, className }: { user: HeaderUser; className?: string }) {
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  if (user.avatarUrl && failedUrl !== user.avatarUrl) {
-    const src = user.avatarUrl;
-    return <img src={src} alt="" onError={() => setFailedUrl(src)} className={cn('rounded-full object-cover', className)} />;
-  }
   const initials = (user.fullName || user.firstName || '?')
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w.charAt(0).toUpperCase())
     .join('');
+
   return (
-    <span className={cn('flex items-center justify-center rounded-full bg-aqua text-[10px] font-bold text-brand', className)}>
-      {initials}
-    </span>
+    <SafeImage
+      src={user.avatarUrl}
+      alt={user.firstName || 'Foto profil'}
+      className={cn('rounded-full object-cover', className)}
+      fallback={
+        <span className={cn('flex items-center justify-center rounded-full bg-aqua text-[10px] font-bold text-brand', className)}>
+          {initials}
+        </span>
+      }
+    />
   );
 }
 
