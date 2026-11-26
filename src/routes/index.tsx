@@ -40,6 +40,8 @@ const AdminDashboardPage = lazy(() =>
   import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
 );
 const AdminKosPage = lazy(() => import('@/pages/admin/AdminKosPage').then((m) => ({ default: m.AdminKosPage })));
+const AdminKosDetailPage = lazy(() => import('@/pages/admin/AdminKosPage').then((m) => ({ default: m.AdminKosDetailPage })));
+const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })));
 const AboutPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.ContactPage })));
 const FaqPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.FaqPage })));
@@ -61,12 +63,12 @@ export function AppRoutes() {
           <Route path={PATHS.contact} element={<ContactPage />} />
           <Route path={PATHS.faq} element={<FaqPage />} />
           <Route path={PATHS.kosDetail} element={<KosDetailPage />} />
-  
+
           <Route path={PATHS.login} element={<GuestOnly><LoginPage /></GuestOnly>} />
           <Route path={PATHS.register} element={<GuestOnly><RegisterPage /></GuestOnly>} />
           <Route path={PATHS.forgotPassword} element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
           <Route path={PATHS.verifyEmail} element={<GuestOnly><VerifyEmailPage /></GuestOnly>} />
-  
+
           <Route path={PATHS.tenant} element={<RequireAuth roles={[ROLES.USER]}><TenantDashboardPage /></RequireAuth>} />
           <Route path={PATHS.tenantBilling} element={<RequireAuth roles={[ROLES.USER]}><TenantBillingPage /></RequireAuth>} />
           <Route path={PATHS.tenantBillingHistory} element={<RequireAuth roles={[ROLES.USER]}><TenantPaymentHistoryPage /></RequireAuth>} />
@@ -80,11 +82,13 @@ export function AppRoutes() {
           <Route path={PATHS.ownerCheckin} element={<RequireAuth roles={[ROLES.OWNER]}><OwnerCheckinPage /></RequireAuth>} />
           <Route path={PATHS.admin} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminDashboardPage /></RequireAuth>} />
           <Route path={PATHS.adminKos} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminKosPage /></RequireAuth>} />
-  
+          <Route path={PATHS.adminKosDetail} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminKosDetailPage /></RequireAuth>} />
+          <Route path={PATHS.adminUsers} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminUsersPage /></RequireAuth>} />
+
           <Route path={PATHS.profile} element={<RequireAuth roles={ALL_ROLES}><ProfilePage /></RequireAuth>} />
           <Route path={PATHS.changePassword} element={<RequireAuth roles={ALL_ROLES}><ChangePasswordPage /></RequireAuth>} />
           <Route path={PATHS.notifications} element={<RequireAuth roles={ALL_ROLES}><NotificationsPage /></RequireAuth>} />
-  
+
           <Route path="*" element={<Navigate to={PATHS.home} replace />} />
         </Routes>
       </PageFade>

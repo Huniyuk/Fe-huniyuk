@@ -13,6 +13,15 @@ export type Complaint = {
   metaText: string;
   buttonLabel: string;
   isPrimaryButton?: boolean;
+  roomLabel?: string;
+  rejectionReason?: string;
+  managerNote?: string;
+  technicianName?: string;
+  completedAtText?: string;
+  proofPhotoUrl?: string | null;
+  proofFileName?: string;
+  proofFileMeta?: string;
+  workNote?: string;
 };
 
 export type ComplaintCounts = {

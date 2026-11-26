@@ -17,6 +17,8 @@ export const PATHS = {
   ownerCheckin: '/pemilik/check-in',
   admin: '/admin',
   adminKos: '/admin/kos',
+  adminKosDetail: '/admin/kos/:kosId',
+  adminUsers: '/admin/users',
   about: '/tentang',
   contact: '/kontak',
   faq: '/faq',
@@ -29,3 +31,5 @@ export const PATHS = {
 export const roomDetailPath = (roomId: string) => PATHS.ownerRoomDetail.replace(':roomId', encodeURIComponent(roomId));
 
 export const kosDetailPath = (kosId: string) => PATHS.kosDetail.replace(':kosId', encodeURIComponent(kosId));
+
+export const adminKosDetailPath = (kosId: string) => PATHS.adminKosDetail.replace(':kosId', encodeURIComponent(kosId));

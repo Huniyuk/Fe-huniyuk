@@ -2,7 +2,12 @@ import { Icon } from '@iconify/react';
 import { Card } from '@/shared/components/ui/Card';
 import type { Complaint } from '@/features/tenant-complaint/types/complaint.type';
 
-export function ComplaintCard({ complaint }: { complaint: Complaint }) {
+interface ComplaintCardProps {
+  complaint: Complaint;
+  onSelect?: (complaint: Complaint) => void;
+}
+
+export function ComplaintCard({ complaint, onSelect }: ComplaintCardProps) {
   return (
     <Card className="flex flex-col justify-between gap-4 rounded-2xl px-6 py-5 sm:flex-row sm:items-center">
       <div className="min-w-0 space-y-2">
@@ -99,6 +104,7 @@ export function ComplaintCard({ complaint }: { complaint: Complaint }) {
       <div className="shrink-0 self-start sm:self-center">
         <button
           type="button"
+          onClick={() => onSelect?.(complaint)}
           className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
             complaint.isPrimaryButton
               ? 'bg-brand text-white hover:opacity-90'

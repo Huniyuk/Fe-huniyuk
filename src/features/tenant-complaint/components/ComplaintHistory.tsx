@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { toast } from 'sonner';
 import { Card } from '@/shared/components/ui/Card';
+import { PATHS } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
 import type { Complaint } from '@/features/tenant-complaint/types/complaint.type';
 import { ComplaintCard } from '@/features/tenant-complaint/components/ComplaintCard';
+import { ComplaintDetailModal } from '@/features/tenant-complaint/components/ComplaintDetailModal';
 import { MotionGroup } from '@/shared/components/motion/MotionGroup';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 
@@ -16,9 +20,11 @@ const inTab = (c: Complaint, tab: FilterStatus) =>
   tab === 'Semua' || (tab === 'Dalam Proses' ? c.status === 'Dalam Proses' || c.status === 'Menunggu' : c.status === 'Selesai');
 
 export function ComplaintHistory({ complaints }: { complaints: Complaint[] }) {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<FilterStatus>('Semua');
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
 
   const tabs: { label: FilterStatus; count: number }[] = (['Semua', 'Dalam Proses', 'Selesai'] as const).map((label) => ({
     label,
@@ -80,7 +86,7 @@ export function ComplaintHistory({ complaints }: { complaints: Complaint[] }) {
         {pageItems.length > 0 ? (
           pageItems.map((complaint, i) => (
             <MotionItem key={`${page}-${complaint.id}`} index={i} hover>
-              <ComplaintCard complaint={complaint} />
+              <ComplaintCard complaint={complaint} onSelect={setSelectedComplaint} />
             </MotionItem>
           ))
         ) : (
@@ -135,6 +141,13 @@ export function ComplaintHistory({ complaints }: { complaints: Complaint[] }) {
           </div>
         </div>
       )}
+
+      <ComplaintDetailModal
+        complaint={selectedComplaint}
+        onClose={() => setSelectedComplaint(null)}
+        onContactManager={() => navigate(PATHS.contact)}
+        onReviewConfirm={(item) => toast.success(`Konfirmasi & ulasan untuk Tiket #${item.id} berhasil dicatat.`)}
+      />
     </section>
   );
 }

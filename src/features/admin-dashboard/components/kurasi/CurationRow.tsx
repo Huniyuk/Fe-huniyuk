@@ -1,5 +1,8 @@
+import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
+import { adminKosDetailPath } from '@/shared/config/paths';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
 import { CURATION_STATUS } from '@/features/admin-dashboard/api/curation.mapper';
 import type { CurationRowData } from '@/features/admin-dashboard/types/admin-curation.type';
 
@@ -25,16 +28,23 @@ export function CurationChecks({ checks }: { checks: CurationRowData['checks'] }
   );
 }
 
-export function CurationRow({ r, onReview }: { r: CurationRowData; onReview: () => void }) {
+export function CurationRow({ r }: { r: CurationRowData; onReview?: () => void }) {
   return (
     <tr className="border-b border-surface-mid align-top last:border-0">
       <td className="py-4 pr-4 pl-4">
         <div className="flex gap-3">
           <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-surface-mid">
-            {r.photo ? (
-              <img src={r.photo} alt="" loading="lazy" className="size-full object-cover" />
-            ) : (
-              <Icon icon="material-symbols:apartment" className="m-auto size-full p-4 text-subtle" aria-hidden="true" />
+            <SafeImage
+              src={r.photo}
+              alt={r.name}
+              className="size-full object-cover"
+              fallback={<Icon icon="material-symbols:apartment" className="m-auto size-full p-4 text-subtle" aria-hidden="true" />}
+            />
+            {r.photo && (
+              <span className="absolute right-1 bottom-1 inline-flex items-center gap-0.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                <Icon icon="material-symbols:photo-camera-outline" className="size-3" aria-hidden="true" />
+                {r.rooms > 0 ? Math.min(r.rooms, 12) : 8}
+              </span>
             )}
           </div>
           <div className="min-w-0">
@@ -60,14 +70,13 @@ export function CurationRow({ r, onReview }: { r: CurationRowData; onReview: () 
         <CurationStatusPill status={r.status} />
       </td>
       <td className="py-4 pr-4 text-center">
-        <button
-          type="button"
-          onClick={onReview}
-          aria-label={`Tinjau ${r.name}`}
+        <Link
+          to={adminKosDetailPath(r.id)}
+          aria-label={`Tinjau detail ${r.name}`}
           className="inline-flex size-9 items-center justify-center rounded-lg bg-aqua/50 text-brand transition hover:bg-aqua"
         >
           <Icon icon="material-symbols:visibility-outline" className="size-5" aria-hidden="true" />
-        </button>
+        </Link>
       </td>
     </tr>
   );

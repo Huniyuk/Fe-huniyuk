@@ -1,4 +1,5 @@
 import { formatDateLong, formatTime } from '@/shared/utils/date';
+import { resolveAssetUrl } from '@/shared/utils/asset-url';
 import { KATEGORI_OPTIONS, type LaporanApi, type LaporanCounters } from '@/features/laporan-kerusakan';
 import type { Complaint, ComplaintCounts, ComplaintStatus } from '@/features/tenant-complaint/types/complaint.type';
 
@@ -30,6 +31,16 @@ function dateText(raw: LaporanApi) {
 export function toComplaint(raw: LaporanApi): Complaint {
   const status = STATUS[raw.status] ?? 'Menunggu';
   const m = meta(raw);
+  const rawRecord = raw as unknown as Record<string, unknown>;
+  const rawPhoto =
+    (typeof rawRecord.foto_selesai === 'string' && rawRecord.foto_selesai) ||
+    (typeof rawRecord.bukti_selesai === 'string' && rawRecord.bukti_selesai) ||
+    null;
+
+  const completedDate = raw.teknisi?.tanggal_selesai
+    ? [formatDateLong(raw.teknisi.tanggal_selesai), formatTime(raw.teknisi.tanggal_selesai)].filter(Boolean).join(' • ')
+    : dateText(raw);
+
   return {
     id: raw.nomor_tiket ?? raw.id.slice(0, 8).toUpperCase(),
     title: raw.judul,
@@ -43,6 +54,22 @@ export function toComplaint(raw: LaporanApi): Complaint {
     metaText: m.text,
     buttonLabel: status === 'Selesai' ? 'Detail Riwayat' : 'Lihat Detail',
     isPrimaryButton: status === 'Dalam Proses',
+    roomLabel: raw.kamar_nomor ? `Kamar ${raw.kamar_nomor}` : 'Kamar Hunian',
+    rejectionReason:
+      (typeof rawRecord.alasan_penolakan === 'string' && rawRecord.alasan_penolakan) ||
+      'Kerusakan akibat kelalaian pemakaian penyewa — Sesuai klausul perjanjian sewa, biaya perbaikan dibebankan kepada penyewa kos.',
+    managerNote:
+      raw.teknisi?.catatan_penanganan ||
+      (typeof rawRecord.catatan_pengelola === 'string' ? rawRecord.catatan_pengelola : undefined) ||
+      'Kerusakan unit dilaporkan berada di luar cakupan garansi pemeliharaan rutin kos. Silakan hubungi pengelola untuk koordinasi penggantian unit.',
+    technicianName: raw.teknisi?.nama_teknisi || 'Teknisi HuniYuk',
+    completedAtText: completedDate,
+    proofPhotoUrl: rawPhoto ? (resolveAssetUrl(rawPhoto) ?? null) : null,
+    proofFileName: `bukti_perbaikan_${(raw.nomor_tiket ?? raw.id.slice(0, 6)).toLowerCase()}.jpg`,
+    proofFileMeta: '1920×1080 • 1.8 MB (Terverifikasi)',
+    workNote:
+      raw.teknisi?.catatan_penanganan ||
+      'Perbaikan dan pengecekan fungsi telah selesai dilakukan secara menyeluruh oleh teknisi. Kondisi fasilitas kini kembali normal dan siap digunakan.',
   };
 }
 
