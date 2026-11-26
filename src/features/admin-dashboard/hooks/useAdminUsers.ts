@@ -96,8 +96,11 @@ export function useAdminUsers() {
 
   const userCountsQuery = useUserCounts();
 
-  const rawUsers: AdminUserApi[] = Array.isArray(usersQuery.data) ? usersQuery.data : [];
-  const allRows = useMemo(() => rawUsers.map(mapUserRow), [rawUsers]);
+  const allRows = useMemo(() => {
+    const rawUsers: AdminUserApi[] = Array.isArray(usersQuery.data) ? usersQuery.data : [];
+    return rawUsers.map(mapUserRow);
+  }, [usersQuery.data]);
+  const fetchedAt = usersQuery.dataUpdatedAt;
 
   const counts = useMemo(() => {
     const apiCounts = userCountsQuery.data as Record<string, number> | undefined;
@@ -119,7 +122,7 @@ export function useAdminUsers() {
   const filtered = useMemo(() => {
     const q = filters.query.trim().toLowerCase();
     const activeRole = filters.tab !== 'semua' ? filters.tab : filters.roleSelect;
-    const now = Date.now();
+    const now = fetchedAt;
 
     return allRows.filter((row) => {
       if (activeRole !== 'semua' && row.roleKey !== activeRole) return false;
@@ -133,7 +136,7 @@ export function useAdminUsers() {
       }
       return true;
     });
-  }, [allRows, filters]);
+  }, [allRows, filters, fetchedAt]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);

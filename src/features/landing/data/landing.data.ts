@@ -20,7 +20,8 @@ export const advantages: Advantage[] = [
     title: 'Harga Transparan & Terjangkau',
     description:
       'Tidak ada markup harga atau biaya admin tersembunyi. Nilai sewa yang tertera adalah tarif resmi langsung dari pemilik kos dan terjamin sama persis saat kamu tiba di lokasi.',
-    icon: 'material-symbols:price-check',
+    icon: 'coolicons:currency-dollar-duotone',
+    iconClassName: 'size-6',
     badge: 'Jaminan Harga Resmi',
     accent: 'brand',
   },

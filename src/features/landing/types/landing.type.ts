@@ -16,6 +16,7 @@ export interface Advantage {
   title: string;
   description: string;
   icon: string;
+  iconClassName?: string;
   badge: string;
   accent: Accent;
 }

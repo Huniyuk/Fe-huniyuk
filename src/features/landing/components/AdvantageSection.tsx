@@ -25,7 +25,7 @@ export function AdvantageSection() {
             return (
               <MotionItem as="li" index={i} hover key={a.title} className="flex flex-col gap-4 rounded-3xl bg-surface-low p-8">
                 <span className={cn('flex size-14 items-center justify-center rounded-2xl text-white', accent.solid, accent.shadow)}>
-                  <Icon icon={a.icon} className="size-7" aria-hidden="true" />
+                  <Icon icon={a.icon} className={a.iconClassName ?? 'size-7'} aria-hidden="true" />
                 </span>
                 <h3 className="pt-2 text-xl leading-7 font-bold text-ink">{a.title}</h3>
                 <p className="flex-1 text-sm leading-[23px] text-body">{a.description}</p>
