@@ -15,6 +15,7 @@ export const PATHS = {
   ownerRoomDetail: '/pemilik/kamar/:roomId',
   ownerPropertyCreate: '/pemilik/properti/daftar',
   ownerCheckin: '/pemilik/check-in',
+  ownerReservations: '/pemilik/reservasi',
   admin: '/admin',
   adminKos: '/admin/kos',
   adminKosDetail: '/admin/kos/:kosId',
