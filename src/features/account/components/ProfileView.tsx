@@ -5,7 +5,10 @@ import { useAuthStore } from '@/shared/stores/auth.store';
 import { ROLES } from '@/shared/types/role.type';
 import { PATHS } from '@/shared/config/paths';
 import { dashboardPathFor } from '@/features/auth';
-import { ResultDialog } from '@/shared/components/feedback/dialogs';
+import { toast } from 'sonner';
+import { ConfirmDialog, ResultDialog } from '@/shared/components/feedback/dialogs';
+import { notifyApiError } from '@/shared/utils/error-handler';
+import { useRemoveAvatar } from '@/features/account/hooks/useAccountMutations';
 import { AppShell } from '@/features/account/components/AppShell';
 import { ProfileHeaderCard } from '@/features/account/components/profile/ProfileHeaderCard';
 import { TenantProfileForm } from '@/features/account/components/profile/TenantProfileForm';
@@ -29,6 +32,20 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
   const role = user?.role ?? ROLES.USER;
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const profile = useProfileSave(avatarFile);
+  const removeAvatar = useRemoveAvatar();
+  const [removeOpen, setRemoveOpen] = useState(false);
+
+  const confirmRemove = () =>
+    removeAvatar.mutate(undefined, {
+      onSuccess: () => {
+        setRemoveOpen(false);
+        toast.success('Foto profil berhasil dihapus.');
+      },
+      onError: (e) => {
+        setRemoveOpen(false);
+        notifyApiError(e);
+      },
+    });
   const passwordChanged = Boolean((location.state as { passwordChanged?: boolean } | null)?.passwordChanged);
 
   useEffect(() => {
@@ -64,6 +81,8 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
             avatarUrl={user?.avatarUrl ?? null}
             summary={PROFILE_SUMMARY[role]}
             onFileChange={setAvatarFile}
+            onRemoveSaved={() => setRemoveOpen(true)}
+            removing={removeAvatar.isPending}
           />
           {role === ROLES.OWNER && <OwnerProfileForm {...formProps} />}
           {role === ROLES.ADMIN && <AdminProfileForm {...formProps} />}
@@ -94,6 +113,15 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
         onSuccess={() => navigate(PATHS.profile, { replace: true, state: { passwordChanged: true } })}
       />
 
+      <ConfirmDialog
+        open={removeOpen}
+        onClose={() => setRemoveOpen(false)}
+        onConfirm={confirmRemove}
+        loading={removeAvatar.isPending}
+        title="Hapus foto profil?"
+        description="Foto profil akan dihapus dari akun dan diganti inisial nama. Anda bisa mengunggah foto baru kapan saja."
+        confirmLabel="Hapus Foto"
+      />
       <ResultDialog
         open={profile.saved}
         onClose={profile.closeSaved}

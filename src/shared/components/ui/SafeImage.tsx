@@ -10,6 +10,7 @@ function resolveImageUrl(url: string): string {
 
   try {
     const parsed = new URL(url, window.location.origin);
+    if (parsed.origin === window.location.origin) return url;
 
     if (parsed.hostname.includes('ngrok') && apiBase) {
       const targetOrigin = new URL(apiBase).origin;

@@ -19,9 +19,11 @@ interface ProfileHeaderCardProps {
   avatarUrl: string | null;
   summary: ProfileSummary;
   onFileChange: (file: File | null) => void;
+  onRemoveSaved: () => void;
+  removing?: boolean;
 }
 
-export function ProfileHeaderCard({ name, email, avatarUrl, summary, onFileChange }: ProfileHeaderCardProps) {
+export function ProfileHeaderCard({ name, email, avatarUrl, summary, onFileChange, onRemoveSaved, removing = false }: ProfileHeaderCardProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const photo = preview ?? avatarUrl;
@@ -97,16 +99,20 @@ export function ProfileHeaderCard({ name, email, avatarUrl, summary, onFileChang
           </button>
           <button
             type="button"
-            disabled={!preview}
-            title={preview ? undefined : 'Hanya untuk membatalkan foto yang baru dipilih'}
+            disabled={(!preview && !avatarUrl) || removing}
+            title={!preview && !avatarUrl ? 'Belum ada foto profil' : undefined}
             onClick={() => {
-              setPreview(null);
-              onFileChange(null);
+              if (preview) {
+                setPreview(null);
+                onFileChange(null);
+                return;
+              }
+              onRemoveSaved();
             }}
             className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Icon icon="material-symbols:delete-outline" className="size-4" aria-hidden="true" />
-            Hapus Foto
+            {preview ? 'Batalkan Foto Baru' : removing ? 'Menghapus…' : 'Hapus Foto'}
           </button>
         </div>
       </div>

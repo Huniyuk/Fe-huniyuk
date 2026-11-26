@@ -2,6 +2,11 @@ import { http } from '@/shared/config/axios';
 import type { ChangePasswordPayload, MessageResponse, ProfilePayload } from '@/features/account/types/account.type';
 
 export const accountApi = {
+  async removeAvatar(): Promise<MessageResponse> {
+    const { data } = await http.put<MessageResponse>('/auth/profile', { avatar: null });
+    return data;
+  },
+
   async sendSecurityOtp(): Promise<MessageResponse> {
     const { data } = await http.post<MessageResponse>('/auth/otp/send', undefined, { timeout: 60_000 });
     return data;
