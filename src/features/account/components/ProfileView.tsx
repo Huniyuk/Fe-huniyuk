@@ -15,7 +15,7 @@ import { TenantProfileForm } from '@/features/account/components/profile/TenantP
 import { OwnerProfileForm } from '@/features/account/components/profile/OwnerProfileForm';
 import { AdminProfileForm } from '@/features/account/components/profile/AdminProfileForm';
 import { PasswordModal } from '@/features/account/components/password/PasswordModal';
-import { PROFILE_SUMMARY } from '@/features/account/data/profile.data';
+import { buildProfileSummary } from '@/features/account/data/profile.data';
 import { useProfileSave } from '@/features/account/hooks/useProfileSave';
 import type { ProfileInitial } from '@/features/account/components/profile/profile-form.type';
 
@@ -79,7 +79,7 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
             name={initial.name || 'Pengguna'}
             email={initial.email}
             avatarUrl={user?.avatarUrl ?? null}
-            summary={PROFILE_SUMMARY[role]}
+            summary={buildProfileSummary(user, role)}
             onFileChange={setAvatarFile}
             onRemoveSaved={() => setRemoveOpen(true)}
             removing={removeAvatar.isPending}

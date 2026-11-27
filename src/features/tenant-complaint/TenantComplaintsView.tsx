@@ -3,7 +3,8 @@ import { Icon } from '@iconify/react';
 
 import { Header } from '@/shared/components/layout/Header';
 import { Footer } from '@/shared/components/layout/Footer';
-import type { HeaderUser } from '@/shared/components/layout/layout.type';
+import { toHeaderUser } from '@/shared/utils/header-user';
+import { FOOTER_LINKS } from '@/shared/config/footer-links';
 
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { useLogout } from '@/features/auth';
@@ -11,14 +12,10 @@ import { useRoleNav } from '@/shared/hooks/useRoleNav';
 import { ROLES } from '@/shared/types/role.type';
 import { useUnreadNotifications } from '@/features/notifications/hooks/useNotifications';
 
-import {
-  demoTenant,
-  footerLinks,
-} from '@/features/tenant-dashboard/data/tenant-dashboard.mock';
-
 import { PATHS } from '@/shared/config/paths';
 
-import { getErrorMessage } from '@/shared/utils/error-handler';
+import { getErrorMessage, getErrorStatus } from '@/shared/utils/error-handler';
+import { NoActiveKos } from '@/shared/components/feedback/NoActiveKos';
 import { ComplaintSummary } from '@/features/tenant-complaint/components/ComplaintSummary';
 import { ComplaintHistory } from '@/features/tenant-complaint/components/ComplaintHistory';
 import { useComplaints } from '@/features/tenant-complaint/hooks/useComplaints';
@@ -30,13 +27,7 @@ export function TenantComplaintsView() {
   const nav = useRoleNav(ROLES.USER);
   const { complaints, counts, isPending, isError, error, refetch, isRefetching } = useComplaints();
 
-  const profile: HeaderUser = user
-    ? {
-        fullName: user.name,
-        firstName: user.name.split(/\s+/)[0] ?? user.name,
-        avatarUrl: user.avatarUrl,
-      }
-    : demoTenant;
+  const profile = toHeaderUser(user);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -51,7 +42,6 @@ export function TenantComplaintsView() {
 
       <main className="flex-1 pt-16 xl:pt-20">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:gap-7 lg:px-12 lg:py-8">
-          {/* Breadcrumb & Header halaman */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <nav className="mb-2.5 flex items-center gap-1.5 text-xs text-muted">
@@ -96,16 +86,16 @@ export function TenantComplaintsView() {
             </Link>
           </div>
 
-          {/* Ringkasan 3 kartu statistik */}
           <ComplaintSummary counts={counts} />
 
-          {/* Filter & daftar riwayat laporan */}
           {isPending ? (
             <div role="status" aria-label="Memuat laporan" className="flex flex-col gap-4">
               {Array.from({ length: 3 }, (_, i) => (
                 <div key={i} className="h-36 animate-pulse rounded-2xl bg-surface-mid" />
               ))}
             </div>
+          ) : isError && getErrorStatus(error) === 403 ? (
+            <NoActiveKos message={getErrorMessage(error)} />
           ) : isError ? (
             <div className="flex flex-col items-center gap-3 rounded-2xl bg-white py-12 text-center">
               <Icon icon="material-symbols:cloud-off-outline" className="size-10 text-brand" aria-hidden="true" />
@@ -121,7 +111,7 @@ export function TenantComplaintsView() {
         </div>
       </main>
 
-      <Footer links={footerLinks} />
+      <Footer links={FOOTER_LINKS} />
     </div>
   );
 }

@@ -1,11 +1,13 @@
+import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { PATHS } from '@/shared/config/paths';
 import { Card, CardHeader } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
 import { cn } from '@/shared/utils/cn';
 import { ActionButtons } from '@/features/owner-dashboard/components/ActionButtons';
 import type { Movement } from '@/features/owner-dashboard/types/owner-dashboard.type';
 
-export function MovementPanel({ movements, className }: { movements: Movement[]; className?: string }) {
+export function MovementPanel({ movements, loading, className }: { movements: Movement[]; loading?: boolean; className?: string }) {
   return (
     <Card
       id="operasional"
@@ -21,18 +23,17 @@ export function MovementPanel({ movements, className }: { movements: Movement[];
         className="border-b border-surface-mid pb-1.5"
         action={
           <div className="flex items-center gap-3">
-            <Badge tone="neutral" shape="pill" className="py-0.5 text-ink">
-              Hari Ini &amp; Minggu ini
-            </Badge>
-            <a href="#" className="text-2xs font-bold tracking-label text-brand hover:underline">
+            <Link to={PATHS.ownerCheckin} className="text-2xs font-bold tracking-label text-brand hover:underline">
               Lihat Jadwal lengkap
-            </a>
+            </Link>
           </div>
         }
       />
 
-      {movements.length === 0 ? (
-        <p className="rounded-xl bg-surface-low p-6 text-center text-sm text-muted">Belum ada jadwal check-in / check-out.</p>
+      {loading ? (
+        <div role="status" aria-label="Memuat jadwal" className="h-40 animate-pulse rounded-xl bg-surface-low" />
+      ) : movements.length === 0 ? (
+        <p className="rounded-xl bg-surface-low p-6 text-center text-sm text-muted">Belum ada pengajuan sewa atau jadwal check-out.</p>
       ) : (
         <ul className="flex flex-col gap-4">
           {movements.map((m) => (

@@ -73,7 +73,8 @@ export interface Bill {
 }
 
 export interface ImportantInfo {
-  wifi: { label: string; ssid: string; password: string };
-  guestHours: { title: string; description: string };
-  security: { title: string; contactName: string; phone: string; note: string };
+  kosId: string;
+  kosName: string;
+  address: string;
+  description: string | null;
 }

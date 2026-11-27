@@ -3,7 +3,6 @@ import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
-import { ConfirmDialog } from '@/shared/components/feedback/dialogs';
 import { MotionGroup } from '@/shared/components/motion/MotionGroup';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { PATHS } from '@/shared/config/paths';
@@ -11,12 +10,13 @@ import { cn } from '@/shared/utils/cn';
 import { getErrorMessage } from '@/shared/utils/error-handler';
 import { useCheckin, useDecideMovement } from '@/features/owner-checkin/hooks/useCheckin';
 import { MovementCard } from '@/features/owner-checkin/components/MovementCard';
+import { RejectMovementDialog } from '@/features/owner-checkin/components/RejectMovementDialog';
 import type { MovementRequest, MovementTab } from '@/features/owner-checkin/types/checkin.type';
 
 const TABS: { value: MovementTab; label: string }[] = [
   { value: 'semua', label: 'Semua Permohonan' },
   { value: 'checkin', label: 'Permohonan Check-in' },
-  { value: 'checkout', label: 'Permohonan Check-out' },
+  { value: 'checkout', label: 'Jadwal Check-out' },
   { value: 'riwayat', label: 'Riwayat & Log Selesai' },
 ];
 
@@ -44,20 +44,20 @@ export function CheckinView() {
   const decide = useDecideMovement();
   const [rejecting, setRejecting] = useState<MovementRequest | null>(null);
 
-  const run = (m: MovementRequest, ok: boolean) =>
+  const run = (m: MovementRequest, ok: boolean, alasan?: string) =>
     decide.mutate(
-      { id: m.id, state: ok ? 'disetujui' : 'ditolak' },
+      { id: m.reservationId, state: ok ? 'disetujui' : 'ditolak', alasan },
       {
         onSuccess: () => {
           setRejecting(null);
-          toast.success(`${m.kind === 'checkin' ? 'Check-in' : 'Check-out'} ${m.tenant} ${ok ? 'disetujui' : 'ditolak'}.`);
+          toast.success(`Check-in ${m.tenant} ${ok ? 'disetujui' : 'ditolak'}.`);
         },
         onError: (e) => toast.error(getErrorMessage(e)),
       },
     );
   const onDecide = (m: MovementRequest, ok: boolean) => (ok ? run(m, true) : setRejecting(m));
-  const busyId = decide.isPending ? (decide.variables?.id ?? null) : null;
-  const empty = !c.query.isPending && c.checkins.length + c.checkouts.length === 0;
+  const busyId = decide.isPending ? `in-${decide.variables?.id ?? ''}` : null;
+  const empty = !c.query.isPending && !c.query.isError && c.checkins.length + c.checkouts.length === 0;
 
   return (
     <AppShell>
@@ -65,7 +65,7 @@ export function CheckinView() {
         <div className="flex flex-col gap-2">
           <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.owner }, { label: 'Operasional & Tamu' }, { label: 'Persetujuan Check-in & Check-out' }]} />
           <h1 className="text-2xl font-extrabold text-ink sm:text-title">Pusat Persetujuan Check-in & Check-out</h1>
-          <p className="max-w-3xl text-sm text-body">Verifikasi identitas penghuni, serah terima kunci digital/fisik, inspeksi inventaris kamar, serta kontrol persetujuan pengembalian deposit secara real-time.</p>
+          <p className="max-w-3xl text-sm text-body">Setujui atau tolak pengajuan sewa yang masuk, lalu pantau jadwal check-out penghuni dalam 30 hari ke depan.</p>
         </div>
 
         <div className="flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-xs sm:p-4 lg:flex-row lg:items-center">
@@ -80,26 +80,18 @@ export function CheckinView() {
           <label className="relative lg:w-72">
             <span className="sr-only">Cari permohonan</span>
             <Icon icon="material-symbols:search" className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
-            <input type="search" value={c.search} onChange={(e) => c.setSearch(e.target.value)} placeholder="Cari nama, unit kamar, nomor WA..." className="w-full rounded-xl bg-surface-low py-2.5 pr-4 pl-11 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-brand/30" />
+            <input type="search" value={c.search} onChange={(e) => c.setSearch(e.target.value)} placeholder="Cari nama penyewa, kamar, atau kos..." className="w-full rounded-xl bg-surface-low py-2.5 pr-4 pl-11 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-brand/30" />
           </label>
         </div>
 
         {c.query.isPending && <div role="status" aria-label="Memuat permohonan" className="h-64 animate-pulse rounded-2xl bg-white" />}
         {empty && <p className="rounded-2xl bg-white p-10 text-center text-sm text-muted">Tidak ada permohonan pada tab ini.</p>}
         <Group title={c.tab === 'riwayat' ? 'Riwayat Check-in' : 'Menunggu Verifikasi & Persetujuan Check-in'} badge={`${c.checkins.length} ${c.tab === 'riwayat' ? 'Selesai' : 'Antrean Aktif'}`} items={c.checkins} busyId={busyId} onDecide={onDecide} />
-        <Group title={c.tab === 'riwayat' ? 'Riwayat Check-out' : 'Permohonan Check-out & Pengembalian Deposit'} badge={`${c.checkouts.length} ${c.tab === 'riwayat' ? 'Selesai' : 'Antrean Aktif'}`} items={c.checkouts} busyId={busyId} onDecide={onDecide} />
-        {!empty && c.tab !== 'riwayat' && <p className="text-2xs text-muted">SLA Respons: Maksimal 2 jam sebelum jadwal kedatangan.</p>}
+        <Group title={c.tab === 'riwayat' ? 'Riwayat Check-out' : 'Jadwal Check-out 30 Hari ke Depan'} badge={`${c.checkouts.length} ${c.tab === 'riwayat' ? 'Selesai' : 'Terjadwal'}`} items={c.checkouts} busyId={busyId} onDecide={onDecide} />
+        {c.query.isError && <p className="rounded-2xl bg-white p-10 text-center text-sm text-danger">{getErrorMessage(c.query.error)}</p>}
       </div>
 
-      <ConfirmDialog
-        open={Boolean(rejecting)}
-        onClose={() => setRejecting(null)}
-        onConfirm={() => rejecting && run(rejecting, false)}
-        loading={decide.isPending}
-        title="Tolak permohonan ini?"
-        confirmLabel="Tolak"
-        description={rejecting ? `Permohonan ${rejecting.kind === 'checkin' ? 'check-in' : 'check-out'} ${rejecting.tenant} (Kamar ${rejecting.room}) akan ditolak.` : ''}
-      />
+      {rejecting && <RejectMovementDialog item={rejecting} loading={decide.isPending} onClose={() => setRejecting(null)} onConfirm={(reason) => run(rejecting, false, reason)} />}
     </AppShell>
   );
 }

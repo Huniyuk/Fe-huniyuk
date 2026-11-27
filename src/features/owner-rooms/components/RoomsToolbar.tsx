@@ -4,8 +4,8 @@ import type { RoomSort, RoomStatusFilter } from '@/features/owner-rooms/types/ro
 
 const STATUS: { value: RoomStatusFilter; label: string }[] = [
   { value: 'semua', label: 'Semua' },
-  { value: 'terisi', label: 'Terisi' },
-  { value: 'kosong', label: 'Kosong/Siap Huni' },
+  { value: 'tersedia', label: 'Tersedia' },
+  { value: 'terisi', label: 'Penuh / Terisi' },
   { value: 'tiket', label: 'Ada Tiket Perbaikan' },
 ];
 
@@ -20,10 +20,10 @@ const chip = 'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespa
 
 interface RoomsToolbarProps {
   total: number;
-  floors: number[];
-  floorCount: (f: number) => number;
-  floor: number;
-  onFloor: (f: number) => void;
+  floors: string[];
+  floorCount: (f: string) => number;
+  floor: string;
+  onFloor: (f: string) => void;
   search: string;
   onSearch: (v: string) => void;
   sort: RoomSort;
@@ -37,7 +37,7 @@ export function RoomsToolbar(p: RoomsToolbarProps) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-xs sm:p-5">
       <div role="tablist" aria-label="Filter lantai" className="flex gap-2 overflow-x-auto pb-1">
-        {[0, ...p.floors].map((f) => (
+        {['', ...p.floors].map((f) => (
           <button key={f} type="button" role="tab" aria-selected={p.floor === f} onClick={() => p.onFloor(f)} className={cn(chip, p.floor === f ? 'bg-brand text-white' : 'bg-surface-low text-body hover:bg-surface-mid')}>
             {f ? `Lantai ${f} (${p.floorCount(f)})` : `Semua Lantai (${p.total})`}
           </button>
@@ -51,7 +51,7 @@ export function RoomsToolbar(p: RoomsToolbarProps) {
             type="search"
             value={p.search}
             onChange={(e) => p.onSearch(e.target.value)}
-            placeholder="Cari nomor kamar, nama penghuni, atau tipe..."
+            placeholder="Cari nama, nomor, tipe kamar, atau kos..."
             className="w-full rounded-xl bg-surface-low py-2.5 pr-4 pl-11 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-brand/30"
           />
         </label>

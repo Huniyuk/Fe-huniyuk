@@ -1,5 +1,7 @@
 import { resolveAssetUrl } from '@/shared/utils/asset-url';
-import type { AdminKosApi } from '@/features/admin-dashboard/types/admin-api.type';
+import { formatRupiah } from '@/shared/utils/format-currency';
+import type { UserCounts } from '@/features/admin-dashboard/api/admin.api';
+import type { AdminDashboardSummaryApi, AdminKosApi } from '@/features/admin-dashboard/types/admin-api.type';
 import type { AdminMetric, PartnerApplication, PartnerStatus, UserBreakdown } from '@/features/admin-dashboard/types/admin-dashboard.type';
 
 const STATUS: Record<string, PartnerStatus> = { terverifikasi: 'terverifikasi', perlu_revisi: 'revisi', ditolak: 'revisi' };
@@ -40,7 +42,21 @@ export function partnerCounts(list: PartnerApplication[]): Record<'semua' | Part
 
 const n = new Intl.NumberFormat('id-ID');
 
-export function buildMetrics(partners: PartnerApplication[] | null, users: { total: number; penghuni: number; owner: number } | null, staticTicket: AdminMetric): AdminMetric[] {
+function transactionMetric(summary: AdminDashboardSummaryApi | null): AdminMetric {
+  const v = summary?.volume_transaksi;
+  return {
+    id: 'transaksi',
+    title: 'Volume Transaksi',
+    value: v ? (v.total_volume_formatted ?? formatRupiah(v.total_volume ?? 0)) : '…',
+    icon: 'material-symbols:payments-outline',
+    iconClass: 'bg-surface-high text-brand',
+    glowClass: 'bg-surface-high',
+    pill: { label: v?.bulan_label ?? 'Bulan Berjalan', tone: 'highlight', dot: true },
+    description: v ? `${n.format(v.total_transaksi_aman ?? 0)} transaksi lunas • Fee platform ${formatRupiah(v.fee_platform ?? 0)}` : 'Memuat data transaksi…',
+  };
+}
+
+export function buildMetrics(partners: PartnerApplication[] | null, users: UserCounts | null, summary: AdminDashboardSummaryApi | null): AdminMetric[] {
   const counts = partners ? partnerCounts(partners) : null;
   const dash = '…';
   return [
@@ -74,11 +90,11 @@ export function buildMetrics(partners: PartnerApplication[] | null, users: { tot
       pill: { label: counts ? `Dari ${counts.semua} kos terdaftar` : 'Katalog', tone: 'info', icon: 'material-symbols:apartment' },
       description: 'Tampil di katalog publik HuniYuk',
     },
-    staticTicket,
+    transactionMetric(summary),
   ];
 }
 
-export function buildUserBreakdown(users: { penghuni: number; owner: number; admin: number } | null): UserBreakdown[] {
+export function buildUserBreakdown(users: UserCounts | null): UserBreakdown[] {
   const v = (x: number | undefined) => (users ? n.format(x ?? 0) : '…');
   return [
     { label: 'Penghuni Kos', value: v(users?.penghuni), note: 'Role penghuni_kos', tone: 'green' },

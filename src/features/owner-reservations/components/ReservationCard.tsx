@@ -1,6 +1,8 @@
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { waLink } from '@/shared/utils/whatsapp';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
+import { initialsOf } from '@/shared/utils/initials';
 import type { PaymentBadgeVariant, ReservationItem } from '@/features/owner-reservations/types/reservations.type';
 
 const PAYMENT_BADGE_STYLE: Record<PaymentBadgeVariant, string> = {
@@ -23,6 +25,7 @@ interface ReservationCardProps {
 }
 
 export function ReservationCard({ item, busy, onApprove, onReject }: ReservationCardProps) {
+  const lock = { disabled: busy || !item.hasServerId, title: item.hasServerId ? undefined : 'ID reservasi belum tersedia dari server' };
   return (
     <article
       className={cn(
@@ -35,10 +38,13 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
         <div className="flex items-start gap-3.5">
           <div className="relative shrink-0">
-            <img
+            <SafeImage
               src={item.avatarUrl}
               alt={item.tenantName}
               className="size-12 rounded-xl object-cover ring-1 ring-slate-200"
+              fallback={
+                <span className="flex size-12 items-center justify-center rounded-xl bg-brand/10 text-sm font-bold text-brand ring-1 ring-slate-200">{initialsOf(item.tenantName)}</span>
+              }
             />
             <span
               className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-brand text-white ring-2 ring-white"
@@ -112,23 +118,19 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
         </div>
       </div>
 
-      <div className="grid gap-4 rounded-xl border border-slate-100 bg-surface-low/60 p-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-2xs font-medium text-muted">Properti / Kost</span>
-          <span className="text-sm font-bold text-ink">{item.roomName}</span>
-          <span className="text-xs text-muted">{item.roomType}</span>
-        </div>
-        <div className="flex flex-col gap-0.5">
-          <span className="text-2xs font-medium text-muted">Durasi Sewa</span>
-          <span className="text-sm font-bold text-ink">{item.durationLabel}</span>
-          <span className="text-xs text-muted">{item.durationPeriod}</span>
-        </div>
-        <div className="flex flex-col gap-0.5">
-          <span className="text-2xs font-medium text-muted">Total Harga Sewa</span>
-          <span className="text-sm font-bold text-brand">{item.totalPriceLabel}</span>
-          <span className="text-xs text-muted">Estimasi total tagihan</span>
-        </div>
-      </div>
+      <dl className="grid gap-4 rounded-xl border border-slate-100 bg-surface-low/60 p-4 sm:grid-cols-2 lg:grid-cols-3">
+        {[
+          { label: 'Properti / Kost', value: item.roomName, sub: item.roomType },
+          { label: 'Durasi Sewa', value: item.durationLabel, sub: item.durationPeriod },
+          { label: 'Total Harga Sewa', value: item.totalPriceLabel, sub: 'Estimasi total tagihan', accent: true },
+        ].map((c) => (
+          <div key={c.label} className="flex flex-col gap-0.5">
+            <dt className="text-2xs font-medium text-muted">{c.label}</dt>
+            <dd className={cn('text-sm font-bold', c.accent ? 'text-brand' : 'text-ink')}>{c.value}</dd>
+            <dd className="text-xs text-muted">{c.sub}</dd>
+          </div>
+        ))}
+      </dl>
 
       {item.note && (
         <div className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5 text-xs text-body">
@@ -167,8 +169,7 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              disabled={busy || !item.hasServerId}
-              title={!item.hasServerId ? 'Menunggu field id / kost_id dari API backend' : undefined}
+              {...lock}
               onClick={onReject}
               className="rounded-lg border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -176,8 +177,7 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
             </button>
             <button
               type="button"
-              disabled={busy || !item.hasServerId}
-              title={!item.hasServerId ? 'Menunggu field id / kost_id dari API backend' : undefined}
+              {...lock}
               onClick={onApprove}
               className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >

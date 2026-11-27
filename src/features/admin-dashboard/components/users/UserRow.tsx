@@ -23,7 +23,6 @@ interface UserRowProps {
 export function UserRow({ user }: UserRowProps) {
   return (
     <tr className="border-b border-line/70 transition-colors last:border-none hover:bg-surface-mid/40">
-      {/* PENGGUNA */}
       <td className="px-5 py-4">
         <div className="flex items-center gap-3.5">
           {user.avatar ? (
@@ -57,7 +56,6 @@ export function UserRow({ user }: UserRowProps) {
         </div>
       </td>
 
-      {/* NOMOR KONTAK / WHATSAPP */}
       <td className="px-4 py-4 whitespace-nowrap">
         <div className="inline-flex items-center gap-2 text-xs font-medium text-ink">
           <Icon icon="material-symbols:call-outline" className="size-4 text-brand" />
@@ -65,7 +63,6 @@ export function UserRow({ user }: UserRowProps) {
         </div>
       </td>
 
-      {/* ALAMAT EMAIL */}
       <td className="px-4 py-4">
         <div className="inline-flex items-center gap-2 text-xs font-medium text-body">
           <Icon icon="material-symbols:mail-outline" className="size-4 shrink-0 text-brand" />
@@ -73,13 +70,11 @@ export function UserRow({ user }: UserRowProps) {
         </div>
       </td>
 
-      {/* INFO TERKAIT */}
       <td className="px-4 py-4">
         <p className="text-xs font-bold text-ink">{user.relatedPrimary}</p>
         <p className="mt-0.5 text-2xs text-muted">{user.relatedSecondary}</p>
       </td>
 
-      {/* TANGGAL GABUNG */}
       <td className="px-5 py-4 whitespace-nowrap">
         <p className="text-xs font-semibold text-ink">{user.joinedDate}</p>
         <p

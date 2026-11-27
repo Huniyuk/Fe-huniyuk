@@ -1,52 +1,21 @@
-import { Icon } from '@iconify/react';
 import { Header } from '@/shared/components/layout/Header';
+import { Footer } from '@/shared/components/layout/Footer';
 import { WelcomeBanner } from '@/shared/components/layout/WelcomeBanner';
-import type { HeaderUser } from '@/shared/components/layout/layout.type';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { useLogout } from '@/features/auth';
 import { useRoleNav } from '@/shared/hooks/useRoleNav';
 import { ROLES } from '@/shared/types/role.type';
+import { FOOTER_LINKS } from '@/shared/config/footer-links';
+import { toHeaderUser } from '@/shared/utils/header-user';
 import { AdminMetricCards } from '@/features/admin-dashboard/components/AdminMetricCards';
 import { PartnerPanel } from '@/features/admin-dashboard/components/PartnerPanel';
-import { EscrowPanel } from '@/features/admin-dashboard/components/EscrowPanel';
+import { TransactionPanel } from '@/features/admin-dashboard/components/TransactionPanel';
 import { AccountPanel } from '@/features/admin-dashboard/components/AccountPanel';
-import { SystemHealthPanel } from '@/features/admin-dashboard/components/SystemHealthPanel';
-import { ticketMetric } from '@/features/admin-dashboard/data/admin-dashboard.mock';
+import { VerificationPanel } from '@/features/admin-dashboard/components/VerificationPanel';
 import { buildMetrics } from '@/features/admin-dashboard/api/admin.mapper';
-import { useAdminKos, useUserCounts } from '@/features/admin-dashboard/hooks/useAdminDashboard';
+import { useAdminKos, useAdminSummary, useUserCounts } from '@/features/admin-dashboard/hooks/useAdminDashboard';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { useUnreadNotifications } from '@/features/notifications/hooks/useNotifications';
-
-const DEMO_ADMIN: HeaderUser = { fullName: 'Satriya kumara R R', firstName: 'Satriya', avatarUrl: '/images/avatar-satriya.png' };
-
-const footerLinks = ['Dokumentasi API', 'Kebijakan Escrow', 'Support Desk NOC'];
-
-function AdminFooter() {
-  return (
-    <footer className="bg-white">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 py-6 text-sm sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body">
-          <span className="font-semibold text-ink">HuniYuk Platform Engine</span>
-          <span aria-hidden="true">•</span>
-          <span>v2.8.4-core</span>
-          <span aria-hidden="true">•</span>
-          <span className="flex items-center gap-1 font-semibold text-brand">
-            <Icon icon="material-symbols:verified-user-outline" className="size-4" aria-hidden="true" />
-            ISO 27001 Data Security Verified
-          </span>
-        </p>
-        <nav aria-label="Tautan footer" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body">
-          {footerLinks.map((l) => (
-            <a key={l} href="#" className="hover:text-brand">
-              {l}
-            </a>
-          ))}
-          <span className="font-medium text-ink">© 2024 PT HuniYuk Digital Nusantara</span>
-        </nav>
-      </div>
-    </footer>
-  );
-}
 
 export function AdminDashboardView() {
   const user = useAuthStore((s) => s.user);
@@ -55,11 +24,9 @@ export function AdminDashboardView() {
   const nav = useRoleNav(ROLES.ADMIN);
   const kos = useAdminKos();
   const users = useUserCounts();
-  const metrics = buildMetrics(kos.data?.partners ?? null, users.data ?? null, ticketMetric);
-
-  const profile: HeaderUser = user
-    ? { fullName: user.name, firstName: user.name.split(/\s+/)[0] ?? user.name, avatarUrl: user.avatarUrl }
-    : DEMO_ADMIN;
+  const summary = useAdminSummary();
+  const metrics = buildMetrics(kos.data?.partners ?? null, users.data ?? null, summary.data ?? null);
+  const profile = toHeaderUser(user);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -79,7 +46,7 @@ export function AdminDashboardView() {
                 <PartnerPanel />
               </MotionItem>
               <MotionItem index={1}>
-                <EscrowPanel />
+                <TransactionPanel summary={summary.data ?? null} loading={summary.isPending} error={summary.error} />
               </MotionItem>
             </div>
             <div className="flex min-w-0 flex-col gap-6 xl:col-span-4">
@@ -87,14 +54,14 @@ export function AdminDashboardView() {
                 <AccountPanel />
               </MotionItem>
               <MotionItem index={2}>
-                <SystemHealthPanel />
+                <VerificationPanel summary={summary.data ?? null} loading={summary.isPending} />
               </MotionItem>
             </div>
           </div>
         </div>
       </main>
 
-      <AdminFooter />
+      <Footer links={FOOTER_LINKS} />
     </div>
   );
 }

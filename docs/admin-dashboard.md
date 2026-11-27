@@ -18,22 +18,24 @@
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/admin/view-all-details` | Semua kos + detail | `data[]`: `DetailkostResource` (`status_verifikasi`: `pending` / `terverifikasi` / `ditolak`, `catatan_admin`) |
-| `PATCH` | `/api/admin/update-kost` | Ubah status verifikasi | Body: `{ kost_id, nama_kost, jumlah_kamar, status_kamar, status_verifikasi, catatan_admin }`. Tiga field pertama wajib menurut `KostRequest` |
-| `GET` | `/api/admin/users?per_page=1[&role=…]` | Jumlah akun | Dibaca dari `meta.total` (semua, `penghuni_kos`, `owner_kos`, `admin`) |
-| `GET` | `/api/admin/users?search=…&per_page=5` | Pencarian akun | `data[]`: `UserResource` (`name`, `email`, `phone_number`, `role`) |
+| `GET` | `/api/admin/dashboard/summary` | Ringkasan dashboard | `permintaan_kemitraan` (`status_breakdown`, `perlu_review_cepat`), `total_pengguna_aktif`, `volume_transaksi` (`total_volume`, `fee_platform`, `total_transaksi_aman`) |
+| `GET` | `/api/admin/users/stats` | Jumlah akun per role | `penghuni_kos`, `owner_kos`, `admin`, `total_pengguna` |
+| `GET` | `/api/admin/view-all-details` | Semua kos + detail | `data[]`: `DetailkostResource` |
+| `GET` | `/api/admin/view-kost-details/{id}` | Detail kos untuk kurasi | `media[]`, `owner.nama`, `kamars[]`, `fasilitas`, `catatan_admin` |
+| `PATCH` | `/api/admin/update-kost` | Ubah status verifikasi / simpan catatan | Body: `{ kost_id, status_verifikasi?, catatan_admin? }` (field lain `sometimes` saat PATCH) |
+| `GET` | `/api/admin/users?search=…&per_page=…` | Pencarian & direktori akun | 5 baris untuk panel dashboard, 100 baris untuk halaman Kelola Akun |
 
-Endpoint backend yang **tersedia tetapi belum dipakai**: `GET/POST/PUT/DELETE /admin/users/{user}` (CRUD pengguna), `DELETE /admin/delete-kost/{id}`.
 
 ## 4. Komponen & Catatan Teknis
-- **Komponen Utama:** `AdminDashboardView.tsx`, `AdminMetricCards.tsx`, `PartnerPanel.tsx`, `PartnerItem.tsx`, `AccountPanel.tsx`, `EscrowPanel.tsx`, `SystemHealthPanel.tsx`, `AdminPanel.tsx`.
-- **Alur data:** `api/admin.api.ts` → `api/admin.mapper.ts` (`toPartner`, `partnerCounts`, `buildMetrics`, `buildUserBreakdown`) → `hooks/useAdminDashboard.ts` (`useAdminKos`, `useUserCounts`, `useVerifyKos`, `useUserSearch`). Query key: `['admin-dashboard', 'kos' | 'user-counts' | 'user-search']`.
+- **Komponen Utama:** `AdminDashboardView.tsx`, `AdminMetricCards.tsx`, `PartnerPanel.tsx`, `PartnerItem.tsx`, `AccountPanel.tsx`, `TransactionPanel.tsx`, `VerificationPanel.tsx`, `AdminPanel.tsx`.
+- **Alur data:** `api/admin.api.ts` → `api/admin.mapper.ts` (`toPartner`, `partnerCounts`, `buildMetrics`, `buildUserBreakdown`) → `hooks/useAdminDashboard.ts` (`useAdminKos`, `useAdminKosDetail`, `useAdminSummary`, `useUserCounts`, `useVerifyKos`, `useSaveCurationNote`, `useUserSearch`). Query key: `['admin-dashboard', 'kos' | 'summary' | 'user-counts' | 'user-search']`.
+- **Metrik:** kos menunggu verifikasi, total pengguna, kos terverifikasi, dan volume transaksi bulan berjalan (dari `volume_transaksi`).
 - **Penanganan State:**
-  - Loading: skeleton daftar kos, metrik "…".
+  - Loading: skeleton daftar kos & ringkasan transaksi, metrik "…".
   - Empty: "Tidak ada kos pada status ini", "Tidak ada akun yang cocok".
   - Error: pesan + **Coba Lagi**. Gagal verifikasi tampil sebagai toast.
-- **Masih statis (belum ada endpoint):** metrik "Kendala Teknis & Tiket" (`ticketMetric`), panel escrow, kesehatan sistem & tiket, footer.
-- **Catatan:** tab "Ditolak / Perlu Revisi" memetakan `status_verifikasi = ditolak`. Catatan admin diisi otomatis dengan teks standar saat menyetujui atau menolak.
+- **Detail kurasi (`/admin/kos/:kosId`):** foto dari `media[]`/`foto_kost`, peta dari alamat, checklist kelengkapan (foto, alamat, deskripsi, fasilitas, tipe kamar), tipe kamar, dan catatan kurasi yang benar-benar tersimpan ke `catatan_admin`. Blok dokumen legal (KTP/SHM/PBB) dihapus karena BE belum menyimpan dokumen.
+- **Catatan backend:** `/admin/users` dan `/admin/users/stats` butuh kolom `users.is_suspended`. Bila migrasi belum dijalankan, endpoint mengembalikan 500.
 
 
 ## 5. Halaman Verifikasi & Kurasi Properti Kos (`/admin/kos`)

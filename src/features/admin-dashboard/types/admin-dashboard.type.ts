@@ -25,35 +25,9 @@ export interface PartnerApplication {
   documents: { label: string; ok: boolean }[];
 }
 
-export type EscrowStatus = 'ditahan' | 'diteruskan' | 'refund';
-
-export interface EscrowTransaction {
-  id: string;
-  tenant: string;
-  kos: string;
-  amount: number;
-  method: string;
-  fee: number | null;
-  status: EscrowStatus;
-}
-
 export interface UserBreakdown {
   label: string;
   value: string;
   note: string;
   tone: 'green' | 'brand' | 'danger';
-}
-
-export interface ServiceHealth {
-  name: string;
-  status: string;
-  healthy: boolean;
-}
-
-export interface SupportTicket {
-  id: string;
-  priority: 'HIGH' | 'MEDIUM';
-  title: string;
-  status: string;
-  icon: string;
 }

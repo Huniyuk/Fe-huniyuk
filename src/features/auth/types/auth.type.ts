@@ -39,6 +39,7 @@ export interface RawAuthUser {
   role?: RawRole | null;
   roles?: RawRole[];
   avatar_url?: string | null;
+  created_at?: string | null;
   avatar?: string | null;
   [key: string]: unknown;
 }

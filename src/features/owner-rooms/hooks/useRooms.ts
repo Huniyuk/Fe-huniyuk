@@ -1,39 +1,46 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuthStore } from '@/shared/stores/auth.store';
 import { roomsApi } from '@/features/owner-rooms/api/rooms.api';
 import { roomKeys } from '@/features/owner-rooms/api/rooms.keys';
 import type { Room, RoomSort, RoomStatusFilter } from '@/features/owner-rooms/types/room.type';
 
 export const ROOMS_PER_PAGE = 6;
 
+const label = (r: Room) => r.number ?? r.name;
+
 const SORTERS: Record<RoomSort, (a: Room, b: Room) => number> = {
-  'nomor-asc': (a, b) => a.number.localeCompare(b.number, 'id', { numeric: true }),
-  'nomor-desc': (a, b) => b.number.localeCompare(a.number, 'id', { numeric: true }),
+  'nomor-asc': (a, b) => label(a).localeCompare(label(b), 'id', { numeric: true }),
+  'nomor-desc': (a, b) => label(b).localeCompare(label(a), 'id', { numeric: true }),
   'harga-asc': (a, b) => a.price - b.price,
   'harga-desc': (a, b) => b.price - a.price,
 };
 
-const matchStatus = (r: Room, s: RoomStatusFilter) =>
-  s === 'semua' || (s === 'tiket' ? Boolean(r.ticket) : s === 'kosong' ? r.status === 'kosong' : r.status !== 'kosong');
+const matchStatus = (r: Room, s: RoomStatusFilter) => s === 'semua' || (s === 'tiket' ? r.tickets.length > 0 : r.status === s);
 
 export function useRooms() {
   const query = useQuery({ queryKey: roomKeys.list(), queryFn: roomsApi.list });
-  const [floor, setFloorState] = useState(0);
+  const [floor, setFloorState] = useState('');
   const [status, setStatusState] = useState<RoomStatusFilter>('semua');
   const [search, setSearchState] = useState('');
   const [sort, setSort] = useState<RoomSort>('nomor-asc');
   const [page, setPage] = useState(1);
 
   const rooms = useMemo(() => query.data ?? [], [query.data]);
-  const floors = useMemo(() => [...new Set(rooms.map((r) => r.floor))].sort((a, b) => a - b), [rooms]);
+  const floors = useMemo(
+    () => [...new Set(rooms.map((r) => r.floor).filter((f): f is string => Boolean(f)))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true })),
+    [rooms],
+  );
   const term = search.trim().toLowerCase();
-  const inFloor = rooms.filter((r) => (!floor || r.floor === floor) && (!term || `${r.name} ${r.tenant?.name ?? ''} ${r.feature}`.toLowerCase().includes(term)));
+  const inFloor = rooms.filter(
+    (r) => (!floor || r.floor === floor) && (!term || `${r.name} ${r.number ?? ''} ${r.type ?? ''} ${r.kosName}`.toLowerCase().includes(term)),
+  );
   const visible = inFloor.filter((r) => matchStatus(r, status)).sort(SORTERS[sort]);
 
   const statusCounts: Record<RoomStatusFilter, number> = {
     semua: inFloor.length,
+    tersedia: inFloor.filter((r) => matchStatus(r, 'tersedia')).length,
     terisi: inFloor.filter((r) => matchStatus(r, 'terisi')).length,
-    kosong: inFloor.filter((r) => matchStatus(r, 'kosong')).length,
     tiket: inFloor.filter((r) => matchStatus(r, 'tiket')).length,
   };
 
@@ -47,8 +54,9 @@ export function useRooms() {
   return {
     query,
     total: rooms.length,
+    totalUnits: rooms.reduce((sum, r) => sum + r.units, 0),
     floors,
-    floorCount: (f: number) => rooms.filter((r) => r.floor === f).length,
+    floorCount: (f: string) => rooms.filter((r) => r.floor === f).length,
     floor,
     setFloor: reset(setFloorState),
     status,
@@ -67,6 +75,11 @@ export function useRooms() {
 
 export function useRoomDetail(id: string) {
   return useQuery({ queryKey: roomKeys.detail(id), queryFn: () => roomsApi.detail(id), enabled: Boolean(id) });
+}
+
+export function useOwnerKosOptions(enabled: boolean) {
+  const ownerName = useAuthStore((s) => s.user?.name ?? '');
+  return useQuery({ queryKey: roomKeys.kos(ownerName), queryFn: () => roomsApi.ownerKos(ownerName), enabled: enabled && Boolean(ownerName) });
 }
 
 export function useCreateRoom() {

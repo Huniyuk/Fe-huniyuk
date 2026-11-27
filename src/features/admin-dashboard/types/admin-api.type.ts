@@ -1,3 +1,5 @@
+import type { MediaApi } from '@/shared/types/media.type';
+
 export interface AdminKosHarga {
   sewa_per_bulan?: number | null;
   sewa_per_bulan_setelah_diskon?: number | null;
@@ -30,4 +32,41 @@ export interface AdminUserApi {
   role: string | null;
   nama_kos?: string | null;
   created_at: string | null;
+}
+
+export interface AdminUserStatsApi {
+  penghuni_kos?: number;
+  owner_kos?: number;
+  admin?: number;
+  total_pengguna?: number;
+  total_akun?: number;
+}
+
+export interface AdminDashboardSummaryApi {
+  permintaan_kemitraan?: {
+    total_pengajuan?: number;
+    perlu_review_cepat?: number;
+    status_breakdown?: Partial<Record<'pending' | 'revisi' | 'ditolak' | 'terverifikasi', number>>;
+    total_kost?: number;
+    keterangan?: string;
+  };
+  total_pengguna_aktif?: AdminUserStatsApi & {
+    pertumbuhan_label?: string;
+    akun_baru_bulan_ini?: number;
+  };
+  volume_transaksi?: {
+    bulan_label?: string;
+    total_volume?: number;
+    total_volume_formatted?: string;
+    fee_platform_persen?: number;
+    fee_platform?: number;
+    total_transaksi_aman?: number;
+    total_volume_keseluruhan?: number;
+    total_transaksi_keseluruhan?: number;
+  };
+}
+
+export interface AdminKosDetailApi extends AdminKosApi {
+  media?: MediaApi[] | null;
+  kamars?: { id: string; nama_kamar: string | null; tipe_kamar: string | null; sisa_unit?: number | null; jumlah_unit?: number | null }[] | null;
 }

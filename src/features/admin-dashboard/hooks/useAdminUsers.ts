@@ -6,14 +6,9 @@ import { useUserCounts } from '@/features/admin-dashboard/hooks/useAdminDashboar
 import { resolveAssetUrl } from '@/shared/utils/asset-url';
 import type { AdminUserApi } from '@/features/admin-dashboard/types/admin-api.type';
 import type { AdminUserFilters, AdminUserRowData, UserRoleKey } from '@/features/admin-dashboard/types/admin-users.type';
+import { initialsOf } from '@/shared/utils/initials';
 
 const AVATAR_TONES: AdminUserRowData['avatarTone'][] = ['brand', 'sky', 'amber', 'violet'];
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
-}
 
 function normalizeRole(rawRole: string | null): { key: Exclude<UserRoleKey, 'semua'>; label: string; prefix: string } {
   const r = (rawRole ?? '').toLowerCase();
@@ -30,7 +25,7 @@ function normalizeRole(rawRole: string | null): { key: Exclude<UserRoleKey, 'sem
 }
 
 function formatDateId(iso: string | null): string {
-  if (!iso) return '12 Jan 2024';
+  if (!iso) return '-';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -43,30 +38,22 @@ export function mapUserRow(u: AdminUserApi, idx: number): AdminUserRowData {
   const isPending = role.key === 'calon_pemilik';
 
   const relatedPrimary =
-    role.key === 'pemilik'
-      ? '2 Properti (16 Kamar)'
-      : role.key === 'calon_pemilik'
-        ? '1 Properti Listing Baru'
-        : role.key === 'admin'
-          ? 'Akses Super Admin'
-          : 'Kamar 204';
+    role.key === 'admin' ? 'Akses Admin' : role.key === 'penyewa' ? 'Penghuni Kos' : (u.nama_kos?.trim() || 'Belum ada kos');
 
-  const relatedSecondary =
-    u.nama_kos ||
-    (role.key === 'calon_pemilik' ? 'KTP & PBB Diunggah' : role.key === 'admin' ? 'Manajemen Platform' : 'Kos Griya Asri Harmoni');
+  const relatedSecondary = role.key === 'admin' ? 'Manajemen Platform' : role.key === 'penyewa' ? 'Riwayat sewa di menu Reservasi' : 'Pemilik Kos';
 
   return {
     id: String(u.id),
     displayId,
     name: u.name || 'Pengguna HuniYuk',
-    initials: getInitials(u.name || 'PG'),
+    initials: initialsOf(u.name || 'Pengguna'),
     avatar: u.avatar ? (resolveAssetUrl(u.avatar) ?? null) : null,
     avatarTone: AVATAR_TONES[idx % AVATAR_TONES.length],
     roleKey: role.key,
     roleLabel: role.label,
     verified: !isPending,
     pendingReview: isPending,
-    phone: u.phone_number || '+62 812-0000-0000',
+    phone: u.phone_number || '-',
     email: u.email,
     relatedPrimary,
     relatedSecondary,
@@ -90,7 +77,7 @@ export function useAdminUsers() {
 
   const usersQuery = useQuery({
     queryKey: adminKeys.userSearch(filters.query.trim()),
-    queryFn: () => adminApi.searchUsers(filters.query.trim()),
+    queryFn: () => adminApi.searchUsers(filters.query.trim(), 100),
     placeholderData: keepPreviousData,
   });
 
@@ -103,12 +90,13 @@ export function useAdminUsers() {
   const fetchedAt = usersQuery.dataUpdatedAt;
 
   const counts = useMemo(() => {
-    const apiCounts = userCountsQuery.data as Record<string, number> | undefined;
-    const penyewa = apiCounts?.penyewa ?? apiCounts?.tenant ?? allRows.filter((r) => r.roleKey === 'penyewa').length;
-    const pemilik = apiCounts?.pemilik ?? apiCounts?.owner ?? allRows.filter((r) => r.roleKey === 'pemilik').length;
-    const calonPemilik = apiCounts?.calon_pemilik ?? allRows.filter((r) => r.roleKey === 'calon_pemilik').length;
-    const admin = apiCounts?.admin ?? allRows.filter((r) => r.roleKey === 'admin').length;
-    const semua = apiCounts?.total ?? apiCounts?.semua ?? (penyewa + pemilik + calonPemilik + admin || allRows.length);
+    const api = userCountsQuery.data;
+    const countRole = (key: UserRoleKey) => allRows.filter((r) => r.roleKey === key).length;
+    const penyewa = api?.penghuni ?? countRole('penyewa');
+    const pemilik = api?.owner ?? countRole('pemilik');
+    const calonPemilik = countRole('calon_pemilik');
+    const admin = api?.admin ?? countRole('admin');
+    const semua = api?.total ?? allRows.length;
 
     return {
       semua,
