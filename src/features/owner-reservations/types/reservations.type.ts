@@ -6,21 +6,30 @@ export type PaymentBadgeVariant = 'booking' | 'paid' | 'va';
 
 export interface ReservationItem {
   id: string;
+  hasServerId: boolean;
   tenantName: string;
   avatarUrl: string;
-  profileTag: string; 
-  paymentBadge: string; 
+  profileTag: string;
+  paymentBadge: string;
   paymentVariant: PaymentBadgeVariant;
-  submittedAt: string; 
-  phone: string;
-  extraMetaIcon: 'mail' | 'office' | 'id';
-  extraMetaText: string; 
-  roomName: string; 
+  submittedAt?: string;
+  phone?: string;
+  extraMetaIcon?: 'mail' | 'office' | 'id';
+  extraMetaText?: string;
+  roomName: string;
   roomType: string;
-  durationLabel: string; 
-  durationPeriod: string; 
+  durationLabel: string;
+  durationPeriod: string;
+  totalPriceLabel: string;
   checkinSchedule: string;
   isUrgent: boolean;
   note?: string;
+  rejectionReason?: string;
   state: ReservationState;
+}
+
+export interface DecideReservationPayload {
+  id: string;
+  state: Exclude<ReservationState, 'menunggu'>;
+  alasanPenolakan?: string;
 }

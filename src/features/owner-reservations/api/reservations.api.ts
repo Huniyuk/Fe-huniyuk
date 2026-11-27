@@ -1,18 +1,34 @@
-import { reservationStore } from '@/features/owner-reservations/data/reservations.mock';
-import type { ReservationItem, ReservationState } from '@/features/owner-reservations/types/reservations.type';
+import { http } from '@/shared/config/axios';
+import { toReservationList } from '@/features/owner-reservations/api/reservations.mapper';
+import type {
+  DecideReservationPayload,
+  ReservationItem,
+  ReservationTab,
+} from '@/features/owner-reservations/types/reservations.type';
 
-const delay = <T,>(value: T, ms = 250) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
+const TAB_TO_API_STATUS: Record<Exclude<ReservationTab, 'semua'>, string> = {
+  menunggu: 'pending',
+  disetujui: 'disetujui',
+  ditolak: 'ditolak',
+};
 
 export const reservationsApi = {
-  list(): Promise<ReservationItem[]> {
-    return delay(reservationStore.map((r) => ({ ...r })));
+  async list(tab: ReservationTab = 'semua'): Promise<ReservationItem[]> {
+    if (tab === 'semua') {
+      const { data } = await http.get<unknown>('/owner/view-reservation');
+      return toReservationList(data);
+    }
+
+    const { data } = await http.get<unknown>('/owner/filter-reservation', {
+      params: { status: TAB_TO_API_STATUS[tab] },
+    });
+    return toReservationList(data);
   },
 
-  async decide(id: string, state: Exclude<ReservationState, 'menunggu'>): Promise<ReservationItem> {
-    const item = reservationStore.find((r) => r.id === id);
-    if (!item) throw new Error('Data reservasi tidak ditemukan.');
-    item.state = state;
-    item.isUrgent = false;
-    return delay({ ...item });
+  async decide({ id, state, alasanPenolakan }: DecideReservationPayload): Promise<void> {
+    await http.patch(`/owner/update_status/${encodeURIComponent(id)}`, {
+      status: state,
+      ...(alasanPenolakan ? { alasan_penolakan: alasanPenolakan } : {}),
+    });
   },
 };

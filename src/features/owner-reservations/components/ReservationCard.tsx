@@ -4,7 +4,7 @@ import { waLink } from '@/shared/utils/whatsapp';
 import type { PaymentBadgeVariant, ReservationItem } from '@/features/owner-reservations/types/reservations.type';
 
 const PAYMENT_BADGE_STYLE: Record<PaymentBadgeVariant, string> = {
-  booking: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+  booking: 'bg-amber-50 text-amber-700 border border-amber-200',
   paid: 'bg-emerald-100/80 text-emerald-800 border border-emerald-200',
   va: 'bg-sky-50 text-sky-700 border border-sky-200',
 };
@@ -32,10 +32,8 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
           : 'border-slate-200/80 shadow-2xs hover:border-slate-300',
       )}
     >
-      {/* Baris Atas: Profil Calon Penghuni + Estimasi Check-in */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
         <div className="flex items-start gap-3.5">
-          {/* Avatar + Badge Check hijau */}
           <div className="relative shrink-0">
             <img
               src={item.avatarUrl}
@@ -44,13 +42,12 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
             />
             <span
               className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-brand text-white ring-2 ring-white"
-              title="Akun Terverifikasi"
+              title="Calon Penghuni"
             >
               <Icon icon="material-symbols:verified-user-rounded" className="size-3" aria-hidden="true" />
             </span>
           </div>
 
-          {/* Nama, Tag Profil, Badge Pembayaran & Metadata */}
           <div className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-bold text-ink">{item.tenantName}</h3>
@@ -62,25 +59,32 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-              <span className="flex items-center gap-1.5">
-                <Icon icon="material-symbols:schedule-outline" className="size-3.5 text-slate-400" aria-hidden="true" />
-                {item.submittedAt}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Icon icon="material-symbols:call-outline" className="size-3.5 text-slate-400" aria-hidden="true" />
-                {item.phone}
-              </span>
-            </div>
+            {(item.submittedAt || item.phone) && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+                {item.submittedAt && (
+                  <span className="flex items-center gap-1.5">
+                    <Icon icon="material-symbols:schedule-outline" className="size-3.5 text-slate-400" aria-hidden="true" />
+                    {item.submittedAt}
+                  </span>
+                )}
+                {item.phone && (
+                  <span className="flex items-center gap-1.5">
+                    <Icon icon="material-symbols:call-outline" className="size-3.5 text-slate-400" aria-hidden="true" />
+                    {item.phone}
+                  </span>
+                )}
+              </div>
+            )}
 
-            <div className="flex items-center gap-1.5 text-xs text-muted">
-              <Icon icon={EXTRA_ICON_MAP[item.extraMetaIcon]} className="size-3.5 text-slate-400" aria-hidden="true" />
-              <span>{item.extraMetaText}</span>
-            </div>
+            {item.extraMetaText && item.extraMetaIcon && (
+              <div className="flex items-center gap-1.5 text-xs text-muted">
+                <Icon icon={EXTRA_ICON_MAP[item.extraMetaIcon]} className="size-3.5 text-slate-400" aria-hidden="true" />
+                <span>{item.extraMetaText}</span>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Kanan Atas: Estimasi Check-in */}
         <div className="flex flex-col items-start gap-1.5 lg:items-end">
           <span
             className={cn(
@@ -88,7 +92,7 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
               item.isUrgent ? 'text-red-600' : 'text-slate-400',
             )}
           >
-            {item.isUrgent ? 'ESTIMASI CHECK-IN SEGERA' : 'ESTIMASI CHECK-IN'}
+            {item.isUrgent ? 'ESTIMASI CHECK-IN SEGERA' : 'JADWAL CHECK-IN'}
           </span>
           <span
             className={cn(
@@ -108,10 +112,9 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
         </div>
       </div>
 
-      {/* Box Detail Kamar & Durasi Sewa */}
       <div className="grid gap-4 rounded-xl border border-slate-100 bg-surface-low/60 p-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="flex flex-col gap-0.5">
-          <span className="text-2xs font-medium text-muted">Kamar Dipesan</span>
+          <span className="text-2xs font-medium text-muted">Properti / Kost</span>
           <span className="text-sm font-bold text-ink">{item.roomName}</span>
           <span className="text-xs text-muted">{item.roomType}</span>
         </div>
@@ -120,9 +123,13 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
           <span className="text-sm font-bold text-ink">{item.durationLabel}</span>
           <span className="text-xs text-muted">{item.durationPeriod}</span>
         </div>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-2xs font-medium text-muted">Total Harga Sewa</span>
+          <span className="text-sm font-bold text-brand">{item.totalPriceLabel}</span>
+          <span className="text-xs text-muted">Estimasi total tagihan</span>
+        </div>
       </div>
 
-      {/* Box Catatan Calon (Opsional) */}
       {item.note && (
         <div className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5 text-xs text-body">
           <Icon icon="material-symbols:chat-bubble-outline" className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
@@ -132,33 +139,47 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
         </div>
       )}
 
-      {/* Footer Tombol Aksi */}
+      {item.state === 'ditolak' && item.rejectionReason && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-red-200/80 bg-red-50/60 px-3.5 py-2.5 text-xs text-red-700">
+          <Icon icon="material-symbols:info-outline" className="mt-0.5 size-4 shrink-0 text-red-600" aria-hidden="true" />
+          <p>
+            <strong className="font-semibold">Alasan Penolakan:</strong> {item.rejectionReason}
+          </p>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <a
-          href={waLink(item.phone)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-slate-50"
-        >
-          <Icon icon="ic:baseline-whatsapp" className="size-4 text-emerald-600" aria-hidden="true" />
-          Chat WhatsApp
-        </a>
+        <div>
+          {item.phone && (
+            <a
+              href={waLink(item.phone)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-slate-50"
+            >
+              <Icon icon="ic:baseline-whatsapp" className="size-4 text-emerald-600" aria-hidden="true" />
+              Chat WhatsApp
+            </a>
+          )}
+        </div>
 
         {item.state === 'menunggu' ? (
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || !item.hasServerId}
+              title={!item.hasServerId ? 'Menunggu field id / kost_id dari API backend' : undefined}
               onClick={onReject}
-              className="rounded-lg border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+              className="rounded-lg border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Tolak Reservasi
             </button>
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || !item.hasServerId}
+              title={!item.hasServerId ? 'Menunggu field id / kost_id dari API backend' : undefined}
               onClick={onApprove}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Icon icon="material-symbols:check-rounded" className="size-4" aria-hidden="true" />
               Terima &amp; Setujui

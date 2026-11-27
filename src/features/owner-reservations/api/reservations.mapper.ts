@@ -1,0 +1,102 @@
+import type { ReservationItem, ReservationState } from '@/features/owner-reservations/types/reservations.type';
+
+const DEFAULT_AVATAR =
+  'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80';
+
+function formatTanggalIndo(isoDate: string): string {
+  if (!isoDate) return '-';
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
+}
+
+function formatRupiah(nominal: number): string {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(nominal);
+}
+
+function hitungSelisihHari(isoDate: string): number | null {
+  if (!isoDate) return null;
+  const target = new Date(isoDate);
+  if (Number.isNaN(target.getTime())) return null;
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  target.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+}
+
+function mapStatus(rawStatus: unknown): ReservationState {
+  const s = String(rawStatus ?? '').toLowerCase().trim();
+  if (s === 'disetujui' || s === 'approved') return 'disetujui';
+  if (s === 'ditolak' || s === 'rejected') return 'ditolak';
+  return 'menunggu';
+}
+
+export function toReservationItem(raw: unknown, index = 0): ReservationItem {
+  const item = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+
+  const rawId = item.id ?? item.kost_id ?? item.reservasi_id;
+  const hasServerId = rawId !== undefined && rawId !== null && String(rawId).trim() !== '';
+  const id = hasServerId ? String(rawId) : `temp-res-${index}`;
+
+  const tenantName = String(item['nama penyewa'] ?? item.nama_penyewa ?? item.tenant_name ?? 'Calon Penghuni');
+  const roomName = String(item.nama_kost ?? item.room_name ?? 'Unit Kost');
+  const tanggalMasuk = String(item.tanggal_masuk ?? '');
+  const tanggalKeluar = String(item.tanggal_keluar ?? '');
+  const durasiBulan = Number(item.durasi_bulan ?? 1);
+  const totalHarga = Number(item.total_harga ?? 0);
+  const state = mapStatus(item.status);
+
+  const alasanRaw = item.alasan_penolakan;
+  const rejectionReason =
+    typeof alasanRaw === 'string' && alasanRaw.trim() !== '' ? alasanRaw.trim() : undefined;
+
+  const selisihHari = hitungSelisihHari(tanggalMasuk);
+  const isUrgent = state === 'menunggu' && selisihHari !== null && selisihHari <= 4;
+
+  let checkinSuffix = '';
+  if (state === 'menunggu' && selisihHari !== null) {
+    if (selisihHari < 0) checkinSuffix = 'Jadwal terlewat';
+    else if (selisihHari === 0) checkinSuffix = 'Hari ini • URGENT';
+    else checkinSuffix = `${selisihHari} Hari lagi${isUrgent ? ' • URGENT' : ''}`;
+  } else if (state === 'disetujui') {
+    checkinSuffix = 'Disetujui';
+  } else if (state === 'ditolak') {
+    checkinSuffix = 'Ditolak';
+  }
+
+  return {
+    id,
+    hasServerId,
+    tenantName,
+    avatarUrl: String(item.avatar_url ?? DEFAULT_AVATAR),
+    profileTag: String(item.profile_tag ?? 'Calon Penghuni'),
+    paymentBadge: state === 'disetujui' ? 'Disetujui' : state === 'ditolak' ? 'Ditolak' : 'Menunggu Konfirmasi',
+    paymentVariant: state === 'disetujui' ? 'paid' : 'booking',
+    submittedAt: item.created_at ? formatTanggalIndo(String(item.created_at)) : undefined,
+    phone: item.no_hp ? String(item.no_hp) : undefined,
+    roomName,
+    roomType: String(item.tipe_kamar ?? 'Sewa Kamar Kost'),
+    durationLabel: `${durasiBulan} Bulan`,
+    durationPeriod: `${formatTanggalIndo(tanggalMasuk)} – ${formatTanggalIndo(tanggalKeluar)}`,
+    totalPriceLabel: formatRupiah(totalHarga),
+    checkinSchedule: `${formatTanggalIndo(tanggalMasuk)}${checkinSuffix ? ` (${checkinSuffix})` : ''}`,
+    isUrgent,
+    note: item.catatan ? String(item.catatan) : undefined,
+    rejectionReason,
+    state,
+  };
+}
+
+export function toReservationList(payload: unknown): ReservationItem[] {
+  const root = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+  const list = Array.isArray(root.data) ? root.data : Array.isArray(payload) ? payload : [];
+  return list.map((entry, idx) => toReservationItem(entry, idx));
+}

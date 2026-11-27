@@ -19,16 +19,22 @@ const TABS: { value: ReservationTab; label: string }[] = [
 ];
 
 export function ReservationsView() {
-  const { query, items, counts, tab, setTab } = useReservations();
+  const { isPending, isError, items, counts, tab, setTab } = useReservations();
   const decide = useDecideReservation();
   const [rejecting, setRejecting] = useState<ReservationItem | null>(null);
+  const [alasanPenolakan, setAlasanPenolakan] = useState('');
 
-  const handleDecision = (item: ReservationItem, approved: boolean) => {
+  const handleDecision = (item: ReservationItem, approved: boolean, reason?: string) => {
     decide.mutate(
-      { id: item.id, state: approved ? 'disetujui' : 'ditolak' },
+      {
+        id: item.id,
+        state: approved ? 'disetujui' : 'ditolak',
+        alasanPenolakan: approved ? undefined : reason?.trim() || undefined,
+      },
       {
         onSuccess: () => {
           setRejecting(null);
+          setAlasanPenolakan('');
           toast.success(`Reservasi ${item.tenantName} (${item.roomName}) ${approved ? 'disetujui' : 'ditolak'}.`);
         },
         onError: (err) => toast.error(getErrorMessage(err)),
@@ -41,9 +47,7 @@ export function ReservationsView() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        {/* Card Container Utama */}
         <section className="flex flex-col gap-6 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-7">
-          {/* Header & Filter Pills */}
           <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
             <div className="flex items-start gap-3.5">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-brand">
@@ -66,7 +70,6 @@ export function ReservationsView() {
               </div>
             </div>
 
-            {/* Filter Tabs */}
             <div role="tablist" aria-label="Filter status reservasi" className="flex flex-wrap items-center gap-2">
               {TABS.map((t) => {
                 const active = tab === t.value;
@@ -94,11 +97,14 @@ export function ReservationsView() {
             </div>
           </div>
 
-          {/* Daftar Kartu Reservasi */}
-          {query.isPending ? (
+          {isPending ? (
             <div role="status" aria-label="Memuat reservasi" className="flex flex-col gap-4">
               <div className="h-52 animate-pulse rounded-2xl bg-slate-100" />
               <div className="h-52 animate-pulse rounded-2xl bg-slate-100" />
+            </div>
+          ) : isError ? (
+            <div className="rounded-2xl border border-red-200 bg-red-50/60 py-10 text-center text-sm text-red-700">
+              Gagal memuat data reservasi. Pastikan server backend aktif dan Anda login sebagai Owner.
             </div>
           ) : items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-200 py-12 text-center text-sm text-muted">
@@ -112,7 +118,10 @@ export function ReservationsView() {
                     item={item}
                     busy={busyId === item.id}
                     onApprove={() => handleDecision(item, true)}
-                    onReject={() => setRejecting(item)}
+                    onReject={() => {
+                      setAlasanPenolakan('');
+                      setRejecting(item);
+                    }}
                   />
                 </MotionItem>
               ))}
@@ -120,7 +129,6 @@ export function ReservationsView() {
           )}
         </section>
 
-        {/* Bottom Notification Banner */}
         {counts.menunggu > 0 && (
           <div className="flex flex-col justify-between gap-4 rounded-2xl border border-sky-200/80 bg-sky-50/70 p-4 sm:flex-row sm:items-center sm:px-6">
             <div className="flex items-center gap-3.5">
@@ -150,18 +158,37 @@ export function ReservationsView() {
         )}
       </div>
 
-      {/* Dialog Konfirmasi Penolakan */}
       <ConfirmDialog
         open={Boolean(rejecting)}
-        onClose={() => setRejecting(null)}
-        onConfirm={() => rejecting && handleDecision(rejecting, false)}
+        onClose={() => {
+          setRejecting(null);
+          setAlasanPenolakan('');
+        }}
+        onConfirm={() => rejecting && handleDecision(rejecting, false, alasanPenolakan)}
         loading={decide.isPending}
         title="Tolak pengajuan reservasi?"
         confirmLabel="Tolak Reservasi"
         description={
-          rejecting
-            ? `Pengajuan reservasi dari ${rejecting.tenantName} untuk ${rejecting.roomName} akan ditolak dan slot kamar akan kembali tersedia.`
-            : ''
+          rejecting ? (
+            <div className="flex flex-col gap-3">
+              <p>
+                Pengajuan reservasi dari <strong>{rejecting.tenantName}</strong> untuk{' '}
+                <strong>{rejecting.roomName}</strong> akan ditolak.
+              </p>
+              <label className="flex flex-col gap-1 text-left">
+                <span className="text-xs font-semibold text-ink">Alasan penolakan (opsional)</span>
+                <input
+                  type="text"
+                  value={alasanPenolakan}
+                  onChange={(e) => setAlasanPenolakan(e.target.value)}
+                  placeholder="Contoh: Kamar sedang dalam perbaikan"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-ink outline-none focus:border-brand"
+                />
+              </label>
+            </div>
+          ) : (
+            ''
+          )
         }
       />
     </AppShell>
