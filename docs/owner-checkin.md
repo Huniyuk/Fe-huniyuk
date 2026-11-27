@@ -27,14 +27,20 @@
    - Hasil aksi ditampilkan sebagai toast.
 
 ## 3. Daftar Endpoint API
-Backend **belum memiliki** endpoint check-in/check-out. Data masih **mock** (`data/checkin.mock.ts`) di balik lapisan API:
+| Method | Endpoint | Dipakai untuk | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/owner/view-reservation?per_page=100` | Daftar permohonan | `data[]`: `ReservarsiResource` (`nama_penyewa`, `nama_kost`, `kamar`, `tanggal_masuk`, `tanggal_keluar`, `durasi_bulan`, `status`, `label_pembayaran`, `sudah_lunas`) |
+| `PATCH` | `/api/owner/update_status/{id}` | Setujui / tolak check-in | Body: `{ status: disetujui \| ditolak, alasan_penolakan }`. Alasan **wajib** bila ditolak |
 
-| Fungsi FE | Usulan endpoint BE | Keterangan |
-| :--- | :--- | :--- |
-| `checkinApi.list()` | `GET /api/owner/move-requests` | Permohonan check-in/out + daftar cek |
-| `checkinApi.decide(id, state)` | `PATCH /api/owner/move-requests/{id}` | Body: `{ status: disetujui \| ditolak }` |
+Turunan data di FE (`api/checkin.mapper.ts`):
+- Reservasi `pending` → permohonan **check-in** menunggu persetujuan.
+- Reservasi `disetujui` → riwayat check-in. Bila `tanggal_keluar` ≤ 30 hari lagi → **jadwal check-out** (status Terjadwal, tanpa tombol aksi).
+- Reservasi `ditolak` → riwayat, dengan alasan penolakan.
+
 
 ## 4. Komponen & Catatan Teknis
-- **Komponen:** `CheckinView.tsx` (tab, pencarian, grup check-in/check-out, dialog konfirmasi tolak), `MovementCard.tsx`.
-- **Alur data:** `api/checkin.api.ts` (mock) → `hooks/useCheckin.ts` (`useCheckin`, `useDecideMovement`). Query key: `['owner-checkin', 'list']`.
-- Panel **Pergerakan Tamu** di dashboard owner (`MovementPanel`) masih memakai data statisnya sendiri.
+- **Komponen:** `CheckinView.tsx` (tab, pencarian, grup check-in/check-out), `MovementCard.tsx`, `RejectMovementDialog.tsx` (alasan wajib, maks. 500 karakter).
+- **Alur data:** `api/checkin.api.ts` → `api/checkin.mapper.ts` → `hooks/useCheckin.ts` (`useCheckin`, `useDecideMovement`). Query key: `['owner-checkin', 'list']`. Keputusan juga meng-invalidate `['owner-reservations']`, dan sebaliknya.
+- Panel **Aktivitas Check-in / Check-out** di dashboard owner memakai query yang sama lewat `owner-dashboard/hooks/useOwnerMovements.ts` (3 item teratas).
+- **Catatan backend:** belum ada endpoint persetujuan check-out / pengembalian deposit, sehingga check-out hanya ditampilkan sebagai jadwal.
+

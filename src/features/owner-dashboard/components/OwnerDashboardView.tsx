@@ -1,7 +1,8 @@
 import { Header } from '@/shared/components/layout/Header';
 import { Footer } from '@/shared/components/layout/Footer';
 import { WelcomeBanner } from '@/shared/components/layout/WelcomeBanner';
-import type { HeaderUser } from '@/shared/components/layout/layout.type';
+import { toHeaderUser } from '@/shared/utils/header-user';
+import { FOOTER_LINKS } from '@/shared/config/footer-links';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { useLogout } from '@/features/auth';
 import { useRoleNav } from '@/shared/hooks/useRoleNav';
@@ -10,7 +11,7 @@ import { OwnerStatCards } from '@/features/owner-dashboard/components/OwnerStatC
 import { IncidentPanel } from '@/features/owner-dashboard/components/IncidentPanel';
 import { MovementPanel } from '@/features/owner-dashboard/components/MovementPanel';
 import { BillingNotice } from '@/features/owner-dashboard/components/BillingNotice';
-import { demoOwner, movements, ownerFooterLinks } from '@/features/owner-dashboard/data/owner-dashboard.mock';
+import { useOwnerMovements } from '@/features/owner-dashboard/hooks/useOwnerMovements';
 import { useOwnerDashboard } from '@/features/owner-dashboard/hooks/useOwnerDashboard';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { useUnreadNotifications } from '@/features/notifications/hooks/useNotifications';
@@ -21,10 +22,9 @@ export function OwnerDashboardView() {
   const unread = useUnreadNotifications();
   const nav = useRoleNav(ROLES.OWNER);
   const dashboard = useOwnerDashboard();
+  const movement = useOwnerMovements();
 
-  const profile: HeaderUser = user
-    ? { fullName: user.name, firstName: user.name.split(/\s+/)[0] ?? user.name, avatarUrl: user.avatarUrl, roleBadge: 'Owner' }
-    : demoOwner;
+  const profile = toHeaderUser(user, 'Owner');
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -55,7 +55,7 @@ export function OwnerDashboardView() {
               />
             </MotionItem>
             <MotionItem index={1}>
-              <MovementPanel movements={movements} />
+              <MovementPanel movements={movement.movements} loading={movement.loading} />
             </MotionItem>
           </div>
 
@@ -65,7 +65,7 @@ export function OwnerDashboardView() {
         </div>
       </main>
 
-      <Footer links={ownerFooterLinks} />
+      <Footer links={FOOTER_LINKS} />
     </div>
   );
 }

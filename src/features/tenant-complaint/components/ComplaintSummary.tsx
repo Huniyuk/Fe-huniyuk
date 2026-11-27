@@ -32,7 +32,6 @@ export function ComplaintSummary({ counts }: { counts: ComplaintCounts | null })
               {counts ? counts[stat.id] : '–'}
             </h3>
 
-            {/* Dekorasi lingkaran atas & bawah sesuai foto 1 */}
             <div
               className={`pointer-events-none absolute rounded-full ${stat.circleTop}`}
             />

@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { cn } from '@/shared/utils/cn';
 import { SafeImage } from '@/shared/components/ui/SafeImage';
 import type { ProfileSummary } from '@/features/account/data/profile.data';
+import { initialsOf } from '@/shared/utils/initials';
 
 const BADGE_TONE = {
   brand: 'bg-brand/10 text-brand',
@@ -49,7 +50,7 @@ export function ProfileHeaderCard({ name, email, avatarUrl, summary, onFileChang
     toast.info('Foto dipilih. Tekan "Edit profil" untuk menyimpan.');
   };
 
-  const initials = name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
+  const initials = initialsOf(name);
 
   return (
     <div className="flex flex-col gap-5 border-b border-line/60 pb-6 sm:flex-row sm:items-center">

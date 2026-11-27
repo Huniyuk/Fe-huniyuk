@@ -11,7 +11,6 @@ export function ComplaintCard({ complaint, onSelect }: ComplaintCardProps) {
   return (
     <Card className="flex flex-col justify-between gap-4 rounded-2xl px-6 py-5 sm:flex-row sm:items-center">
       <div className="min-w-0 space-y-2">
-        {/* Baris atas: Nomor Tiket & Badges */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold text-ink">
             Tiket #{complaint.id}
@@ -70,15 +69,12 @@ export function ComplaintCard({ complaint, onSelect }: ComplaintCardProps) {
           )}
         </div>
 
-        {/* Judul tiket */}
         <h3 className="text-[17px] font-bold text-ink">{complaint.title}</h3>
 
-        {/* Deskripsi keluhan */}
         <p className="text-[13px] leading-relaxed text-muted">
           {complaint.description}
         </p>
 
-        {/* Baris metadata bawah */}
         <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
           <span className="inline-flex items-center gap-1.5 text-muted">
             <Icon
@@ -100,7 +96,6 @@ export function ComplaintCard({ complaint, onSelect }: ComplaintCardProps) {
         </div>
       </div>
 
-      {/* Tombol aksi kanan */}
       <div className="shrink-0 self-start sm:self-center">
         <button
           type="button"

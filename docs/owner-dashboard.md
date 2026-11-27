@@ -34,7 +34,7 @@ Endpoint backend yang **tersedia tetapi belum dipakai** (`POST /owner/add-kost` 
   - Loading: skeleton kartu statistik & daftar laporan.
   - Empty: "Tidak ada laporan kerusakan".
   - Error: pesan + **Coba Lagi** di panel laporan. Gagal mengubah status tampil sebagai toast.
-- **Masih statis (belum ada endpoint):** panel check-in/check-out (`movements` di `data/owner-dashboard.mock.ts`). Halaman penuhnya ada di `/pemilik/check-in` (lihat [owner-checkin.md](owner-checkin.md)).
+- **Panel check-in/check-out:** `hooks/useOwnerMovements.ts` memakai data reservasi (`GET /owner/view-reservation`) yang sama dengan halaman `/pemilik/check-in` (lihat [owner-checkin.md](owner-checkin.md)).
 - **Catatan backend:** `GET /owner/view-all` & `/owner/view-all_detail` mengembalikan **semua kos** (`Kost::all()`), bukan hanya milik owner. Karena itu kartu statistik tidak memakai data kos (kapasitas/okupansi), melainkan tagihan & laporan yang sudah dibatasi per owner. Setelah BE memfilter berdasarkan `user_id`, statistik kapasitas kamar bisa ditambahkan.
 
 

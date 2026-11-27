@@ -8,7 +8,7 @@ export interface ReservationItem {
   id: string;
   hasServerId: boolean;
   tenantName: string;
-  avatarUrl: string;
+  avatarUrl: string | null;
   profileTag: string;
   paymentBadge: string;
   paymentVariant: PaymentBadgeVariant;

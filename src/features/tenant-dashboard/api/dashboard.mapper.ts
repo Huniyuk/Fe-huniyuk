@@ -4,7 +4,7 @@ import { KATEGORI_OPTIONS, type LaporanApi, type LaporanCounters } from '@/featu
 import { METODE_OPTIONS, STATUS_META, methodMeta, periodText, type Tagihan } from '@/features/tagihan';
 import type { KosDetail } from '@/features/kos-detail';
 import type { BadgeTone } from '@/shared/components/ui/Badge';
-import type { ActivityItem, Bill, RoomDetail, StatItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
+import type { ActivityItem, Bill, ImportantInfo, RoomDetail, StatItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 
 const LAPORAN_STATUS: Record<LaporanApi['status'], { label: string; tone: BadgeTone }> = {
   draft: { label: 'Draf', tone: 'neutral' },
@@ -99,6 +99,11 @@ export function buildRoom(t: Tagihan | null, kos: KosDetail | null): RoomDetail 
     address: kos?.address ?? 'Alamat belum tersedia',
     facilities: (kos?.facilities ?? []).map((f) => ({ icon: f.icon, label: f.title })),
   };
+}
+
+export function buildImportantInfo(kos: KosDetail | null): ImportantInfo | null {
+  if (!kos) return null;
+  return { kosId: kos.id, kosName: kos.name, address: kos.address, description: kos.description };
 }
 
 export function buildBill(t: Tagihan | null): Bill | null {

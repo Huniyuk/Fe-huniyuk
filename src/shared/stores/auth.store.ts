@@ -13,6 +13,7 @@ export interface SessionUser {
   bankName?: string | null;
   accountNumber?: string | null;
   accountHolder?: string | null;
+  createdAt?: string | null;
 }
 
 const definedOnly = <T extends object>(obj: T): Partial<T> =>

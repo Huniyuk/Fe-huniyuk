@@ -32,5 +32,6 @@ Nama & avatar di header diambil dari sesi login (`GET /auth/me`).
   - Data kamar belum ada: kartu hunian menampilkan pesan bahwa data muncul setelah pengelola menerbitkan tagihan.
   - Aktivitas kosong: "Belum ada aktivitas".
   - Error query: tidak memunculkan toast (`meta.silent`), kartu jatuh ke tampilan kosong.
-- **Masih statis (belum ada endpoint):** kartu Informasi Penting Kos, kontak pengelola di kartu hunian (disembunyikan), angka badge notifikasi.
+- **Informasi Penting Kos:** nama, alamat, dan deskripsi kos aktif dari `GET /view-kost-details/{kost_id}`. Bila belum ada kos aktif, kartu menampilkan pesan kosong.
+- **Laporan:** BE kini memasang middleware `active.kost`. Penyewa tanpa kos aktif mendapat 403 dan halaman Laporan menampilkan `NoActiveKos`.
 - **Catatan:** data kamar diturunkan dari tagihan aktif. Backend belum punya endpoint "kamar saya", jadi kalau semua tagihan sudah lunas, detail kos tidak tampil.

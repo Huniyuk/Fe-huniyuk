@@ -1,22 +1,30 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { PATHS } from '@/shared/config/paths';
+import { formatDateLong } from '@/shared/utils/date';
 import type { RoomTicket } from '@/features/owner-rooms/types/room.type';
 
-export function RoomTicketCard({ ticket, tenant }: { ticket: RoomTicket; tenant: string | null }) {
+const STATUS: Record<string, string> = { menunggu: 'Menunggu Ditangani', dalam_proses: 'Sedang Dikerjakan' };
+
+export function RoomTicketCard({ ticket }: { ticket: RoomTicket }) {
   return (
-    <section aria-labelledby="ticket-title" className="flex flex-col gap-4 rounded-2xl border border-danger-soft bg-white p-5 shadow-xs">
+    <section aria-labelledby={`ticket-${ticket.id}`} className="flex flex-col gap-4 rounded-2xl border border-danger-soft bg-white p-5 shadow-xs">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-2xs font-semibold text-danger-ink">Tiket #{ticket.code}</span>
-        <span className="text-2xs font-semibold text-body">Urgensi: {ticket.urgency}</span>
-        <span className="ml-auto rounded-full bg-aqua/60 px-2.5 py-0.5 text-2xs font-semibold text-on-aqua">Teknisi Dijadwalkan</span>
+        {ticket.priority && <span className="text-2xs font-semibold text-body capitalize">Prioritas: {ticket.priority}</span>}
+        <span className="ml-auto rounded-full bg-aqua/60 px-2.5 py-0.5 text-2xs font-semibold text-on-aqua">{STATUS[ticket.status] ?? ticket.status}</span>
       </div>
       <div>
-        <h2 id="ticket-title" className="text-lg font-bold text-ink">
+        <h2 id={`ticket-${ticket.id}`} className="text-lg font-bold text-ink">
           {ticket.title}
         </h2>
         <p className="text-xs text-muted">
-          {ticket.reportedAt} oleh <b className="text-body">{tenant ?? 'Penghuni'}</b> (Penghuni)
+          {formatDateLong(ticket.reportedAt)}
+          {ticket.reporter && (
+            <>
+              {' '}oleh <b className="text-body">{ticket.reporter}</b>
+            </>
+          )}
         </p>
       </div>
       <div className="rounded-xl bg-surface-low p-4">
@@ -26,12 +34,11 @@ export function RoomTicketCard({ ticket, tenant }: { ticket: RoomTicket; tenant:
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-2xs text-muted">Teknisi Bertugas:</dt>
-          <dd className="font-semibold text-ink">{ticket.technician}</dd>
+          <dd className="font-semibold text-ink">{ticket.technician ?? 'Belum ditugaskan'}</dd>
         </div>
         <div>
           <dt className="text-2xs text-muted">Jadwal Perbaikan:</dt>
-          <dd className="font-semibold text-ink">{ticket.schedule}</dd>
-          <dd className="text-2xs text-body">Kunci cadangan dipegang penjaga</dd>
+          <dd className="font-semibold text-ink">{ticket.schedule ? formatDateLong(ticket.schedule) : 'Belum dijadwalkan'}</dd>
         </div>
       </dl>
       <div className="flex flex-wrap justify-end gap-2">

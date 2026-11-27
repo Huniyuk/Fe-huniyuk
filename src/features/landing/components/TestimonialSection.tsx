@@ -3,15 +3,9 @@ import { useUlasan } from '@/features/katalog';
 import { SectionHeading } from '@/features/landing/components/SectionHeading';
 import { MotionGroup } from '@/shared/components/motion/MotionGroup';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
+import { initialsOf } from '@/shared/utils/initials';
 
 const MAX_REVIEWS = 6;
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
-
 export function TestimonialSection() {
   const { data } = useUlasan();
   const reviews = (data ?? []).filter((u) => u.comment).slice(0, MAX_REVIEWS);
@@ -48,7 +42,7 @@ export function TestimonialSection() {
                 </div>
                 <figcaption className="flex items-center gap-4 bg-surface-high/40 px-6 pt-4 pb-6">
                   <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
-                    {initials(u.userName)}
+                    {initialsOf(u.userName)}
                   </span>
                   <span className="flex flex-col">
                     <span className="text-lg leading-[26px] font-bold text-ink">{u.userName}</span>

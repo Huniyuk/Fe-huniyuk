@@ -31,7 +31,7 @@ export const ROLE_NAV: Record<Role, { portalLabel: string; homeHref: string; rol
     items: [
       { label: 'Manajemen', href: PATHS.adminKos },
       { label: 'Kelola akun & Pengguna', href: PATHS.adminUsers },
-      { label: 'Monitoring Transaksi', href: `${PATHS.admin}#escrow` },
+      { label: 'Monitoring Transaksi', href: `${PATHS.admin}#transaksi` },
       { label: 'Bantuan', href: PATHS.faq },
     ],
   },

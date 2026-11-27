@@ -1,17 +1,17 @@
-import { movementStore } from '@/features/owner-checkin/data/checkin.mock';
-import type { MovementRequest, MovementState } from '@/features/owner-checkin/types/checkin.type';
-
-const delay = <T,>(value: T, ms = 250) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
+import { http } from '@/shared/config/axios';
+import { toMovements } from '@/features/owner-checkin/api/checkin.mapper';
+import type { MovementRequest, ReservationApi } from '@/features/owner-checkin/types/checkin.type';
 
 export const checkinApi = {
-  list(): Promise<MovementRequest[]> {
-    return delay(movementStore.map((m) => ({ ...m })));
+  async list(): Promise<MovementRequest[]> {
+    const { data } = await http.get<{ data?: ReservationApi[] | null }>('/owner/view-reservation', { params: { per_page: 100 } });
+    return toMovements(Array.isArray(data.data) ? data.data : []);
   },
 
-  async decide(id: string, state: Exclude<MovementState, 'menunggu'>): Promise<MovementRequest> {
-    const item = movementStore.find((m) => m.id === id);
-    if (!item) throw new Error('Permohonan tidak ditemukan.');
-    item.state = state;
-    return delay({ ...item });
+  async decide(reservationId: string, state: 'disetujui' | 'ditolak', alasan?: string): Promise<void> {
+    await http.patch(`/owner/update_status/${encodeURIComponent(reservationId)}`, {
+      status: state,
+      alasan_penolakan: state === 'ditolak' ? alasan : undefined,
+    });
   },
 };

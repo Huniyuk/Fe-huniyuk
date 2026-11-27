@@ -1,6 +1,7 @@
 import { Header } from '@/shared/components/layout/Header';
 import { Footer } from '@/shared/components/layout/Footer';
-import type { HeaderUser } from '@/shared/components/layout/layout.type';
+import { toHeaderUser } from '@/shared/utils/header-user';
+import { FOOTER_LINKS } from '@/shared/config/footer-links';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { useLogout } from '@/features/auth';
 import { useRoleNav } from '@/shared/hooks/useRoleNav';
@@ -11,7 +12,6 @@ import { RoomDetailCard } from '@/features/tenant-dashboard/components/RoomDetai
 import { ActivityCard } from '@/features/tenant-dashboard/components/ActivityCard';
 import { BillCard } from '@/features/tenant-dashboard/components/BillCard';
 import { ImportantInfoCard } from '@/features/tenant-dashboard/components/ImportantInfoCard';
-import { demoTenant, footerLinks, importantInfo } from '@/features/tenant-dashboard/data/tenant-dashboard.mock';
 import { useTenantDashboard } from '@/features/tenant-dashboard/hooks/useTenantDashboard';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { useUnreadNotifications } from '@/features/notifications/hooks/useNotifications';
@@ -21,11 +21,9 @@ export function TenantDashboardView() {
   const logout = useLogout();
   const unread = useUnreadNotifications();
   const nav = useRoleNav(ROLES.USER);
-  const { stats, room, bill, activities } = useTenantDashboard();
+  const { stats, room, bill, activities, info } = useTenantDashboard();
 
-  const profile: HeaderUser = user
-    ? { fullName: user.name, firstName: user.name.split(/\s+/)[0] ?? user.name, avatarUrl: user.avatarUrl }
-    : demoTenant;
+  const profile = toHeaderUser(user);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -50,14 +48,14 @@ export function TenantDashboardView() {
                 <BillCard bill={bill} />
               </MotionItem>
               <MotionItem index={3} className="order-4 xl:order-none">
-                <ImportantInfoCard info={importantInfo} />
+                <ImportantInfoCard info={info} />
               </MotionItem>
             </div>
           </div>
         </div>
       </main>
 
-      <Footer links={footerLinks} />
+      <Footer links={FOOTER_LINKS} />
     </div>
   );
 }

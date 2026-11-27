@@ -36,6 +36,7 @@ function toSessionUser(raw: RawAuthUser): SessionUser {
     bankName: pickField(raw, FIELD_ALIASES.bankName),
     accountNumber: pickField(raw, FIELD_ALIASES.accountNumber),
     accountHolder: pickField(raw, FIELD_ALIASES.accountHolder),
+    createdAt: raw.created_at ?? null,
   };
 }
 

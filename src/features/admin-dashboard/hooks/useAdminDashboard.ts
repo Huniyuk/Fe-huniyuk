@@ -17,6 +17,22 @@ export function useUserCounts() {
   return useQuery({ queryKey: adminKeys.userCounts(), queryFn: adminApi.userCounts });
 }
 
+export function useAdminSummary() {
+  return useQuery({ queryKey: adminKeys.summary(), queryFn: adminApi.dashboardSummary });
+}
+
+export function useAdminKosDetail(id: string) {
+  return useQuery({ queryKey: adminKeys.kosDetail(id), queryFn: () => adminApi.kosDetail(id), enabled: Boolean(id) });
+}
+
+export function useSaveCurationNote() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, catatan }: { id: string; catatan: string }) => adminApi.saveNote(id, catatan),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: adminKeys.kos() }),
+  });
+}
+
 export function useVerifyKos() {
   const queryClient = useQueryClient();
   return useMutation({

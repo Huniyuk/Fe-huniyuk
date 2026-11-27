@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useLaporanSummary } from '@/features/laporan-kerusakan';
 import { useRiwayatPembayaran, useTagihanAktif, type RiwayatFilters } from '@/features/tagihan';
 import { useKosDetail } from '@/features/kos-detail';
-import { buildActivities, buildBill, buildRoom, buildStats } from '@/features/tenant-dashboard/api/dashboard.mapper';
+import { buildActivities, buildBill, buildImportantInfo, buildRoom, buildStats } from '@/features/tenant-dashboard/api/dashboard.mapper';
 
 const LAST_PAYMENTS: RiwayatFilters = { search: '', tahun: '', status: 'lunas', jenis: '', page: 1 };
 
@@ -23,6 +23,7 @@ export function useTenantDashboard() {
       stats: buildStats(tagihan, laporan?.counters ?? null, latestActive, kos),
       room: buildRoom(tagihan, kos),
       bill: buildBill(tagihan),
+      info: buildImportantInfo(kos),
       activities: buildActivities(items, riwayatQ.data?.items.slice(0, 3) ?? []),
       loading: tagihanQ.isPending || laporanQ.isPending,
     };

@@ -1,39 +1,49 @@
-import { roomsStore, toRoomDetail } from '@/features/owner-rooms/data/rooms.mock';
-import type { NewRoomPayload, Room, RoomDetail } from '@/features/owner-rooms/types/room.type';
+import { http } from '@/shared/config/axios';
+import type { ApiResponse } from '@/shared/types/api-response.type';
+import type { LaporanApi } from '@/features/laporan-kerusakan';
+import type { ReservationApi } from '@/features/owner-checkin/types/checkin.type';
+import { toRoom, toRoomDetail } from '@/features/owner-rooms/api/rooms.mapper';
+import type { KamarApi, NewRoomPayload, OwnerKosOption, Room, RoomDetail } from '@/features/owner-rooms/types/room.type';
 
-const delay = <T,>(value: T, ms = 250) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
+const ALL = { params: { per_page: 100 } };
+
+const list = <T,>(payload: { data?: T[] | null }) => (Array.isArray(payload.data) ? payload.data : []);
+
+async function openReports(): Promise<LaporanApi[]> {
+  const { data } = await http.get<{ data?: LaporanApi[] | null }>('/owner/damage-reports', ALL);
+  return list(data);
+}
 
 export const roomsApi = {
-  list(): Promise<Room[]> {
-    return delay([...roomsStore]);
+  async list(): Promise<Room[]> {
+    const [rooms, reports] = await Promise.all([http.get<{ data?: KamarApi[] | null }>('/owner/rooms', ALL), openReports()]);
+    return list(rooms.data).map((k) => toRoom(k, reports));
   },
 
   async detail(id: string): Promise<RoomDetail> {
-    const room = roomsStore.find((r) => r.id === id);
-    if (!room) throw new Error('Kamar tidak ditemukan.');
-    return delay(toRoomDetail(room));
+    const [room, reports, reservations] = await Promise.all([
+      http.get<ApiResponse<KamarApi | null>>(`/owner/rooms/${encodeURIComponent(id)}`),
+      openReports(),
+      http.get<{ data?: ReservationApi[] | null }>('/owner/view-reservation', ALL),
+    ]);
+    if (!room.data.data) throw new Error('Kamar tidak ditemukan.');
+    return toRoomDetail(room.data.data, reports, list(reservations.data));
   },
 
-  async create(payload: NewRoomPayload): Promise<Room> {
-    const number = payload.name.match(/\d+/)?.[0] ?? String(roomsStore.length + 1);
-    if (roomsStore.some((r) => r.number === number)) throw new Error(`Nomor kamar ${number} sudah terdaftar.`);
-    const room: Room = {
-      id: `room-${number}-${Date.now()}`,
-      number,
-      name: payload.name,
-      floor: payload.floor,
-      building: payload.building,
-      size: 12,
-      feature: payload.type,
-      status: payload.status,
-      price: payload.price,
-      facilities: payload.facilities,
-      tenant: null,
-      leaseStart: null,
-      leaseEnd: null,
-      ticket: null,
-    };
-    roomsStore.push(room);
-    return delay(room);
+  async ownerKos(ownerName: string): Promise<OwnerKosOption[]> {
+    const { data } = await http.get<{ data?: { id: string; nama_kost: string | null; nama_owner?: string | null }[] | null }>('/owner/view-all', ALL);
+    const name = ownerName.trim().toLowerCase();
+    return list(data)
+      .filter((k) => (k.nama_owner ?? '').trim().toLowerCase() === name)
+      .map((k) => ({ id: k.id, name: k.nama_kost?.trim() || 'Kos tanpa nama' }));
+  },
+
+  async create({ kostId, ...payload }: NewRoomPayload): Promise<Room> {
+    const { data } = await http.post<ApiResponse<KamarApi | null>>(`/owner/kosts/${encodeURIComponent(kostId)}/rooms`, {
+      ...payload,
+      sisa_unit: payload.status_kamar === 'tersedia' ? payload.jumlah_unit : 0,
+    });
+    if (!data.data) throw new Error('Kamar gagal disimpan.');
+    return toRoom(data.data);
   },
 };

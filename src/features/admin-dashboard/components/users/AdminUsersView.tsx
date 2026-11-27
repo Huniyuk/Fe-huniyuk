@@ -1,201 +1,68 @@
 import { Icon } from '@iconify/react';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { Pagination } from '@/shared/components/ui/Pagination';
 import { PATHS } from '@/shared/config/paths';
 import { useAdminUsers } from '@/features/admin-dashboard/hooks/useAdminUsers';
 import { UserRow } from '@/features/admin-dashboard/components/users/UserRow';
-import type { AdminUserFilters, UserRoleKey } from '@/features/admin-dashboard/types/admin-users.type';
+import { UsersToolbar } from '@/features/admin-dashboard/components/users/UsersToolbar';
+
+const n = (v: number) => v.toLocaleString('id-ID');
 
 export function AdminUsersView() {
   const { rows, totalFiltered, counts, filters, updateFilter, page, pageSize, totalPages, setPage, isLoading, refetch } = useAdminUsers();
 
-  const tabs: { key: UserRoleKey; label: string; count: number }[] = [
-    { key: 'semua', label: 'Semua Akun', count: counts.semua },
-    { key: 'penyewa', label: 'Penyewa', count: counts.penyewa },
-    { key: 'pemilik', label: 'Pemilik Kos / Mitra', count: counts.pemilik },
-    { key: 'calon_pemilik', label: 'Mitra Baru Onboarding', count: counts.calon_pemilik },
-    { key: 'admin', label: 'Tim Admin & Operator', count: counts.admin },
-  ];
-
   const stats = [
-    {
-      title: 'Penyewa Aktif',
-      badge: '+84 hari ini',
-      value: counts.penyewa.toLocaleString('id-ID'),
-      unit: 'penghuni aktif',
-      description: 'Akun penyewa terverifikasi aktif bertransaksi dan menempati kos di seluruh kota operasional.',
-    },
-    {
-      title: 'Pemilik Kos Terdaftar',
-      badge: '+12 minggu ini',
-      value: counts.pemilik.toLocaleString('id-ID'),
-      unit: 'juragan mitra',
-      description: 'Juragan kos terverifikasi dengan listing aktif dan terintegrasi sistem billing otomatis.',
-    },
-    {
-      title: 'Total semua akun',
-      badge: '+18 minggu ini',
-      value: counts.semua.toLocaleString('id-ID'),
-      unit: 'Total akun',
-      description: 'Juragan kos baru yang telah lulus verifikasi berkas dan siap mempublikasikan kamar kos.',
-    },
+    { title: 'Penyewa', value: counts.penyewa, unit: 'akun penyewa', description: 'Akun dengan peran penghuni kos.' },
+    { title: 'Pemilik Kos', value: counts.pemilik, unit: 'akun pemilik', description: 'Akun dengan peran pemilik kos (mitra).' },
+    { title: 'Total Akun', value: counts.semua, unit: 'akun terdaftar', description: 'Seluruh akun di platform HuniYuk, termasuk admin.' },
   ];
 
-  const startEntry = totalFiltered === 0 ? 0 : (page - 1) * pageSize + 1;
-  const endEntry = Math.min(page * pageSize, totalFiltered);
+  const start = totalFiltered === 0 ? 0 : (page - 1) * pageSize + 1;
+  const end = Math.min(page * pageSize, totalFiltered);
 
   return (
     <AppShell>
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.admin }, { label: 'Kelola Akun & Pengguna' }]} />
 
-        {/* Page Header */}
         <div className="flex items-start gap-4">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand/12 text-brand">
-            <Icon icon="material-symbols:manage-accounts-outline" className="size-6" />
-          </div>
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand/12 text-brand">
+            <Icon icon="material-symbols:manage-accounts-outline" className="size-6" aria-hidden="true" />
+          </span>
           <div className="max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-[28px]">Kelola Akun &amp; Pengguna</h1>
-              <span className="rounded-full bg-brand/10 px-3 py-0.5 text-[11px] font-bold tracking-wide text-brand uppercase">
-                {counts.semua.toLocaleString('id-ID')} TOTAL AKUN
-              </span>
+              <span className="rounded-full bg-brand/10 px-3 py-0.5 text-[11px] font-bold tracking-wide text-brand uppercase">{n(counts.semua)} Total Akun</span>
             </div>
-            <p className="mt-1.5 text-sm leading-relaxed text-body">
-              Pusat kontrol dan direktori seluruh akun pengguna platform HuniYuk. Kelola data penyewa aktif, verifikasi kepemilikan juragan kos, penanganan fraud akun, dan hak akses staf pengelola.
-            </p>
+            <p className="mt-1.5 text-sm leading-relaxed text-body">Direktori seluruh akun pengguna HuniYuk: penyewa, pemilik kos, dan tim admin.</p>
           </div>
         </div>
 
-        {/* 3 Summary Stat Cards */}
         <section className="grid gap-4 md:grid-cols-3">
-          {stats.map((stat) => (
-            <div key={stat.title} className="flex flex-col justify-between rounded-2xl bg-white p-5 shadow-xs">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-body">
-                    <span className="size-2 rounded-full bg-brand" />
-                    <span>{stat.title}</span>
-                  </div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                    <Icon icon="material-symbols:trending-up" className="size-3.5" />
-                    {stat.badge}
-                  </span>
-                </div>
-
-                <div className="mt-4 flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold tracking-tight text-ink">{stat.value}</span>
-                  <span className="text-xs font-medium text-muted">{stat.unit}</span>
-                </div>
-              </div>
-
-              <p className="mt-3 text-xs leading-relaxed text-muted">{stat.description}</p>
+          {stats.map((s) => (
+            <div key={s.title} className="flex flex-col justify-between rounded-2xl bg-white p-5 shadow-xs">
+              <p className="flex items-center gap-2 text-xs font-semibold text-body">
+                <span className="size-2 rounded-full bg-brand" />
+                {s.title}
+              </p>
+              <p className="mt-4 flex items-baseline gap-2">
+                <span className="text-3xl font-extrabold tracking-tight text-ink">{n(s.value)}</span>
+                <span className="text-xs font-medium text-muted">{s.unit}</span>
+              </p>
+              <p className="mt-3 text-xs leading-relaxed text-muted">{s.description}</p>
             </div>
           ))}
         </section>
 
-        {/* Search & Filter Container */}
-        <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-xs sm:p-5">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div className="relative flex-1">
-              <Icon icon="material-symbols:search" className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
-              <input
-                type="text"
-                value={filters.query}
-                onChange={(e) => updateFilter('query', e.target.value)}
-                placeholder="Cari email, no WhatsApp, nama, atau ID Pengguna..."
-                className="w-full rounded-xl border border-line bg-surface-mid/50 py-2.5 pr-9 pl-10 text-sm text-ink placeholder:text-muted focus:border-brand focus:bg-white focus:outline-none"
-              />
-              {filters.query && (
-                <button
-                  type="button"
-                  onClick={() => updateFilter('query', '')}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-muted hover:text-ink"
-                  aria-label="Hapus pencarian"
-                >
-                  <Icon icon="material-symbols:close" className="size-4" />
-                </button>
-              )}
-            </div>
+        <UsersToolbar filters={filters} counts={counts} onChange={updateFilter} />
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative">
-                <Icon icon="material-symbols:badge-outline" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-brand" />
-                <select
-                  value={filters.roleSelect}
-                  onChange={(e) => updateFilter('roleSelect', e.target.value as UserRoleKey)}
-                  className="appearance-none rounded-xl border border-line bg-surface-mid/40 py-2.5 pr-8 pl-9 text-xs font-semibold text-ink focus:border-brand focus:bg-white focus:outline-none"
-                >
-                  <option value="semua">Peran: Semua Tipe</option>
-                  <option value="penyewa">Peran: Penyewa</option>
-                  <option value="pemilik">Peran: Pemilik Kos</option>
-                  <option value="calon_pemilik">Peran: Calon Pemilik</option>
-                  <option value="admin">Peran: Tim Admin</option>
-                </select>
-                <Icon icon="material-symbols:keyboard-arrow-down" className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted" />
-              </div>
-
-              <div className="relative">
-                <Icon icon="material-symbols:calendar-today-outline" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-brand" />
-                <select
-                  value={filters.timeRange}
-                  onChange={(e) => updateFilter('timeRange', e.target.value as AdminUserFilters['timeRange'])}
-                  className="appearance-none rounded-xl border border-line bg-surface-mid/40 py-2.5 pr-8 pl-9 text-xs font-semibold text-ink focus:border-brand focus:bg-white focus:outline-none"
-                >
-                  <option value="all">Semua Waktu</option>
-                  <option value="today">Hari Ini</option>
-                  <option value="7d">7 Hari Terakhir</option>
-                  <option value="30d">30 Hari Terakhir</option>
-                </select>
-                <Icon icon="material-symbols:keyboard-arrow-down" className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted" />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {tabs.map((tab) => {
-              const active = filters.tab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => updateFilter('tab', tab.key)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                    active ? 'bg-brand text-white shadow-xs' : 'bg-surface-mid/70 text-body hover:bg-surface-mid'
-                  }`}
-                >
-                  {tab.label} ({tab.count.toLocaleString('id-ID')})
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Directory Table Card */}
         <section className="overflow-hidden rounded-2xl bg-white shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/80 px-5 py-4">
-            <div className="flex items-baseline gap-2">
-              <h2 className="text-sm font-extrabold text-ink">Direktori Pengguna Terdaftar</h2>
-              <span className="text-xs text-muted">(Menampilkan {rows.length} entri terbaru)</span>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={refetch}
-                title="Muat ulang data"
-                className="flex size-8 items-center justify-center rounded-lg border border-line text-body transition hover:bg-surface-mid"
-              >
-                <Icon icon="material-symbols:refresh" className="size-4" />
-              </button>
-              <button
-                type="button"
-                title="Atur kolom"
-                className="flex size-8 items-center justify-center rounded-lg border border-line text-body transition hover:bg-surface-mid"
-              >
-                <Icon icon="material-symbols:view-column-outline" className="size-4" />
-              </button>
-            </div>
+            <h2 className="text-sm font-extrabold text-ink">Direktori Pengguna Terdaftar</h2>
+            <button type="button" onClick={refetch} aria-label="Muat ulang data" className="flex size-8 items-center justify-center rounded-lg border border-line text-body transition hover:bg-surface-mid">
+              <Icon icon="material-symbols:refresh" className="size-4" aria-hidden="true" />
+            </button>
           </div>
 
           <div className="overflow-x-auto">
@@ -211,7 +78,7 @@ export function AdminUsersView() {
               </thead>
               <tbody>
                 {isLoading ? (
-                  Array.from({ length: 4 }).map((_, i) => (
+                  Array.from({ length: 4 }, (_, i) => (
                     <tr key={i} className="border-b border-line/60">
                       <td colSpan={5} className="px-5 py-4">
                         <div className="h-10 animate-pulse rounded-xl bg-surface-mid" />
@@ -233,46 +100,9 @@ export function AdminUsersView() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/80 px-5 py-3.5">
             <p className="text-xs text-muted">
-              Menampilkan <strong className="font-bold text-ink">{startEntry} - {endEntry}</strong> dari{' '}
-              <strong className="font-bold text-ink">{totalFiltered.toLocaleString('id-ID')}</strong> total akun
+              Menampilkan <strong className="font-bold text-ink">{start} - {end}</strong> dari <strong className="font-bold text-ink">{n(totalFiltered)}</strong> akun
             </p>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="flex size-8 items-center justify-center rounded-lg border border-line text-body transition hover:bg-surface-mid disabled:opacity-40"
-              >
-                <Icon icon="material-symbols:chevron-left" className="size-4" />
-              </button>
-
-              {Array.from({ length: totalPages }).slice(0, 5).map((_, idx) => {
-                const pageNum = idx + 1;
-                const active = pageNum === page;
-                return (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    onClick={() => setPage(pageNum)}
-                    className={`flex size-8 items-center justify-center rounded-lg text-xs font-bold transition ${
-                      active ? 'bg-brand text-white' : 'border border-line text-body hover:bg-surface-mid'
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
-
-              <button
-                type="button"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="flex size-8 items-center justify-center rounded-lg border border-line text-body transition hover:bg-surface-mid disabled:opacity-40"
-              >
-                <Icon icon="material-symbols:chevron-right" className="size-4" />
-              </button>
-            </div>
+            <Pagination page={page} lastPage={totalPages} onChange={setPage} label="Halaman pengguna" />
           </div>
         </section>
       </div>

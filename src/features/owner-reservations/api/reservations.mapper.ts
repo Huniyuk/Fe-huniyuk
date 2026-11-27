@@ -1,8 +1,5 @@
 import type { ReservationItem, ReservationState } from '@/features/owner-reservations/types/reservations.type';
 
-const DEFAULT_AVATAR =
-  'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80';
-
 function formatTanggalIndo(isoDate: string): string {
   if (!isoDate) return '-';
   const date = new Date(isoDate);
@@ -47,7 +44,8 @@ export function toReservationItem(raw: unknown, index = 0): ReservationItem {
   const id = hasServerId ? String(rawId) : `temp-res-${index}`;
 
   const tenantName = String(item['nama penyewa'] ?? item.nama_penyewa ?? item.tenant_name ?? 'Calon Penghuni');
-  const roomName = String(item.nama_kost ?? item.room_name ?? 'Unit Kost');
+  const kamar = (item.kamar && typeof item.kamar === 'object' ? item.kamar : {}) as Record<string, unknown>;
+  const roomName = String(kamar.nama_kamar ?? item.nama_kost ?? 'Unit Kost');
   const tanggalMasuk = String(item.tanggal_masuk ?? '');
   const tanggalKeluar = String(item.tanggal_keluar ?? '');
   const durasiBulan = Number(item.durasi_bulan ?? 1);
@@ -76,14 +74,14 @@ export function toReservationItem(raw: unknown, index = 0): ReservationItem {
     id,
     hasServerId,
     tenantName,
-    avatarUrl: String(item.avatar_url ?? DEFAULT_AVATAR),
+    avatarUrl: typeof item.avatar_url === 'string' ? item.avatar_url : null,
     profileTag: String(item.profile_tag ?? 'Calon Penghuni'),
     paymentBadge: state === 'disetujui' ? 'Disetujui' : state === 'ditolak' ? 'Ditolak' : 'Menunggu Konfirmasi',
     paymentVariant: state === 'disetujui' ? 'paid' : 'booking',
     submittedAt: item.created_at ? formatTanggalIndo(String(item.created_at)) : undefined,
     phone: item.no_hp ? String(item.no_hp) : undefined,
     roomName,
-    roomType: String(item.tipe_kamar ?? 'Sewa Kamar Kost'),
+    roomType: String(kamar.tipe_kamar ?? item.nama_kost ?? 'Sewa Kamar Kost'),
     durationLabel: `${durasiBulan} Bulan`,
     durationPeriod: `${formatTanggalIndo(tanggalMasuk)} – ${formatTanggalIndo(tanggalKeluar)}`,
     totalPriceLabel: formatRupiah(totalHarga),

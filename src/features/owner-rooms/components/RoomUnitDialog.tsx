@@ -3,15 +3,8 @@ import { cn } from '@/shared/utils/cn';
 import { FormDialog } from '@/shared/components/feedback/FormDialog';
 import { dialogButton } from '@/shared/components/feedback/dialog-button';
 import { fieldControl, fieldError, fieldLabel } from '@/shared/components/form/form-styles';
+import { useOwnerKosOptions } from '@/features/owner-rooms/hooks/useRooms';
 import type { NewRoomPayload, RoomStatus } from '@/features/owner-rooms/types/room.type';
-
-const FLOORS = [
-  { value: '1|Gedung A', label: 'Lantai 1 • Gedung A' },
-  { value: '2|Gedung B', label: 'Lantai 2 • Gedung B' },
-  { value: '3|Gedung B', label: 'Lantai 3 • Gedung B' },
-];
-const TYPES = ['Deluxe Queen (KM Dalam, AC, Water Heater)', 'Superior (KM Dalam, AC)', 'Standard (Kipas Angin, KM Luar)'];
-const FACILITIES = ['AC', 'Kamar Mandi Dalam', 'WiFi Cepat', 'Listrik Token Mandiri', 'Water Heater'];
 
 interface RoomUnitDialogProps {
   loading: boolean;
@@ -19,37 +12,75 @@ interface RoomUnitDialogProps {
   onSubmit: (payload: NewRoomPayload) => void;
 }
 
+const digits = (v: string) => v.replace(/\D/g, '');
+
 export function RoomUnitDialog({ loading, onClose, onSubmit }: RoomUnitDialogProps) {
+  const kos = useOwnerKosOptions(true);
+  const [kostId, setKostId] = useState('');
   const [name, setName] = useState('');
+  const [number, setNumber] = useState('');
+  const [type, setType] = useState('');
   const [floor, setFloor] = useState('');
-  const [type, setType] = useState(TYPES[0]);
-  const [status, setStatus] = useState<RoomStatus>('kosong');
+  const [size, setSize] = useState('');
   const [price, setPrice] = useState('');
-  const [facilities, setFacilities] = useState<string[]>(['WiFi Cepat']);
+  const [capacity, setCapacity] = useState('1');
+  const [units, setUnits] = useState('1');
+  const [status, setStatus] = useState<RoomStatus>('tersedia');
+  const [facilities, setFacilities] = useState('');
   const [tried, setTried] = useState(false);
 
+  const options = kos.data ?? [];
+  const selectedKos = kostId || (options.length === 1 ? options[0].id : '');
+
   const errors = {
-    name: name.trim().length < 2 ? 'Nomor / nama kamar wajib diisi.' : '',
-    floor: floor ? '' : 'Pilih lantai & gedung.',
-    price: /^\d+$/.test(price) && Number(price) >= 100000 ? '' : 'Tarif minimal Rp 100.000.',
+    kos: selectedKos ? '' : 'Pilih kos tempat kamar ini berada.',
+    name: name.trim().length >= 2 ? '' : 'Nama kamar wajib diisi.',
+    price: Number(price) > 0 ? '' : 'Tarif sewa wajib diisi.',
+    capacity: Number(capacity) >= 1 && Number(capacity) <= 10 ? '' : 'Kapasitas 1–10 orang.',
+    units: Number(units) >= 1 ? '' : 'Jumlah unit minimal 1.',
   };
 
   const submit = () => {
     setTried(true);
     if (Object.values(errors).some(Boolean)) return;
-    const [f, building] = floor.split('|');
-    onSubmit({ name: name.trim(), floor: Number(f), building, type, status, price: Number(price), facilities });
+    onSubmit({
+      kostId: selectedKos,
+      nama_kamar: name.trim(),
+      nomor_kamar: number.trim() || undefined,
+      tipe_kamar: type.trim() || undefined,
+      lantai: floor.trim() || undefined,
+      ukuran_kamar: size.trim() || undefined,
+      harga_sewa_per_bulan: Number(price),
+      kapasitas_maks: Number(capacity),
+      jumlah_unit: Number(units),
+      status_kamar: status,
+      fasilitas: facilities.split(',').map((f) => f.trim()).filter(Boolean),
+    });
   };
 
-  const toggle = (f: string) => setFacilities((list) => (list.includes(f) ? list.filter((x) => x !== f) : [...list, f]));
   const err = (k: keyof typeof errors) => (tried && errors[k] ? <p className={fieldError}>{errors[k]}</p> : null);
+  const field = (id: string, label: string, value: string, set: (v: string) => void, extra?: { placeholder?: string; numeric?: boolean; required?: boolean }) => (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className={fieldLabel}>
+        {label} {extra?.required && <span className="text-danger">*</span>}
+      </label>
+      <input
+        id={id}
+        value={value}
+        inputMode={extra?.numeric ? 'numeric' : undefined}
+        onChange={(e) => set(extra?.numeric ? digits(e.target.value) : e.target.value)}
+        placeholder={extra?.placeholder}
+        className={fieldControl}
+      />
+    </div>
+  );
 
   return (
     <FormDialog
       open
       icon="material-symbols:add-home-outline"
-      title="Tambah Unit Kamar"
-      subtitle="Data unit langsung disinkronkan ke kalender hunian."
+      title="Tambah Kamar"
+      subtitle="Kamar baru langsung tampil di katalog kos Anda."
       onClose={onClose}
       onSubmit={submit}
       footer={
@@ -58,71 +89,58 @@ export function RoomUnitDialog({ loading, onClose, onSubmit }: RoomUnitDialogPro
             Batal
           </button>
           <button type="submit" disabled={loading} className={cn(dialogButton.primary, 'flex-none px-6')}>
-            {loading ? 'Menyimpan…' : 'Simpan & Terapkan'}
+            {loading ? 'Menyimpan…' : 'Simpan Kamar'}
           </button>
         </>
       }
     >
       <div className="flex flex-col gap-2">
-        <label htmlFor="unit-name" className={fieldLabel}>
-          Nomor / Nama Kamar <span className="text-danger">*</span>
+        <label htmlFor="unit-kos" className={fieldLabel}>
+          Kos <span className="text-danger">*</span>
         </label>
-        <input id="unit-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Contoh: Kamar 108 - Deluxe Garden atau A-12" className={fieldControl} />
-        {err('name')}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="unit-floor" className={fieldLabel}>
-            Lantai & Gedung <span className="text-danger">*</span>
-          </label>
-          <select id="unit-floor" value={floor} onChange={(e) => setFloor(e.target.value)} className={fieldControl}>
-            <option value="">-- Pilih Lantai & Gedung --</option>
-            {FLOORS.map((f) => (
-              <option key={f.value} value={f.value}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-          {err('floor')}
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="unit-status" className={fieldLabel}>
-            Status Unit Kos <span className="text-danger">*</span>
-          </label>
-          <select id="unit-status" value={status} onChange={(e) => setStatus(e.target.value as RoomStatus)} className={fieldControl}>
-            <option value="kosong">🟢 Siap Huni (Kosong)</option>
-            <option value="perbaikan">🟠 Dalam Perbaikan</option>
-          </select>
-        </div>
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="unit-type" className={fieldLabel}>
-          Tipe Kamar & Paket <span className="text-danger">*</span>
-        </label>
-        <select id="unit-type" value={type} onChange={(e) => setType(e.target.value)} className={fieldControl}>
-          {TYPES.map((t) => (
-            <option key={t}>{t}</option>
+        <select id="unit-kos" value={selectedKos} onChange={(e) => setKostId(e.target.value)} disabled={kos.isPending} className={fieldControl}>
+          <option value="">{kos.isPending ? 'Memuat kos…' : options.length ? '-- Pilih Kos --' : 'Belum ada kos terdaftar'}</option>
+          {options.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.name}
+            </option>
           ))}
         </select>
+        {err('kos')}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          {field('unit-name', 'Nama Kamar', name, setName, { placeholder: 'Contoh: Kamar Deluxe', required: true })}
+          {err('name')}
+        </div>
+        {field('unit-number', 'Nomor Kamar', number, setNumber, { placeholder: 'Contoh: 204' })}
+        {field('unit-type', 'Tipe Kamar', type, setType, { placeholder: 'Contoh: Deluxe' })}
+        {field('unit-floor', 'Lantai', floor, setFloor, { placeholder: 'Contoh: 2' })}
+        {field('unit-size', 'Ukuran Kamar', size, setSize, { placeholder: 'Contoh: 3x4 m' })}
+        <div>
+          {field('unit-price', 'Tarif Sewa / Bulan', price, setPrice, { placeholder: '1500000', numeric: true, required: true })}
+          {err('price')}
+        </div>
+        <div>
+          {field('unit-capacity', 'Kapasitas (orang)', capacity, setCapacity, { numeric: true, required: true })}
+          {err('capacity')}
+        </div>
+        <div>
+          {field('unit-units', 'Jumlah Unit', units, setUnits, { numeric: true, required: true })}
+          {err('units')}
+        </div>
       </div>
       <div className="flex flex-col gap-2">
-        <label htmlFor="unit-price" className={fieldLabel}>
-          Tarif Sewa (Per Bulan) <span className="text-danger">*</span>
+        <label htmlFor="unit-status" className={fieldLabel}>
+          Status Kamar <span className="text-danger">*</span>
         </label>
-        <input id="unit-price" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} placeholder="1750000" className={fieldControl} />
-        {err('price')}
+        <select id="unit-status" value={status} onChange={(e) => setStatus(e.target.value as RoomStatus)} className={fieldControl}>
+          <option value="tersedia">Tersedia</option>
+          <option value="terisi">Terisi</option>
+          <option value="maintenance">Dalam Perbaikan</option>
+        </select>
       </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-2xs font-bold tracking-label text-body">FASILITAS TERMASUK DALAM KAMAR:</legend>
-        <div className="flex flex-wrap gap-2">
-          {FACILITIES.map((f) => (
-            <button key={f} type="button" aria-pressed={facilities.includes(f)} onClick={() => toggle(f)} className={cn('rounded-full px-3 py-1.5 text-xs font-semibold transition', facilities.includes(f) ? 'bg-aqua text-brand' : 'border border-line text-body')}>
-              {facilities.includes(f) ? '✓ ' : ''}
-              {f}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {field('unit-facilities', 'Fasilitas Kamar (pisahkan dengan koma)', facilities, setFacilities, { placeholder: 'AC, Kamar Mandi Dalam, WiFi' })}
     </FormDialog>
   );
 }

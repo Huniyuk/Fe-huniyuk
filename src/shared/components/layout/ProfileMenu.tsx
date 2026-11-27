@@ -5,6 +5,7 @@ import { cn } from '@/shared/utils/cn';
 import { PATHS } from '@/shared/config/paths';
 import { SafeImage } from '@/shared/components/ui/SafeImage';
 import type { HeaderUser } from '@/shared/components/layout/layout.type';
+import { initialsOf } from '@/shared/utils/initials';
 
 const MENU_LINKS = [
   { to: PATHS.profile, label: 'Profil Saya', icon: 'material-symbols:person-outline' },
@@ -13,11 +14,7 @@ const MENU_LINKS = [
 ];
 
 function Avatar({ user, className }: { user: HeaderUser; className?: string }) {
-  const initials = (user.fullName || user.firstName || '?')
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w.charAt(0).toUpperCase())
-    .join('');
+  const initials = initialsOf(user.fullName || user.firstName || '?');
 
   return (
     <SafeImage

@@ -2,10 +2,14 @@ import { Link, useParams } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
 import { PATHS } from '@/shared/config/paths';
+import { cn } from '@/shared/utils/cn';
+import { facilityIcon } from '@/shared/utils/facility-icon';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import { getErrorMessage } from '@/shared/utils/error-handler';
 import { useRoomDetail } from '@/features/owner-rooms/hooks/useRooms';
+import { ROOM_STATUS } from '@/features/owner-rooms/components/room-status';
 import { RoomTicketCard } from '@/features/owner-rooms/components/RoomTicketCard';
 import { RoomTenantPanel } from '@/features/owner-rooms/components/RoomTenantPanel';
 
@@ -17,17 +21,22 @@ export function RoomDetailView() {
     return (
       <AppShell>
         <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
-          {isPending ? <div role="status" aria-label="Memuat detail kamar" className="h-96 animate-pulse rounded-2xl bg-white" /> : <p className="rounded-2xl bg-white p-10 text-center text-sm text-danger">{getErrorMessage(error)}</p>}
+          {isPending ? (
+            <div role="status" aria-label="Memuat detail kamar" className="h-96 animate-pulse rounded-2xl bg-white" />
+          ) : (
+            <p className="rounded-2xl bg-white p-10 text-center text-sm text-danger">{getErrorMessage(error)}</p>
+          )}
         </div>
       </AppShell>
     );
   }
 
+  const s = ROOM_STATUS[room.status];
   const specs = [
-    { label: 'Luas Kamar', value: `${room.size} m²` },
-    { label: 'Kapasitas', value: room.capacity },
-    { label: 'Lantai & Gedung', value: `Lantai ${room.floor} • ${room.building}` },
-    { label: 'Kondisi Fisik', value: room.condition },
+    { label: 'Ukuran Kamar', value: room.size },
+    { label: 'Kapasitas', value: `${room.capacity} orang` },
+    { label: 'Lantai', value: room.floor },
+    { label: 'Unit Tersedia', value: `${room.unitsLeft} dari ${room.units}` },
   ];
 
   return (
@@ -42,14 +51,12 @@ export function RoomDetailView() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h1 className="text-2xl font-extrabold text-ink">{room.name}</h1>
-              <p className="text-xs text-body">
-                ID Unit: {room.unitCode} • {room.address}
-              </p>
+              <p className="text-xs text-body">{[room.number && `No. ${room.number}`, room.type, room.kosName, room.address].filter(Boolean).join(' • ')}</p>
               <p className="mt-1 text-sm font-semibold text-brand">Tarif Sewa: {formatRupiah(room.price)} / bulan</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {room.ticket && <span className="rounded-full bg-danger-soft px-3 py-1 text-xs font-semibold text-danger-ink">1 Tiket Perbaikan</span>}
-              <span className="rounded-full bg-mint-bright/60 px-3 py-1 text-xs font-semibold text-on-mint">{room.tenant ? 'Terisi Aktif' : 'Siap Huni'}</span>
+              {room.tickets.length > 0 && <span className="rounded-full bg-danger-soft px-3 py-1 text-xs font-semibold text-danger-ink">{room.tickets.length} Tiket Perbaikan</span>}
+              <span className={cn('rounded-full px-3 py-1 text-xs font-semibold', s.className)}>{s.label}</span>
             </div>
           </div>
         </div>
@@ -58,44 +65,50 @@ export function RoomDetailView() {
           <div className="flex flex-col gap-6">
             <section aria-labelledby="gallery-title" className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-xs">
               <h2 id="gallery-title" className="font-bold text-ink">
-                Galeri Fisik Kamar
+                Galeri Foto Kamar
               </h2>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {room.photos.map((p, i) => (
-                  <figure key={p.label} className={i === 0 ? 'col-span-2 sm:row-span-2' : undefined}>
-                    <img src={p.url} alt={`${room.name} – ${p.label}`} loading="lazy" className="aspect-4/3 size-full rounded-xl object-cover" />
-                    <figcaption className="mt-1 text-2xs font-semibold text-body">{p.label}</figcaption>
-                  </figure>
-                ))}
-              </div>
+              {room.photos.length ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {room.photos.map((url, i) => (
+                    <div key={url} className={cn('overflow-hidden rounded-xl bg-surface-mid', i === 0 && 'col-span-2 sm:row-span-2')}>
+                      <SafeImage src={url} alt={`${room.name} – foto ${i + 1}`} loading="lazy" className="aspect-4/3 size-full object-cover" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="rounded-xl bg-surface-low p-6 text-center text-sm text-muted">Belum ada foto kamar.</p>
+              )}
             </section>
 
-            {room.ticket && <RoomTicketCard ticket={room.ticket} tenant={room.tenant?.name ?? null} />}
+            {room.tickets.map((t) => (
+              <RoomTicketCard key={t.id} ticket={t} />
+            ))}
 
             <section aria-labelledby="spec-title" className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-xs">
               <h2 id="spec-title" className="font-bold text-ink">
-                Spesifikasi Fisik & Fasilitas Kamar
+                Spesifikasi & Fasilitas Kamar
               </h2>
               <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {specs.map((s) => (
-                  <div key={s.label} className="rounded-xl bg-surface-low p-3">
-                    <dt className="text-2xs text-muted">{s.label}</dt>
-                    <dd className="text-sm font-bold text-ink">{s.value}</dd>
+                {specs.map((sp) => (
+                  <div key={sp.label} className="rounded-xl bg-surface-low p-3">
+                    <dt className="text-2xs text-muted">{sp.label}</dt>
+                    <dd className={cn('text-sm font-bold', sp.value ? 'text-ink' : 'text-muted')}>{sp.value ?? 'Belum diisi'}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="text-2xs font-bold tracking-label text-body">DAFTAR INVENTARIS LENGKAP</p>
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {room.inventory.map((it) => (
-                  <li key={it.name} className="flex gap-3 rounded-xl border border-line p-3">
-                    <Icon icon={it.icon} className="size-6 shrink-0 text-brand" aria-hidden="true" />
-                    <div>
-                      <p className="text-sm font-semibold text-ink">{it.name}</p>
-                      <p className="text-2xs text-body">{it.note}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              {room.description && <p className="text-sm text-body">{room.description}</p>}
+              {room.facilities.length ? (
+                <ul className="flex flex-wrap gap-2">
+                  {room.facilities.map((f) => (
+                    <li key={f} className="inline-flex items-center gap-1.5 rounded-lg bg-surface-low px-2.5 py-1.5 text-xs font-semibold text-ink">
+                      <Icon icon={facilityIcon(f)} className="size-4 text-brand" aria-hidden="true" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-muted">Fasilitas kamar belum diisi.</p>
+              )}
             </section>
           </div>
           <div className="flex flex-col gap-6 lg:sticky lg:top-24">

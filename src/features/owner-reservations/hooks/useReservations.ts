@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { reservationsApi } from '@/features/owner-reservations/api/reservations.api';
 import { reservationKeys } from '@/features/owner-reservations/api/reservations.keys';
+import { checkinKeys } from '@/features/owner-checkin/api/checkin.keys';
 import type { DecideReservationPayload, ReservationTab } from '@/features/owner-reservations/types/reservations.type';
 
 export function useReservations() {
@@ -18,7 +19,7 @@ export function useReservations() {
     enabled: tab !== 'semua',
   });
 
-  const allItems = allQuery.data ?? [];
+  const allItems = useMemo(() => allQuery.data ?? [], [allQuery.data]);
 
   const counts = useMemo(
     () => ({
@@ -41,6 +42,6 @@ export function useDecideReservation() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (payload: DecideReservationPayload) => reservationsApi.decide(payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: reservationKeys.all }),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: reservationKeys.all }), qc.invalidateQueries({ queryKey: checkinKeys.all })]),
   });
 }

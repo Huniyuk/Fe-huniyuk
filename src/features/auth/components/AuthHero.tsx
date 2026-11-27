@@ -1,5 +1,11 @@
 import { Icon } from '@iconify/react';
 
+const POINTS = [
+  { icon: 'material-symbols:verified-outline', text: 'Kos dicek tim HuniYuk sebelum tampil di katalog' },
+  { icon: 'material-symbols:payments-outline', text: 'Harga sewa transparan, bayar tagihan langsung dari aplikasi' },
+  { icon: 'material-symbols:build-outline', text: 'Lapor kerusakan kamar dan pantau penanganannya' },
+];
+
 export function AuthHero() {
   return (
     <aside className="relative hidden overflow-hidden bg-slate-900 lg:col-span-7 lg:block" aria-hidden="true">
@@ -8,31 +14,23 @@ export function AuthHero() {
 
       <div className="absolute top-8 right-8 flex items-center gap-2 rounded-full border border-white/50 bg-white/90 px-4 py-2 shadow-lg backdrop-blur-md">
         <span className="size-2 rounded-full bg-emerald-500" />
-        <span className="text-xs font-bold text-slate-900">100% Terverifikasi &amp; Bebas Tipu-Tipu</span>
+        <span className="text-xs font-bold text-slate-900">Kos Terverifikasi HuniYuk</span>
       </div>
 
-      <figure className="absolute inset-x-[11.4%] bottom-10 overflow-hidden rounded-2xl border border-white/20 bg-teal-900/45 p-7 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] backdrop-blur-lg">
+      <div className="absolute inset-x-[11.4%] bottom-10 overflow-hidden rounded-2xl border border-white/20 bg-teal-900/45 p-7 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] backdrop-blur-lg">
         <div className="absolute -top-12 -right-12 size-32 rounded-full bg-teal-400/20 blur-[40px]" />
-        <div className="relative flex items-center gap-1">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Icon key={i} icon="material-symbols:star-rounded" className="size-4 text-amber-400" />
+        <p className="relative text-lg leading-7 font-bold tracking-[-0.025em] text-white">Cari, sewa, dan kelola kos dalam satu tempat.</p>
+        <ul className="relative mt-4 flex flex-col gap-2.5 border-t border-white/15 pt-4">
+          {POINTS.map((p) => (
+            <li key={p.text} className="flex items-center gap-3 text-sm text-white/90">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal-400/25 text-teal-100">
+                <Icon icon={p.icon} className="size-4" />
+              </span>
+              {p.text}
+            </li>
           ))}
-          <span className="pl-1.5 text-xs font-bold text-white/80">5.0 (Rating Tertinggi)</span>
-        </div>
-        <blockquote className="relative mt-3 pb-2 text-lg leading-7 font-medium tracking-[-0.025em] text-white/95">
-          “Mencari kos dekat kampus dan kantor jadi jauh lebih praktis tanpa takut tertipu foto palsu. Proses
-          booking langsung beres!”
-        </blockquote>
-        <figcaption className="relative mt-3 flex items-center gap-3 border-t border-white/15 pt-3">
-          <span className="flex size-10 items-center justify-center rounded-full bg-linear-45 from-teal-400 to-teal-200 text-sm font-bold text-teal-950 shadow-md">
-            SA
-          </span>
-          <span className="flex flex-col">
-            <span className="text-sm font-bold text-white">Sarah Annisa</span>
-            <span className="text-xs text-teal-200/90">Penyewa Kos Eksklusif Jakarta Selatan</span>
-          </span>
-        </figcaption>
-      </figure>
+        </ul>
+      </div>
     </aside>
   );
 }

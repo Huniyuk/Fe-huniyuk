@@ -1,64 +1,96 @@
-export type RoomStatus = 'terisi' | 'kosong' | 'perbaikan';
+import type { MediaApi } from '@/shared/types/media.type';
 
-export type RoomStatusFilter = 'semua' | 'terisi' | 'kosong' | 'tiket';
+export type RoomStatus = 'tersedia' | 'terisi' | 'maintenance';
+
+export type RoomStatusFilter = 'semua' | 'tersedia' | 'terisi' | 'tiket';
 
 export type RoomSort = 'nomor-asc' | 'nomor-desc' | 'harga-asc' | 'harga-desc';
 
-export interface RoomTenant {
-  name: string;
-  phone: string;
-  email: string;
-  paid: boolean;
-}
-
 export interface RoomTicket {
+  id: string;
   code: string;
   title: string;
-  urgency: string;
   complaint: string;
-  reportedAt: string;
-  technician: string;
-  schedule: string;
+  status: string;
+  priority: string | null;
+  reportedAt: string | null;
+  reporter: string | null;
+  technician: string | null;
+  schedule: string | null;
+}
+
+export interface RoomTenant {
+  name: string;
+  leaseStart: string | null;
+  leaseEnd: string | null;
+  paid: boolean;
+  paymentLabel: string;
 }
 
 export interface Room {
   id: string;
-  number: string;
+  kosId: string;
+  kosName: string;
+  number: string | null;
   name: string;
-  floor: number;
-  building: string;
-  size: number;
-  feature: string;
+  type: string | null;
+  floor: string | null;
+  size: string | null;
   status: RoomStatus;
   price: number;
+  units: number;
+  unitsLeft: number;
+  capacity: number;
   facilities: string[];
-  tenant: RoomTenant | null;
-  leaseStart: string | null;
-  leaseEnd: string | null;
-  ticket: RoomTicket | null;
-}
-
-export interface RoomInventoryItem {
-  name: string;
-  note: string;
-  icon: string;
+  photo: string | null;
+  tickets: RoomTicket[];
 }
 
 export interface RoomDetail extends Room {
-  unitCode: string;
-  address: string;
-  capacity: string;
-  condition: string;
-  photos: { label: string; url: string }[];
-  inventory: RoomInventoryItem[];
+  address: string | null;
+  description: string | null;
+  photos: string[];
+  tenants: RoomTenant[];
+}
+
+export interface KamarApi {
+  id: string;
+  kost_id: string;
+  nama_kamar: string | null;
+  nomor_kamar: string | null;
+  tipe_kamar: string | null;
+  lantai: string | null;
+  ukuran_kamar: string | null;
+  harga_sewa_per_bulan?: number | null;
+  harga_setelah_diskon?: number | null;
+  harga?: { sewa_per_bulan?: number | null; sewa_per_bulan_setelah_diskon?: number | null; kapasitas_maks?: number | null } | null;
+  kapasitas_maks?: number | null;
+  jumlah_unit?: number | null;
+  sisa_unit?: number | null;
+  status_kamar: string | null;
+  deskripsi_kamar?: string | null;
+  foto_utama?: string | null;
+  media?: MediaApi[] | null;
+  fasilitas?: { id: string; nama_fasilitas: string }[] | null;
+  kost?: { id: string; nama_kost: string | null; alamat: string | null } | null;
+}
+
+export interface OwnerKosOption {
+  id: string;
+  name: string;
 }
 
 export interface NewRoomPayload {
-  name: string;
-  floor: number;
-  building: string;
-  type: string;
-  status: RoomStatus;
-  price: number;
-  facilities: string[];
+  kostId: string;
+  nama_kamar: string;
+  nomor_kamar?: string;
+  tipe_kamar?: string;
+  lantai?: string;
+  ukuran_kamar?: string;
+  harga_sewa_per_bulan: number;
+  kapasitas_maks: number;
+  jumlah_unit: number;
+  status_kamar: RoomStatus;
+  fasilitas: string[];
+  deskripsi_kamar?: string;
 }
