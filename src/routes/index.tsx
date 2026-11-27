@@ -36,6 +36,9 @@ const OwnerRoomsPage = lazy(() => import('@/pages/owner/OwnerRoomsPages').then((
 const OwnerRoomDetailPage = lazy(() => import('@/pages/owner/OwnerRoomsPages').then((m) => ({ default: m.OwnerRoomDetailPage })));
 const OwnerPropertyCreatePage = lazy(() => import('@/pages/owner/OwnerPropertyCreatePage').then((m) => ({ default: m.OwnerPropertyCreatePage })));
 const OwnerCheckinPage = lazy(() => import('@/pages/owner/OwnerCheckinPage').then((m) => ({ default: m.OwnerCheckinPage })));
+const OwnerReservationsPage = lazy(() =>
+  import('@/pages/owner/OwnerReservationsPage').then((m) => ({ default: m.OwnerReservationsPage })),
+);
 const AdminDashboardPage = lazy(() =>
   import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
 );
@@ -80,6 +83,7 @@ export function AppRoutes() {
           <Route path={PATHS.ownerRoomDetail} element={<RequireAuth roles={[ROLES.OWNER]}><OwnerRoomDetailPage /></RequireAuth>} />
           <Route path={PATHS.ownerPropertyCreate} element={<RequireAuth roles={[ROLES.OWNER]}><OwnerPropertyCreatePage /></RequireAuth>} />
           <Route path={PATHS.ownerCheckin} element={<RequireAuth roles={[ROLES.OWNER]}><OwnerCheckinPage /></RequireAuth>} />
+          <Route path={PATHS.ownerReservations} element={<RequireAuth roles={[ROLES.OWNER]}><OwnerReservationsPage /></RequireAuth>} />
           <Route path={PATHS.admin} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminDashboardPage /></RequireAuth>} />
           <Route path={PATHS.adminKos} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminKosPage /></RequireAuth>} />
           <Route path={PATHS.adminKosDetail} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminKosDetailPage /></RequireAuth>} />

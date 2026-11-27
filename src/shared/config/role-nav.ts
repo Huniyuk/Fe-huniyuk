@@ -21,7 +21,8 @@ export const ROLE_NAV: Record<Role, { portalLabel: string; homeHref: string; rol
       { label: 'Properti', href: PATHS.ownerRooms },
       { label: 'Check in/out', href: PATHS.ownerCheckin },
       { label: 'Laporan Kerusakan', href: PATHS.ownerReports },
-      { label: 'Reservasi', href: `${PATHS.owner}#properti` },
+      { label: 'Reservasi', href: PATHS.ownerReservations},
+      
     ],
   },
   [ROLES.ADMIN]: {
