@@ -31,7 +31,7 @@ export interface LaporanApi {
   id: string;
   nomor_tiket: string | null;
   kamar_nomor: string | null;
-  kategori: KategoriKerusakan;
+  kategori: KategoriKerusakan | KategoriKerusakan[];
   judul: string;
   deskripsi: string;
   status: StatusLaporan;

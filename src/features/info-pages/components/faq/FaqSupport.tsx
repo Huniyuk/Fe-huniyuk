@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/cn';
+import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { helpActions, trustPillars } from '@/features/info-pages/data/faq.data';
 
 export function LiveAssistance() {
@@ -18,8 +19,14 @@ export function LiveAssistance() {
         </div>
 
         <ul className="grid flex-1 gap-4 sm:grid-cols-3">
-          {helpActions.map((a) => (
-            <li key={a.title} className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
+          {helpActions.map((a, i) => (
+            <MotionItem
+              as="li"
+              index={i}
+              hover
+              key={a.title}
+              className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm transition-colors hover:border-white/30 hover:bg-white/15"
+            >
               <div className="flex items-center justify-between">
                 <span className="flex size-10 items-center justify-center rounded-xl bg-white text-teal-700">
                   <Icon icon={a.icon} className="size-5" aria-hidden="true" />
@@ -39,7 +46,7 @@ export function LiveAssistance() {
                 {a.cta}
                 <Icon icon="material-symbols:arrow-forward" className="size-4" aria-hidden="true" />
               </a>
-            </li>
+            </MotionItem>
           ))}
         </ul>
       </div>

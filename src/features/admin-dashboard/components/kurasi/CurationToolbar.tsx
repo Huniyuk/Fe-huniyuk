@@ -188,6 +188,7 @@ export function CurationToolbar({
       </div>
 
       <KosVerificationFilterModal
+        key={filterModalOpen ? 'open' : 'closed'}
         open={filterModalOpen}
         filters={filters}
         cities={options.cities}

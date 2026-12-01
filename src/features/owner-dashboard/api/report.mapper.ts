@@ -1,6 +1,6 @@
 import { resolveAssetUrl } from '@/shared/utils/asset-url';
 import { formatDateLong, formatTime, timeAgo } from '@/shared/utils/date';
-import { KATEGORI_OPTIONS, type LaporanApi } from '@/features/laporan-kerusakan';
+import { kategoriMeta, type LaporanApi } from '@/features/laporan-kerusakan';
 import type { ReportCardData, ReportStatus } from '@/features/owner-dashboard/types/owner-report.type';
 
 export const REPORT_STATUS: Record<ReportStatus, { label: string; pill: string; header: string; icon: string }> = {
@@ -23,7 +23,7 @@ function metaLine(l: LaporanApi): { icon: string; text: string } {
 }
 
 export function toReportCard(l: LaporanApi): ReportCardData {
-  const kategori = KATEGORI_OPTIONS.find((k) => k.value === l.kategori);
+  const kategori = kategoriMeta(l.kategori);
   const status = (l.status === 'draft' ? 'menunggu' : l.status) as ReportStatus;
   return {
     id: l.id,
@@ -36,9 +36,9 @@ export function toReportCard(l: LaporanApi): ReportCardData {
     meta: metaLine(l),
     priorityHigh: l.prioritas === 'tinggi' || l.prioritas === 'darurat',
     priorityLabel: l.prioritas === 'darurat' ? 'Prioritas Darurat' : 'Prioritas Tinggi',
-    category: l.kategori,
-    categoryLabel: (kategori?.label ?? l.kategori.replace(/_/g, ' ')).toUpperCase(),
-    categoryIcon: kategori?.icon ?? 'material-symbols:build-outline',
+    category: kategori.value,
+    categoryLabel: kategori.label.toUpperCase(),
+    categoryIcon: kategori.icon,
     title: l.judul,
     description: l.deskripsi,
     note: l.teknisi?.catatan_penanganan ?? null,
