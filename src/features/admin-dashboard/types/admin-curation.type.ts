@@ -30,5 +30,8 @@ export interface CurationRowData {
 export interface CurationFilters {
   type: string;
   kelayakan: '' | 'lengkap' | 'belum';
+  eligibilityStatus: '' | 'layak' | 'revisi' | 'tidak_layak';
+  docCompleteness: '' | 'lengkap' | 'belum';
+  photoCompleteness: '' | 'lengkap' | 'revisi';
   city: string;
 }

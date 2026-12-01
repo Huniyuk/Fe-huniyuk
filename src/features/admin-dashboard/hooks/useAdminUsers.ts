@@ -31,6 +31,15 @@ function formatDateId(iso: string | null): string {
   return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+function toLocalDateKey(iso: string): string | null {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function mapUserRow(u: AdminUserApi, idx: number): AdminUserRowData {
   const role = normalizeRole(u.role);
   const rawId = String(u.id).replace(/[^a-zA-Z0-9]/g, '').padStart(4, '0').slice(-4).toUpperCase();
@@ -70,6 +79,7 @@ export function useAdminUsers() {
     tab: 'semua',
     roleSelect: 'semua',
     timeRange: 'all',
+    joinedDate: '',
     query: '',
   });
   const [page, setPage] = useState(1);
@@ -116,12 +126,17 @@ export function useAdminUsers() {
       if (activeRole !== 'semua' && row.roleKey !== activeRole) return false;
       if (q && !row.searchText.includes(q)) return false;
 
-      if (filters.timeRange !== 'all' && row.createdAtRaw) {
+      if (filters.joinedDate) {
+        if (!row.createdAtRaw) return false;
+        const rowDate = toLocalDateKey(row.createdAtRaw);
+        if (rowDate !== filters.joinedDate) return false;
+      } else if (filters.timeRange !== 'all' && row.createdAtRaw) {
         const diffDays = (now - new Date(row.createdAtRaw).getTime()) / (1000 * 60 * 60 * 24);
         if (filters.timeRange === 'today' && diffDays > 1) return false;
         if (filters.timeRange === '7d' && diffDays > 7) return false;
         if (filters.timeRange === '30d' && diffDays > 30) return false;
       }
+
       return true;
     });
   }, [allRows, filters, fetchedAt]);
@@ -139,6 +154,19 @@ export function useAdminUsers() {
       [key]: value,
       ...(key === 'tab' ? { roleSelect: 'semua' } : {}),
       ...(key === 'roleSelect' ? { tab: 'semua' } : {}),
+      ...(key === 'timeRange' && value !== 'all' ? { joinedDate: '' } : {}),
+      ...(key === 'joinedDate' && value ? { timeRange: 'all' } : {}),
+    }));
+    setPage(1);
+  };
+
+  const applyModalFilters = (next: Pick<AdminUserFilters, 'roleSelect' | 'timeRange' | 'joinedDate'>) => {
+    setFilters((prev) => ({
+      ...prev,
+      tab: 'semua',
+      roleSelect: next.roleSelect,
+      timeRange: next.joinedDate ? 'all' : next.timeRange,
+      joinedDate: next.joinedDate,
     }));
     setPage(1);
   };
@@ -154,6 +182,7 @@ export function useAdminUsers() {
     counts,
     filters,
     updateFilter,
+    applyModalFilters,
     page: safePage,
     pageSize,
     totalPages,
