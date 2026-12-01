@@ -1,6 +1,6 @@
 import { PATHS } from '@/shared/config/paths';
 import { daysUntil, formatDateLong, formatDateShort, formatMonthYear } from '@/shared/utils/date';
-import { KATEGORI_OPTIONS, type LaporanApi, type LaporanCounters } from '@/features/laporan-kerusakan';
+import { kategoriMeta, type LaporanApi, type LaporanCounters } from '@/features/laporan-kerusakan';
 import { METODE_OPTIONS, STATUS_META, methodMeta, periodText, type Tagihan } from '@/features/tagihan';
 import type { KosDetail } from '@/features/kos-detail';
 import type { BadgeTone } from '@/shared/components/ui/Badge';
@@ -15,8 +15,6 @@ const LAPORAN_STATUS: Record<LaporanApi['status'], { label: string; tone: BadgeT
 };
 
 const ticketLabel = (l: LaporanApi) => (l.nomor_tiket ? ` - Tiket #${l.nomor_tiket}` : '');
-const kategoriIcon = (v: string) => KATEGORI_OPTIONS.find((k) => k.value === v)?.icon ?? 'material-symbols:build-circle-outline';
-
 function leaseProgress(t: Tagihan | null) {
   if (!t?.periodStart || !t.periodEnd) return null;
   const start = new Date(t.periodStart).getTime();
@@ -122,7 +120,7 @@ export function buildActivities(laporan: LaporanApi[], payments: Tagihan[]): Act
     at: l.created_at ?? '',
     item: {
       id: `lap-${l.id}`,
-      icon: kategoriIcon(l.kategori),
+      icon: kategoriMeta(l.kategori).icon,
       tone: 'indigoSage' as const,
       title: `${l.judul}${ticketLabel(l)}`,
       time: formatDateLong(l.created_at) ?? '-',

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { AdminFilterModalShell } from '@/features/admin-dashboard/components/filters/AdminFilterModalShell';
@@ -89,10 +89,6 @@ export function KosVerificationFilterModal({
   onApply,
 }: KosVerificationFilterModalProps) {
   const [draft, setDraft] = useState<CurationFilters>(filters);
-
-  useEffect(() => {
-    if (open) setDraft(filters);
-  }, [open, filters]);
 
   const handleResetAll = () => {
     setDraft({

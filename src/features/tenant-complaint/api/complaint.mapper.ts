@@ -1,6 +1,6 @@
 import { formatDateLong, formatTime } from '@/shared/utils/date';
 import { resolveAssetUrl } from '@/shared/utils/asset-url';
-import { KATEGORI_OPTIONS, type LaporanApi, type LaporanCounters } from '@/features/laporan-kerusakan';
+import { kategoriMeta, type LaporanApi, type LaporanCounters } from '@/features/laporan-kerusakan';
 import type { Complaint, ComplaintCounts, ComplaintStatus } from '@/features/tenant-complaint/types/complaint.type';
 
 const STATUS: Record<LaporanApi['status'], ComplaintStatus> = {
@@ -10,8 +10,6 @@ const STATUS: Record<LaporanApi['status'], ComplaintStatus> = {
   draft: 'Draf',
   ditolak: 'Ditolak',
 };
-
-const kategoriLabel = (value: string) => KATEGORI_OPTIONS.find((k) => k.value === value)?.label ?? value.replace(/_/g, ' ');
 
 function meta(raw: LaporanApi): { icon: string; text: string } {
   const t = raw.teknisi;
@@ -44,7 +42,7 @@ export function toComplaint(raw: LaporanApi): Complaint {
   return {
     id: raw.nomor_tiket ?? raw.id.slice(0, 8).toUpperCase(),
     title: raw.judul,
-    category: [kategoriLabel(raw.kategori), raw.kamar_nomor ? `Kamar ${raw.kamar_nomor}` : null].filter(Boolean).join(' • '),
+    category: [kategoriMeta(raw.kategori).label, raw.kamar_nomor ? `Kamar ${raw.kamar_nomor}` : null].filter(Boolean).join(' • '),
     categoryTone: status === 'Dalam Proses' ? 'teal' : 'neutral',
     status,
     showDot: status === 'Menunggu',

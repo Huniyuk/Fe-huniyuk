@@ -2,6 +2,7 @@ import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/components/ui/Button';
 import { Card } from '@/shared/components/ui/Card';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
 import { formatDateLong, formatTime } from '@/shared/utils/date';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import { methodMeta } from '@/features/tagihan/components/tagihan-labels';
@@ -62,8 +63,22 @@ export function PaymentInstruction({ transaction: tx, total, onCheckStatus, chec
 
       {tx.qrUrl && (
         <div className="flex flex-col items-center gap-2 rounded-xl bg-surface-low p-4">
-          <img src={tx.qrUrl} alt="Kode QR pembayaran" className="size-56 rounded-lg bg-white p-2" />
+          <SafeImage
+            src={tx.qrUrl}
+            alt="Kode QR pembayaran"
+            className="size-56 rounded-lg bg-white p-2"
+            fallback={
+              <div className="flex size-56 flex-col items-center justify-center gap-2 rounded-lg bg-white p-4 text-center">
+                <Icon icon="material-symbols:qr-code-2" className="size-10 text-muted" aria-hidden="true" />
+                <p className="text-xs text-body">QR gagal dimuat. Periksa koneksi internet Anda atau buka QR di tab baru.</p>
+              </div>
+            }
+          />
           <p className="text-xs text-body">Scan kode QR dengan aplikasi bank atau e-wallet Anda.</p>
+          <a href={tx.qrUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
+            Buka QR di tab baru
+            <Icon icon="material-symbols:open-in-new" className="size-3.5" aria-hidden="true" />
+          </a>
         </div>
       )}
 
