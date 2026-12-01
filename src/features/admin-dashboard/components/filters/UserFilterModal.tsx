@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { AdminFilterModalShell } from '@/features/admin-dashboard/components/filters/AdminFilterModalShell';
@@ -42,13 +42,6 @@ export function UserFilterModal({ open, filters, onClose, onApply }: UserFilterM
   const [timeRange, setTimeRange] = useState<AdminUserFilters['timeRange']>(filters.timeRange);
   const [joinedDate, setJoinedDate] = useState<string>(filters.joinedDate);
   const dateInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    setRole(filters.tab !== 'semua' ? filters.tab : filters.roleSelect);
-    setTimeRange(filters.timeRange);
-    setJoinedDate(filters.joinedDate);
-  }, [open, filters]);
 
   const handleApply = () => {
     onApply({ roleSelect: role, timeRange, joinedDate });

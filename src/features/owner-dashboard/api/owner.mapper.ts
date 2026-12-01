@@ -1,6 +1,6 @@
 import { daysUntil, formatDateLong, formatTime } from '@/shared/utils/date';
 import { formatRupiah } from '@/shared/utils/format-currency';
-import { KATEGORI_OPTIONS, type LaporanApi } from '@/features/laporan-kerusakan';
+import { kategoriMeta, type LaporanApi } from '@/features/laporan-kerusakan';
 import type { Tagihan } from '@/features/tagihan';
 import type { Incident, OwnerStat } from '@/features/owner-dashboard/types/owner-dashboard.type';
 
@@ -30,7 +30,7 @@ export function toIncident(l: LaporanApi): Incident {
   const room = [l.kamar_nomor ? `Kamar ${l.kamar_nomor}` : null, l.kost?.nama_kost].filter(Boolean).join(' • ');
   return {
     id: l.id,
-    icon: KATEGORI_OPTIONS.find((k) => k.value === l.kategori)?.icon ?? 'material-symbols:build-circle-outline',
+    icon: kategoriMeta(l.kategori).icon,
     iconClass: ICON_CLASS[l.status] ?? ICON_CLASS.draft,
     room: room || 'Unit kos',
     tenant: l.pelapor?.name ?? 'Penghuni',

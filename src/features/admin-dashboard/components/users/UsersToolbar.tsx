@@ -175,6 +175,7 @@ export function UsersToolbar({ filters, counts, onChange, onApplyModalFilters }:
       </section>
 
       <UserFilterModal
+        key={filterModalOpen ? 'open' : 'closed'}
         open={filterModalOpen}
         filters={filters}
         onClose={() => setFilterModalOpen(false)}
