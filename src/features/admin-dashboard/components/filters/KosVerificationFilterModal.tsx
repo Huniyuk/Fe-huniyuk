@@ -4,30 +4,30 @@ import { cn } from '@/shared/utils/cn';
 import { AdminFilterModalShell } from '@/features/admin-dashboard/components/filters/AdminFilterModalShell';
 import type { CurationFilters } from '@/features/admin-dashboard/types/admin-curation.type';
 
-const TYPE_PILLS = [
-  { value: '', label: 'Semua' },
+const TYPE_OPTIONS = [
+  { value: '', label: 'Semua Tipe' },
   { value: 'Putra', label: 'Putra' },
   { value: 'Putri', label: 'Putri' },
   { value: 'Campur', label: 'Campur' },
 ];
 
-const ELIGIBILITY_PILLS: { value: CurationFilters['eligibilityStatus']; label: string }[] = [
-  { value: '', label: 'Semua' },
+const ELIGIBILITY_OPTIONS: { value: CurationFilters['eligibilityStatus']; label: string }[] = [
+  { value: '', label: 'Semua status' },
   { value: 'layak', label: 'Layak' },
   { value: 'revisi', label: 'Perlu Revisi' },
   { value: 'tidak_layak', label: 'Tidak Layak' },
 ];
 
-const DOC_PILLS: { value: CurationFilters['docCompleteness']; label: string }[] = [
-  { value: '', label: 'Semua' },
-  { value: 'lengkap', label: 'Lengkap' },
-  { value: 'belum', label: 'Belum Lengkap' },
-];
-
-const PHOTO_PILLS: { value: CurationFilters['photoCompleteness']; label: string }[] = [
+const PHOTO_OPTIONS: { value: CurationFilters['photoCompleteness']; label: string }[] = [
   { value: '', label: 'Semua' },
   { value: 'lengkap', label: 'Lengkap' },
   { value: 'revisi', label: 'Perlu Revisi' },
+];
+
+const DOC_OPTIONS: { value: CurationFilters['docCompleteness']; label: string }[] = [
+  { value: '', label: 'Semua' },
+  { value: 'lengkap', label: 'Lengkap' },
+  { value: 'belum', label: 'Belum Lengkap' },
 ];
 
 interface KosVerificationFilterModalProps {
@@ -38,42 +38,44 @@ interface KosVerificationFilterModalProps {
   onApply: (next: CurationFilters) => void;
 }
 
-function PillGroup<T extends string>({
+function SelectField<T extends string>({
+  id,
   label,
-  options,
   value,
+  options,
   onChange,
 }: {
+  id: string;
   label: string;
-  options: { value: T; label: string }[];
   value: T;
+  options: { value: T; label: string }[];
   onChange: (val: T) => void;
 }) {
   return (
     <div>
-      <p className="text-sm font-bold text-[#1E293B]">
+      <label htmlFor={id} className="block text-sm font-bold text-[#1E293B]">
         {label} <span className="text-rose-500">*</span>
-      </p>
-      <div className="mt-2.5 flex flex-wrap gap-2">
-        {options.map((item) => {
-          const active = value === item.value;
-          return (
-            <button
-              key={item.label}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onChange(item.value)}
-              className={cn(
-                'rounded-full px-4 py-2 text-xs font-semibold transition',
-                active
-                  ? 'bg-[#0D9488] text-white shadow-xs'
-                  : 'bg-[#F1F5F9] text-[#475569] hover:bg-slate-200/80',
-              )}
-            >
+      </label>
+      <div className="relative mt-2">
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value as T)}
+          className={cn(
+            'w-full appearance-none rounded-xl border border-slate-300 bg-white py-3 pr-10 pl-4 text-xs font-medium outline-none transition focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/20',
+            value ? 'text-[#1E293B]' : 'text-slate-400',
+          )}
+        >
+          {options.map((item) => (
+            <option key={item.label} value={item.value} className="text-[#1E293B]">
               {item.label}
-            </button>
-          );
-        })}
+            </option>
+          ))}
+        </select>
+        <Icon
+          icon="material-symbols:keyboard-arrow-down"
+          className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-slate-500"
+        />
       </div>
     </div>
   );
@@ -118,46 +120,52 @@ export function KosVerificationFilterModal({
       onApply={handleApply}
     >
       <div className="flex flex-col gap-5">
-        <PillGroup
-          label="Tipe Kos"
-          options={TYPE_PILLS}
-          value={draft.type}
-          onChange={(type) => setDraft((prev) => ({ ...prev, type }))}
-        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SelectField
+            id="kos-filter-type"
+            label="Tipe Kos"
+            value={draft.type}
+            options={TYPE_OPTIONS}
+            onChange={(type) => setDraft((prev) => ({ ...prev, type }))}
+          />
 
-        <PillGroup
-          label="Status Kelayakan"
-          options={ELIGIBILITY_PILLS}
-          value={draft.eligibilityStatus}
-          onChange={(eligibilityStatus) =>
-            setDraft((prev) => ({
-              ...prev,
-              eligibilityStatus,
-              kelayakan: eligibilityStatus === 'layak' ? 'lengkap' : eligibilityStatus ? 'belum' : '',
-            }))
-          }
-        />
+          <SelectField
+            id="kos-filter-eligibility"
+            label="Status Kelayakan"
+            value={draft.eligibilityStatus}
+            options={ELIGIBILITY_OPTIONS}
+            onChange={(eligibilityStatus) =>
+              setDraft((prev) => ({
+                ...prev,
+                eligibilityStatus,
+                kelayakan: eligibilityStatus === 'layak' ? 'lengkap' : eligibilityStatus ? 'belum' : '',
+              }))
+            }
+          />
 
-        <PillGroup
-          label="Kelengkapan Dokumen"
-          options={DOC_PILLS}
-          value={draft.docCompleteness}
-          onChange={(docCompleteness) => setDraft((prev) => ({ ...prev, docCompleteness }))}
-        />
+          <SelectField
+            id="kos-filter-photo"
+            label="Kelengkapan Foto"
+            value={draft.photoCompleteness}
+            options={PHOTO_OPTIONS}
+            onChange={(photoCompleteness) => setDraft((prev) => ({ ...prev, photoCompleteness }))}
+          />
 
-        <PillGroup
-          label="Kelengkapan Foto"
-          options={PHOTO_PILLS}
-          value={draft.photoCompleteness}
-          onChange={(photoCompleteness) => setDraft((prev) => ({ ...prev, photoCompleteness }))}
-        />
+          <SelectField
+            id="kos-filter-doc"
+            label="Kelengkapan Dokumen"
+            value={draft.docCompleteness}
+            options={DOC_OPTIONS}
+            onChange={(docCompleteness) => setDraft((prev) => ({ ...prev, docCompleteness }))}
+          />
+        </div>
 
         {/* Area / Kota */}
         <div>
           <label htmlFor="kos-filter-city" className="block text-sm font-bold text-[#1E293B]">
             Area / Kota <span className="text-rose-500">*</span>
           </label>
-          <div className="relative mt-2.5">
+          <div className="relative mt-2">
             <select
               id="kos-filter-city"
               value={draft.city}

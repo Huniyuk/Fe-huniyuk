@@ -18,7 +18,7 @@ function FieldShell({ icon, label, htmlFor, children }: { icon: string; label: s
   );
 }
 
-const control = 'w-full truncate bg-transparent text-lg font-semibold text-ink outline-none';
+const control = 'w-full truncate bg-transparent text-base font-semibold text-ink outline-none sm:text-lg';
 
 export function HeroSearch() {
   const { filters, apply } = useLandingFilters();
@@ -36,13 +36,13 @@ export function HeroSearch() {
     <div className="flex flex-col gap-4 rounded-3xl bg-white p-4 drop-shadow-[0_20px_25px_rgba(0,104,95,0.12)] sm:p-6">
       <form onSubmit={onSubmit} role="search" className="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
         <div className="md:col-span-2 lg:col-span-4">
-          <FieldShell icon="material-symbols:explore-outline" label="Lokasi / Kampus / Jalan" htmlFor="search-location">
+          <FieldShell icon="material-symbols:explore-outline" label="Lokasi / Kampus / Stasiun" htmlFor="search-location">
             <input
               id="search-location"
               name="location"
               value={lokasi}
               onChange={(e) => setLokasi(e.target.value)}
-              placeholder={popularAreas[0] ? `Cth: ${popularAreas.slice(0, 2).join(', ')}...` : 'Cth: Kaliurang, Gejayan...'}
+              placeholder={popularAreas[0] ? `Cth: ${popularAreas.slice(0, 2).join(', ')}...` : 'Cth: Tebet, Dekat UI, UGM, BSD...'}
               className={cn(control, 'placeholder:text-muted/70')}
             />
           </FieldShell>
@@ -80,7 +80,7 @@ export function HeroSearch() {
       </form>
 
       {popularAreas.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-2">
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <span className="text-2xs font-semibold tracking-label text-muted">Populer:</span>
           {popularAreas.map((area) => (
             <button
