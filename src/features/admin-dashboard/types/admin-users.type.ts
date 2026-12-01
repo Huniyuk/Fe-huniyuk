@@ -26,5 +26,6 @@ export interface AdminUserFilters {
   tab: UserRoleKey;
   roleSelect: UserRoleKey;
   timeRange: 'all' | 'today' | '7d' | '30d';
+  joinedDate: string;
   query: string;
 }
