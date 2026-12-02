@@ -58,7 +58,6 @@ export interface RiwayatFilters {
   tahun: string;
   status: StatusFilterApi;
   jenis: '' | TagihanJenis;
-  metode?: string;
   page: number;
 }
 

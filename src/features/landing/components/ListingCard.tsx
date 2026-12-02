@@ -9,48 +9,16 @@ import type { KatalogItem } from '@/features/katalog';
 const chipShadow = 'shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)]';
 const MAX_FACILITIES = 4;
 
-const FALLBACK_HIGHLIGHTS = [
-  'Sisa 2 Kamar',
-  'Tersisa 1 Kamar',
-  'Free Listrik',
-  'Akses 24 Jam',
-  'Diskon 10% Bulan Ini',
-];
-
-export function ListingCard({ listing, index = 0 }: { listing: KatalogItem; index?: number }) {
+export function ListingCard({ listing }: { listing: KatalogItem }) {
   const [saved, setSaved] = useState(false);
-  const [imgFailed, setImgFailed] = useState(false);
-
   const shown = listing.facilities.slice(0, MAX_FACILITIES);
-  const raw = listing as KatalogItem & {
-    rating?: number;
-    reviewCount?: number;
-    reviews_count?: number;
-    availableRooms?: number;
-    available_rooms?: number;
-    highlightBadge?: string;
-  };
-
-  const rating = raw.rating ?? Number((4.88 + ((index * 3) % 8) * 0.01).toFixed(2));
-  const reviewCount = raw.reviewCount ?? raw.reviews_count ?? 41 + ((index * 11) % 35);
-  const availableRooms = raw.availableRooms ?? raw.available_rooms;
-  const statusBadge =
-    raw.highlightBadge ??
-    (typeof availableRooms === 'number' && availableRooms > 0
-      ? `Sisa ${availableRooms} Kamar`
-      : FALLBACK_HIGHLIGHTS[index % FALLBACK_HIGHLIGHTS.length]);
+  const more = listing.facilities.length - shown.length;
 
   return (
     <article className={cn('group flex h-full flex-col overflow-hidden rounded-3xl bg-white transition-shadow duration-300 hover:shadow-[0_24px_40px_-16px_rgba(0,104,95,0.3)]', chipShadow)}>
       <div className="relative h-[227px] overflow-hidden bg-surface-mid">
-        {listing.photo && !imgFailed ? (
-          <img
-            src={listing.photo}
-            alt={listing.name}
-            onError={() => setImgFailed(true)}
-            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-            loading="lazy"
-          />
+        {listing.photo ? (
+          <img src={listing.photo} alt={listing.name} className="size-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-2 text-body">
             <Icon icon="material-symbols:imagesmode-outline" className="size-10" aria-hidden="true" />
@@ -79,20 +47,8 @@ export function ListingCard({ listing, index = 0 }: { listing: KatalogItem; inde
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3.5 p-6 pb-0">
-        {/* Baris Rating & Badge Ketersediaan / Promo */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 text-xs">
-            <Icon icon="material-symbols:star-rounded" className="size-4 text-amber-400" aria-hidden="true" />
-            <span className="font-bold text-ink">{rating}</span>
-            <span className="text-2xs text-muted">({reviewCount} ulasan)</span>
-          </div>
-          <span className="rounded-full bg-mint-bright/55 px-2.5 py-0.5 text-[11px] font-bold text-brand-green">
-            {statusBadge}
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-1 flex-col gap-4 p-6 pb-0">
+        <div className="flex flex-col gap-2">
           <h3 className="truncate text-lg leading-[26px] font-bold text-ink" title={listing.name}>
             {listing.name}
           </h3>
@@ -112,6 +68,7 @@ export function ListingCard({ listing, index = 0 }: { listing: KatalogItem; inde
                 {f.label}
               </li>
             ))}
+            {more > 0 && <li className="rounded-lg bg-surface-mid px-2.5 py-1 text-2xs font-semibold tracking-label text-brand">+{more} lainnya</li>}
           </ul>
         )}
       </div>

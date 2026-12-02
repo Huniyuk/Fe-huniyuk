@@ -1,8 +1,8 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { getErrorMessage } from '@/shared/utils/error-handler';
-import { PRICE_RANGES, useKatalog } from '@/features/katalog';
+import { PRICE_RANGES, useKatalog, useKatalogStats } from '@/features/katalog';
 import { SectionHeading } from '@/features/landing/components/SectionHeading';
 import { ListingCard } from '@/features/landing/components/ListingCard';
 import { useLandingFilters } from '@/features/landing/hooks/useLandingFilters';
@@ -12,49 +12,23 @@ import { MotionItem } from '@/shared/components/motion/MotionItem';
 const PAGE = 6;
 const chip = 'flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-2xs font-semibold text-ink shadow-xs';
 
-type PromoTab = '' | 'dekat_kampus' | 'eksklusif' | 'promo_diskon';
-
-const PROMO_TABS: { value: PromoTab; label: string }[] = [
-  { value: '', label: 'Semua Kos' },
-  { value: 'dekat_kampus', label: 'Dekat Kampus' },
-  { value: 'eksklusif', label: 'Eksklusif' },
-  { value: 'promo_diskon', label: 'Promo Diskon' },
-];
-
 export function ListingSection() {
   const { filters, apply, reset, active } = useLandingFilters();
   const { data, isPending, isError, error, refetch, isRefetching, isPlaceholderData } = useKatalog(filters);
-  const [activeTab, setActiveTab] = useState<PromoTab>('');
+  const { categories } = useKatalogStats();
   const [limit, setLimit] = useState(PAGE);
 
-  const items = useMemo(() => {
-    const raw = data ?? [];
-    if (!activeTab) return raw;
-    return raw.filter((item) => {
-      const hay = `${item.name} ${item.address} ${item.category ?? ''} ${item.facilities.map((f) => f.label).join(' ')}`.toLowerCase();
-      if (activeTab === 'dekat_kampus') {
-        return /ugm|ui|unair|itb|its|ub|undip|upn|uny|kampus|universitas|institut|politeknik|ft |fk |feb/.test(hay);
-      }
-      if (activeTab === 'eksklusif') {
-        return /eksklusif|vip|luxury|smart tv|kolam renang|room cleaning|co-living/.test(hay) || item.price >= 2000000;
-      }
-      if (activeTab === 'promo_diskon') {
-        return /diskon|promo|free listrik|gratis/.test(hay) || item.price <= 1600000;
-      }
-      return true;
-    });
-  }, [data, activeTab]);
-
+  const items = data ?? [];
   const visible = items.slice(0, limit);
   const price = PRICE_RANGES.find((r) => r.value === filters.harga && r.value);
-  const hasFilter = active || Boolean(activeTab);
+  const tabs = [{ value: '', label: 'Semua Kos' }, ...categories.map((c) => ({ value: c.name, label: c.name }))];
 
   let content: ReactNode;
   if (isPending) {
     content = (
       <div role="status" aria-label="Memuat daftar kos" className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-[460px] animate-pulse rounded-3xl bg-white" />
+          <div key={i} className="h-[440px] animate-pulse rounded-3xl bg-white" />
         ))}
       </div>
     );
@@ -73,16 +47,9 @@ export function ListingSection() {
     content = (
       <div className="flex flex-col items-center gap-3 rounded-3xl bg-white p-10 text-center">
         <Icon icon="material-symbols:search-off" className="size-10 text-subtle" aria-hidden="true" />
-        <p className="text-sm text-muted">{hasFilter ? 'Belum ada kos yang cocok dengan filter yang dipilih.' : 'Belum ada kos terverifikasi.'}</p>
-        {hasFilter && (
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('');
-              reset();
-            }}
-            className="text-sm font-semibold text-brand hover:underline"
-          >
+        <p className="text-sm text-muted">{active ? 'Belum ada kos yang cocok dengan pencarianmu.' : 'Belum ada kos terverifikasi.'}</p>
+        {active && (
+          <button type="button" onClick={reset} className="text-sm font-semibold text-brand hover:underline">
             Hapus semua filter
           </button>
         )}
@@ -93,7 +60,7 @@ export function ListingSection() {
       <MotionGroup className={cn('grid items-stretch gap-8 transition-opacity md:grid-cols-2 lg:grid-cols-3', isPlaceholderData && 'opacity-60')}>
         {visible.map((l, i) => (
           <MotionItem key={l.id} index={i % PAGE} hover className="h-full">
-            <ListingCard listing={l} index={i} />
+            <ListingCard listing={l} />
           </MotionItem>
         ))}
       </MotionGroup>
@@ -106,24 +73,24 @@ export function ListingSection() {
         <SectionHeading
           id="rekomendasi-title"
           icon="material-symbols:local-fire-department-outline"
-          eyebrow="Paling Diminati Minggu Ini"
+          eyebrow="Kos Terverifikasi HuniYuk"
           title="Rekomendasi Kos Terbaik Pilihan Penyewa"
-          description="Telah diperiksa langsung oleh tim kurator HuniYuk dengan foto asli tanpa rekayasa lensa lebar berlebihan."
+          description="Setiap kos sudah diperiksa tim HuniYuk sebelum tampil di katalog."
           action={
             <div role="tablist" aria-label="Filter kategori" className="flex flex-wrap gap-2 self-start rounded-2xl bg-surface p-1.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)] md:self-end">
-              {PROMO_TABS.map((t) => (
+              {tabs.map((t) => (
                 <button
                   key={t.label}
                   type="button"
                   role="tab"
-                  aria-selected={activeTab === t.value}
+                  aria-selected={filters.tipe === t.value}
                   onClick={() => {
                     setLimit(PAGE);
-                    setActiveTab(t.value);
+                    apply({ tipe: t.value }, { scroll: false });
                   }}
                   className={cn(
                     'rounded-xl px-4 py-2 text-xs leading-4 font-semibold tracking-[0.02em] transition',
-                    activeTab === t.value ? 'bg-brand text-white' : 'text-body hover:bg-surface-low',
+                    filters.tipe === t.value ? 'bg-brand text-white' : 'text-body hover:bg-surface-low',
                   )}
                 >
                   {t.label}
@@ -162,7 +129,7 @@ export function ListingSection() {
               onClick={() => setLimit((n) => n + PAGE)}
               className="flex items-center gap-2 rounded-2xl bg-surface-highest px-8 py-4 text-lg font-bold text-brand shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] transition hover:bg-surface-high sm:text-xl"
             >
-              Muat {items.length - limit}+ Kos Lainnya di Seluruh Kota
+              Muat {Math.min(PAGE, items.length - limit)} Kos Lainnya
               <Icon icon="material-symbols:keyboard-arrow-down" className="size-6" aria-hidden="true" />
             </button>
           </div>
