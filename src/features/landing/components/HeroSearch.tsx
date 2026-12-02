@@ -19,10 +19,11 @@ function FieldShell({ icon, label, htmlFor, children }: { icon: string; label: s
 }
 
 const control = 'w-full truncate bg-transparent text-base font-semibold text-ink outline-none sm:text-lg';
+const POPULAR_LOCATIONS = ['Dekat UGM', 'UI Depok', 'Area Sudirman', 'Sekitar UNAIR', 'Malang Kota'];
 
 export function HeroSearch() {
   const { filters, apply } = useLandingFilters();
-  const { categories, popularAreas } = useKatalogStats();
+  const { categories } = useKatalogStats();
   const [lokasi, setLokasi] = useState(filters.lokasi);
   const [tipe, setTipe] = useState(filters.tipe);
   const [harga, setHarga] = useState(filters.harga);
@@ -42,7 +43,7 @@ export function HeroSearch() {
               name="location"
               value={lokasi}
               onChange={(e) => setLokasi(e.target.value)}
-              placeholder={popularAreas[0] ? `Cth: ${popularAreas.slice(0, 2).join(', ')}...` : 'Cth: Tebet, Dekat UI, UGM, BSD...'}
+              placeholder="Cth: Tebet, Dekat UI, UGM, BSD..."
               className={cn(control, 'placeholder:text-muted/70')}
             />
           </FieldShell>
@@ -79,24 +80,22 @@ export function HeroSearch() {
         </button>
       </form>
 
-      {popularAreas.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-2xs font-semibold tracking-label text-muted">Populer:</span>
-          {popularAreas.map((area) => (
-            <button
-              key={area}
-              type="button"
-              onClick={() => {
-                setLokasi(area);
-                apply({ lokasi: area });
-              }}
-              className="rounded-full bg-surface-mid px-3 py-1 text-2xs font-medium tracking-label text-brand hover:bg-surface-high"
-            >
-              {area}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="flex flex-wrap items-center gap-2 pt-1">
+        <span className="text-2xs font-semibold tracking-label text-muted">Populer:</span>
+        {POPULAR_LOCATIONS.map((area) => (
+          <button
+            key={area}
+            type="button"
+            onClick={() => {
+              setLokasi(area);
+              apply({ lokasi: area });
+            }}
+            className="rounded-full bg-surface-mid px-3 py-1 text-2xs font-medium tracking-label text-brand hover:bg-surface-high"
+          >
+            {area}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
