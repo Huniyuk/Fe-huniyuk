@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { PATHS } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
@@ -11,6 +11,7 @@ import { RiwayatMetrics } from '@/features/tagihan/components/RiwayatMetrics';
 import { RiwayatTable } from '@/features/tagihan/components/RiwayatTable';
 import { RiwayatToolbar } from '@/features/tagihan/components/RiwayatToolbar';
 import { RiwayatPagination } from '@/features/tagihan/components/RiwayatPagination';
+import { RiwayatFilterModal } from '@/features/tagihan/components/RiwayatFilterModal';
 import { exportRiwayatCsv } from '@/features/tagihan/components/riwayat-export';
 import { usePrintKuitansi } from '@/features/tagihan/hooks/usePrintKuitansi';
 import { useRiwayatFilters } from '@/features/tagihan/hooks/useRiwayatFilters';
@@ -20,6 +21,7 @@ export function RiwayatView() {
   const r = useRiwayatFilters();
   const { isPending, isError, error, refetch, isRefetching, isPlaceholderData } = r.query;
   const kuitansi = usePrintKuitansi();
+  const [filterOpen, setFilterOpen] = useState(false);
 
   useEffect(() => {
     document.title = 'Riwayat Pembayaran | HuniYuk';
@@ -76,12 +78,12 @@ export function RiwayatView() {
             </span>
             <h1 className="text-2xl leading-tight font-extrabold text-ink sm:text-[32px]">Riwayat Transaksi &amp; Kuitansi Pembayaran</h1>
             <p className="text-sm leading-6 text-body">
-              Arsip lengkap bukti pembayaran sewa kos, kuitansi digital resmi, dan ringkasan pengeluaran hunian Anda secara terpadu.
+              Arsip lengkap bukti pembayaran sewa kos, kuitansi digital berkode QR resmi, dan visualisasi pengeluaran hunian Anda secara terpadu.
             </p>
           </div>
-          <Button variant="secondary" onClick={() => exportRiwayatCsv(r.visible, r.filters.tahun)} disabled={r.visible.length === 0}>
+          <Button variant="brand" onClick={() => exportRiwayatCsv(r.visible, r.filters.tahun)} disabled={r.visible.length === 0}>
             <Icon icon="material-symbols:download" className="size-5" aria-hidden="true" />
-            Unduh Rekap {r.filters.tahun ? `Tahun ${r.filters.tahun}` : ''} (CSV)
+            Unduh Rekap Tahunan (PDF/Excel)
           </Button>
         </div>
 
@@ -91,17 +93,19 @@ export function RiwayatView() {
           <RiwayatToolbar
             filters={r.filters}
             onChange={r.update}
-            onReset={r.reset}
-            canReset={r.filtered}
             searchInput={r.searchInput}
             onSearchInput={r.setSearchInput}
             counts={r.counts}
-            shown={r.visible.length}
+            activeFilterCount={r.activeFilterCount}
+            onOpenFilter={() => setFilterOpen(true)}
           />
           {content}
-          {!isPending && !isError && r.lastPage > 1 && <RiwayatPagination page={r.page} lastPage={r.lastPage} onPage={(page) => r.update({ page })} />}
         </Card>
+
+        {!isPending && !isError && r.lastPage > 1 && <RiwayatPagination page={r.page} lastPage={r.lastPage} onPage={(page) => r.update({ page })} />}
       </div>
+
+      <RiwayatFilterModal open={filterOpen} filters={r.filters} onClose={() => setFilterOpen(false)} onApply={r.update} />
     </AppShell>
   );
 }
