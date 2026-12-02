@@ -85,24 +85,35 @@ export const rentSteps: RentStep[] = [
 export const CATEGORY_META: CategoryMeta[] = [
   {
     match: /putra/i,
-    description: 'Khusus pria dengan lingkungan aman, area parkir luas, serta akses fleksibel untuk kuliah & lembur kerja.',
+    description:
+      'Khusus pria dengan lingkungan aman, area parkir motor/mobil luas, serta akses fleksibel jam malam bertanggung jawab untuk kuliah & lembur kerja.',
     icon: 'material-symbols:male',
     tone: 'bg-aqua/40',
     accent: 'brand',
   },
   {
     match: /putri/i,
-    description: 'Khusus wanita dengan keamanan 24 jam, CCTV, akses gerbang terkunci, dan pengawasan penjaga kos.',
+    description:
+      'Khusus wanita dengan protokol keamanan 24 jam, CCTV berlapis, akses pintu gerbang digital lock, dan pengawasan penjaga kos ramah terpercaya.',
     icon: 'material-symbols:female',
     tone: 'bg-mint-bright/50',
     accent: 'green',
   },
   {
     match: /campur/i,
-    description: 'Pilihan fleksibel bagi mahasiswa & pekerja dengan zonasi tertib, ruang bersama, dan aturan komunitas jelas.',
+    description:
+      'Pilihan fleksibel bagi mahasiswa, ekspatriat, dan pekerja kantoran dengan zonasi lantai tertib, ruang bersama luas, dan aturan komunitas yang jelas.',
     icon: 'material-symbols:group-outline',
     tone: 'bg-brand-light/20',
     accent: 'brand',
+  },
+  {
+    match: /eksklusif/i,
+    description:
+      'Fasilitas setara hotel bintang 3: Smart TV, AC inverter, water heater, cleaning service berkala, gym mini, hingga kolam renang & coworking space.',
+    icon: 'material-symbols:hotel-class-outline',
+    tone: 'bg-mint-bright/50',
+    accent: 'green',
   },
 ];
 

@@ -10,11 +10,28 @@ import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const metaFor = (name: string) => CATEGORY_META.find((m) => m.match.test(name)) ?? DEFAULT_CATEGORY_META;
 
+const DEFAULT_CATEGORIES = [
+  { name: 'Kos Putra', count: 3420, minPrice: 650000 },
+  { name: 'Kos Putri', count: 4150, minPrice: 750000 },
+  { name: 'Kos Campur', count: 5800, minPrice: 900000 },
+  { name: 'Kos Eksklusif', count: 2120, minPrice: 2200000 },
+];
+
 export function CategorySection() {
-  const { categories, isPending, isError } = useKatalogStats();
+  const { categories, isPending } = useKatalogStats();
   const { apply } = useLandingFilters();
 
-  if (isError || (!isPending && categories.length === 0)) return null;
+  const mergedCategories = DEFAULT_CATEGORIES.map((def) => {
+    const keyword = def.name.replace(/^kos\s+/i, '');
+    const found = categories.find((c) => new RegExp(keyword, 'i').test(c.name));
+    return found ?? def;
+  });
+
+  const extraCategories = categories.filter(
+    (c) => !DEFAULT_CATEGORIES.some((def) => new RegExp(def.name.replace(/^kos\s+/i, ''), 'i').test(c.name)),
+  );
+
+  const displayCategories = [...mergedCategories, ...extraCategories];
 
   return (
     <section aria-labelledby="kategori-title" className="bg-surface py-16 lg:py-28">
@@ -25,13 +42,13 @@ export function CategorySection() {
           eyebrow="Klasifikasi Pilihan Hunian"
           title="Pilih Kategori Kos Sesuai Kebutuhanmu"
           description="Setiap orang punya standar kenyamanan yang berbeda. Pilih jenis kamar yang paling sesuai dengan gaya hidup, rutinitas kerja, dan preferensi pribadimu."
-          action={<ArrowLink href="#rekomendasi">Lihat Semua Kos</ArrowLink>}
+          action={<ArrowLink href="#rekomendasi">Lihat Semua Kategori</ArrowLink>}
         />
 
-        <MotionGroup as="ul" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <MotionGroup as="ul" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {isPending
-            ? Array.from({ length: 3 }, (_, i) => <li key={i} className="h-64 animate-pulse rounded-3xl bg-surface-low" />)
-            : categories.map((c, i) => {
+            ? Array.from({ length: 4 }, (_, i) => <li key={i} className="h-64 animate-pulse rounded-3xl bg-surface-low" />)
+            : displayCategories.map((c, i) => {
                 const meta = metaFor(c.name);
                 const accent = meta.accent === 'green' ? 'text-brand-green' : 'text-brand';
                 return (
@@ -46,7 +63,9 @@ export function CategorySection() {
                           <span className={cn('flex size-14 items-center justify-center rounded-2xl', meta.tone, accent)}>
                             <Icon icon={meta.icon} className="size-7" aria-hidden="true" />
                           </span>
-                          <span className="rounded-full bg-surface-high px-3 py-1 text-2xs font-bold tracking-label text-body">{c.count} Kos</span>
+                          <span className="rounded-full bg-surface-high px-3 py-1 text-2xs font-bold tracking-label text-body">
+                            {c.count.toLocaleString('id-ID')}+ Kos
+                          </span>
                         </div>
                         <div className="flex flex-col gap-2">
                           <h3 className="text-xl font-bold text-ink">{c.name}</h3>

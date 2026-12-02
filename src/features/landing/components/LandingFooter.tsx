@@ -75,29 +75,12 @@ export function LandingFooter() {
               </li>
             ))}
           </ul>
-          <h3 className="pt-2 text-xs leading-4 font-semibold tracking-[0.02em] text-ink">Unduh Aplikasi Mobile</h3>
-          <div className="flex flex-wrap gap-2.5">
-            <a href="#" className="flex items-center gap-2 rounded-xl bg-surface-highest px-3.5 py-2 hover:bg-surface-high">
-              <Icon icon="material-symbols:play-arrow-outline" className="size-5 text-brand" aria-hidden="true" />
-              <span className="flex flex-col">
-                <span className="text-[11px] leading-[14px] font-medium tracking-[0.02em] text-body">GET IT ON</span>
-                <span className="text-xs leading-[15px] font-bold tracking-[0.02em] text-ink">Google Play</span>
-              </span>
-            </a>
-            <a href="#" className="flex items-center gap-2 rounded-xl bg-surface-highest px-3.5 py-2 hover:bg-surface-high">
-              <Icon icon="material-symbols:phone-iphone-outline" className="size-6 text-brand" aria-hidden="true" />
-              <span className="flex flex-col">
-                <span className="text-[11px] leading-[14px] font-medium tracking-[0.02em] text-body">Download on</span>
-                <span className="text-xs leading-[15px] font-bold tracking-[0.02em] text-ink">App Store</span>
-              </span>
-            </a>
-          </div>
         </div>
       </div>
 
       <div className="bg-surface-high px-6 py-4">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-body">© 2025 HuniYuk Indonesia. Hak Cipta Dilindungi.</p>
+          <p className="text-sm text-body">© 2026 HuniYuk Indonesia. Hak Cipta Dilindungi.</p>
           <p className="flex items-center gap-1 text-2xs font-medium tracking-label text-body">
             <Icon icon="material-symbols:bolt" className="size-4 text-brand" aria-hidden="true" />
             Dirancang untuk Kemudahan Pencarian Kos
