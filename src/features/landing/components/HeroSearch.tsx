@@ -21,7 +21,13 @@ function FieldShell({ icon, label, htmlFor, children }: { icon: string; label: s
 }
 
 const control = 'w-full truncate bg-transparent text-base font-semibold text-ink outline-none sm:text-lg';
-const POPULAR_LOCATIONS = ['Dekat UGM', 'UI Depok', 'Area Sudirman', 'Sekitar UNAIR', 'Malang Kota'];
+const POPULAR_LOCATIONS = [
+  'Dekat Stasiun Tebet',
+  'UGM Pogung Jogja',
+  'Kukusan UI Depok',
+  'BSD Green Office',
+  'Dipatiukur Bandung',
+];
 
 export function HeroSearch() {
   const { filters, apply } = useLandingFilters();
