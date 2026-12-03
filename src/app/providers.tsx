@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
+import { GlobalLoadingOverlay } from '@/shared/components/feedback/GlobalLoadingOverlay';
 import { queryClient } from '@/shared/config/query-client';
 
 function ScrollToTop() {
@@ -23,6 +24,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <BrowserRouter>
         <ScrollToTop />
         {children}
+        <GlobalLoadingOverlay />
         <Toaster
           position="top-right"
           closeButton
