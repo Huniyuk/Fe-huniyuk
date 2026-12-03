@@ -1,9 +1,7 @@
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
-import { KATEGORI_OPTIONS } from '@/features/laporan-kerusakan';
+import { FilterButton } from '@/shared/components/ui/FilterButton';
 import type { ReportTab } from '@/features/owner-dashboard/types/owner-report.type';
-
-export const CATEGORY_SELECT_ID = 'report-category';
 
 const TABS: { value: ReportTab; label: string }[] = [
   { value: 'semua', label: 'Semua Laporan' },
@@ -20,10 +18,10 @@ interface ReportToolbarProps {
   search: string;
   onSearch: (v: string) => void;
   kategori: string;
-  onKategori: (v: string) => void;
+  onOpenFilter: () => void;
 }
 
-export function ReportToolbar({ tab, onTab, counts, search, onSearch, kategori, onKategori }: ReportToolbarProps) {
+export function ReportToolbar({ tab, onTab, counts, search, onSearch, kategori, onOpenFilter }: ReportToolbarProps) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-white p-3 shadow-xs sm:p-4">
       <div role="tablist" aria-label="Status laporan" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
@@ -67,22 +65,7 @@ export function ReportToolbar({ tab, onTab, counts, search, onSearch, kategori, 
             className="w-full rounded-xl bg-surface-low py-2.5 pr-4 pl-11 text-sm text-ink outline-none placeholder:text-muted focus:ring-2 focus:ring-brand/30"
           />
         </label>
-        <label className="sm:w-60">
-          <span className="sr-only">Kategori kerusakan</span>
-          <select
-            id={CATEGORY_SELECT_ID}
-            value={kategori}
-            onChange={(e) => onKategori(e.target.value)}
-            className="w-full rounded-xl bg-surface-low px-3.5 py-2.5 text-sm text-ink outline-none focus:ring-2 focus:ring-brand/30"
-          >
-            <option value="">Semua Kategori</option>
-            {KATEGORI_OPTIONS.map((k) => (
-              <option key={k.value} value={k.value}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FilterButton onClick={onOpenFilter} activeCount={kategori ? 1 : 0} className="sm:min-w-[130px]" />
       </div>
     </div>
   );

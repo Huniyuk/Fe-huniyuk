@@ -1,7 +1,9 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
-import { PRICE_RANGES, useKatalogStats } from '@/features/katalog';
+import { FilterButton } from '@/shared/components/ui/FilterButton';
+import { useKatalogStats } from '@/features/katalog';
+import { LandingFilterModal } from '@/features/landing/components/LandingFilterModal';
 import { useLandingFilters } from '@/features/landing/hooks/useLandingFilters';
 
 function FieldShell({ icon, label, htmlFor, children }: { icon: string; label: string; htmlFor: string; children: ReactNode }) {
@@ -19,7 +21,13 @@ function FieldShell({ icon, label, htmlFor, children }: { icon: string; label: s
 }
 
 const control = 'w-full truncate bg-transparent text-base font-semibold text-ink outline-none sm:text-lg';
-const POPULAR_LOCATIONS = ['Dekat UGM', 'UI Depok', 'Area Sudirman', 'Sekitar UNAIR', 'Malang Kota'];
+const POPULAR_LOCATIONS = [
+  'Dekat Stasiun Tebet',
+  'UGM Pogung Jogja',
+  'Kukusan UI Depok',
+  'BSD Green Office',
+  'Dipatiukur Bandung',
+];
 
 export function HeroSearch() {
   const { filters, apply } = useLandingFilters();
@@ -27,6 +35,8 @@ export function HeroSearch() {
   const [lokasi, setLokasi] = useState(filters.lokasi);
   const [tipe, setTipe] = useState(filters.tipe);
   const [harga, setHarga] = useState(filters.harga);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const activeFilterCount = (tipe ? 1 : 0) + (harga ? 1 : 0);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -36,7 +46,7 @@ export function HeroSearch() {
   return (
     <div className="flex flex-col gap-4 rounded-3xl bg-white p-4 drop-shadow-[0_20px_25px_rgba(0,104,95,0.12)] sm:p-6">
       <form onSubmit={onSubmit} role="search" className="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
-        <div className="md:col-span-2 lg:col-span-4">
+        <div className="md:col-span-2 lg:col-span-7">
           <FieldShell icon="material-symbols:explore-outline" label="Lokasi / Kampus / Stasiun" htmlFor="search-location">
             <input
               id="search-location"
@@ -49,27 +59,11 @@ export function HeroSearch() {
           </FieldShell>
         </div>
         <div className="lg:col-span-3">
-          <FieldShell icon="material-symbols:door-front-outline" label="Tipe Kos" htmlFor="search-type">
-            <select id="search-type" name="type" value={tipe} onChange={(e) => setTipe(e.target.value)} className={cn(control, 'cursor-pointer')}>
-              <option value="">Semua Tipe Kos</option>
-              {categories.map((c) => (
-                <option key={c.name} value={c.name}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </FieldShell>
-        </div>
-        <div className="lg:col-span-3">
-          <FieldShell icon="material-symbols:payments-outline" label="Rentang Harga" htmlFor="search-price">
-            <select id="search-price" name="price" value={harga} onChange={(e) => setHarga(e.target.value)} className={cn(control, 'cursor-pointer')}>
-              {PRICE_RANGES.map((p) => (
-                <option key={p.label} value={p.value}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </FieldShell>
+          <FilterButton
+            onClick={() => setFilterOpen(true)}
+            activeCount={activeFilterCount}
+            className="h-[68px] w-full rounded-2xl border-transparent bg-surface-low px-4 text-base hover:bg-surface-mid"
+          />
         </div>
         <button
           type="submit"
@@ -96,6 +90,19 @@ export function HeroSearch() {
           </button>
         ))}
       </div>
+
+      <LandingFilterModal
+        open={filterOpen}
+        tipe={tipe}
+        harga={harga}
+        categories={categories}
+        onClose={() => setFilterOpen(false)}
+        onApply={(next) => {
+          setTipe(next.tipe);
+          setHarga(next.harga);
+          apply({ lokasi: lokasi.trim(), ...next });
+        }}
+      />
     </div>
   );
 }

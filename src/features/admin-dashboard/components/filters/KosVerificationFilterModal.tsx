@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Icon } from '@iconify/react';
-import { cn } from '@/shared/utils/cn';
+import { FilterResetButton, FilterSelectField } from '@/shared/components/ui/FilterSelectField';
 import { AdminFilterModalShell } from '@/features/admin-dashboard/components/filters/AdminFilterModalShell';
 import type { CurationFilters } from '@/features/admin-dashboard/types/admin-curation.type';
 
@@ -36,49 +35,6 @@ interface KosVerificationFilterModalProps {
   cities: string[];
   onClose: () => void;
   onApply: (next: CurationFilters) => void;
-}
-
-function SelectField<T extends string>({
-  id,
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (val: T) => void;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-bold text-[#1E293B]">
-        {label} <span className="text-rose-500">*</span>
-      </label>
-      <div className="relative mt-2">
-        <select
-          id={id}
-          value={value}
-          onChange={(e) => onChange(e.target.value as T)}
-          className={cn(
-            'w-full appearance-none rounded-xl border border-slate-300 bg-white py-3 pr-10 pl-4 text-xs font-medium outline-none transition focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/20',
-            value ? 'text-[#1E293B]' : 'text-slate-400',
-          )}
-        >
-          {options.map((item) => (
-            <option key={item.label} value={item.value} className="text-[#1E293B]">
-              {item.label}
-            </option>
-          ))}
-        </select>
-        <Icon
-          icon="material-symbols:keyboard-arrow-down"
-          className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-slate-500"
-        />
-      </div>
-    </div>
-  );
 }
 
 export function KosVerificationFilterModal({
@@ -117,7 +73,7 @@ export function KosVerificationFilterModal({
     >
       <div className="flex flex-col gap-5">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <SelectField
+          <FilterSelectField
             id="kos-filter-type"
             label="Tipe Kos"
             value={draft.type}
@@ -125,7 +81,7 @@ export function KosVerificationFilterModal({
             onChange={(type) => setDraft((prev) => ({ ...prev, type }))}
           />
 
-          <SelectField
+          <FilterSelectField
             id="kos-filter-eligibility"
             label="Status Kelayakan"
             value={draft.eligibilityStatus}
@@ -139,7 +95,7 @@ export function KosVerificationFilterModal({
             }
           />
 
-          <SelectField
+          <FilterSelectField
             id="kos-filter-photo"
             label="Kelengkapan Foto"
             value={draft.photoCompleteness}
@@ -147,7 +103,7 @@ export function KosVerificationFilterModal({
             onChange={(photoCompleteness) => setDraft((prev) => ({ ...prev, photoCompleteness }))}
           />
 
-          <SelectField
+          <FilterSelectField
             id="kos-filter-doc"
             label="Kelengkapan Dokumen"
             value={draft.docCompleteness}
@@ -156,45 +112,15 @@ export function KosVerificationFilterModal({
           />
         </div>
 
-        {/* Area / Kota */}
-        <div>
-          <label htmlFor="kos-filter-city" className="block text-sm font-bold text-[#1E293B]">
-            Area / Kota <span className="text-rose-500">*</span>
-          </label>
-          <div className="relative mt-2">
-            <select
-              id="kos-filter-city"
-              value={draft.city}
-              onChange={(e) => setDraft((prev) => ({ ...prev, city: e.target.value }))}
-              className={cn(
-                'w-full appearance-none rounded-xl border border-slate-300 bg-white py-3 pr-10 pl-4 text-xs font-medium outline-none transition focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/20',
-                draft.city ? 'text-[#1E293B]' : 'text-slate-400',
-              )}
-            >
-              <option value="">Pilih area atau kota</option>
-              {cities.map((city) => (
-                <option key={city} value={city} className="text-[#1E293B]">
-                  {city}
-                </option>
-              ))}
-            </select>
-            <Icon
-              icon="material-symbols:keyboard-arrow-down"
-              className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-slate-500"
-            />
-          </div>
-        </div>
+        <FilterSelectField
+          id="kos-filter-city"
+          label="Area / Kota"
+          value={draft.city}
+          options={[{ value: '', label: 'Pilih area atau kota' }, ...cities.map((city) => ({ value: city, label: city }))]}
+          onChange={(city) => setDraft((prev) => ({ ...prev, city }))}
+        />
 
-        {/* Reset Semua */}
-        <div>
-          <button
-            type="button"
-            onClick={handleResetAll}
-            className="text-xs font-semibold text-[#0D9488] transition hover:text-[#0F766E] hover:underline"
-          >
-            Reset Semua
-          </button>
-        </div>
+        <FilterResetButton onClick={handleResetAll} />
       </div>
     </AdminFilterModalShell>
   );

@@ -10,7 +10,8 @@ import { cn } from '@/shared/utils/cn';
 import { getErrorMessage } from '@/shared/utils/error-handler';
 import { useOwnerReports } from '@/features/owner-dashboard/hooks/useOwnerReports';
 import { ReportCard } from '@/features/owner-dashboard/components/laporan/ReportCard';
-import { ReportToolbar, CATEGORY_SELECT_ID } from '@/features/owner-dashboard/components/laporan/ReportToolbar';
+import { ReportToolbar } from '@/features/owner-dashboard/components/laporan/ReportToolbar';
+import { ReportFilterModal } from '@/features/owner-dashboard/components/laporan/ReportFilterModal';
 import { ReportDialogs } from '@/features/owner-dashboard/components/laporan/ReportDialogs';
 import type { ReportDialog } from '@/features/owner-dashboard/types/owner-report.type';
 
@@ -19,6 +20,7 @@ const headBtn = 'flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 t
 export function OwnerReportsView() {
   const r = useOwnerReports();
   const [dialog, setDialog] = useState<ReportDialog>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   let body;
   if (r.query.isPending) {
@@ -79,7 +81,7 @@ export function OwnerReportsView() {
               <Icon icon="material-symbols:print-outline" className="size-5" aria-hidden="true" />
               Cetak Rekap Laporan
             </button>
-            <button type="button" onClick={() => document.getElementById(CATEGORY_SELECT_ID)?.focus()} className={cn(headBtn, 'bg-brand text-white hover:brightness-110')}>
+            <button type="button" onClick={() => setFilterOpen(true)} className={cn(headBtn, 'bg-brand text-white hover:brightness-110')}>
               <Icon icon="material-symbols:filter-list" className="size-5" aria-hidden="true" />
               Filter Kategori Kerusakan
             </button>
@@ -93,7 +95,7 @@ export function OwnerReportsView() {
           search={r.searchInput}
           onSearch={r.setSearchInput}
           kategori={r.kategori}
-          onKategori={r.setKategori}
+          onOpenFilter={() => setFilterOpen(true)}
         />
 
         {body}
@@ -101,6 +103,7 @@ export function OwnerReportsView() {
         <Pagination page={r.page} lastPage={r.lastPage} onChange={r.setPage} label="Halaman laporan" className="justify-center" />
       </div>
       <ReportDialogs dialog={dialog} onClose={() => setDialog(null)} />
+      <ReportFilterModal key={filterOpen ? 'open' : 'closed'} open={filterOpen} kategori={r.kategori} onClose={() => setFilterOpen(false)} onApply={r.setKategori} />
     </AppShell>
   );
 }

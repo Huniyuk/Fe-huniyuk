@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '@iconify/react';
 
 interface AdminFilterModalShellProps {
@@ -31,7 +32,7 @@ export function AdminFilterModalShell({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
       onClick={onClose}
@@ -124,6 +125,7 @@ export function AdminFilterModalShell({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
