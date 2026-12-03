@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { KosVerificationFilterModal } from '@/features/admin-dashboard/components/filters/KosVerificationFilterModal';
@@ -13,9 +13,6 @@ const TABS: { value: CurationStatus; label: string }[] = [
   { value: 'ditolak', label: 'Ditolak' },
 ];
 
-const selectBox =
-  'w-full appearance-none rounded-xl bg-surface-low py-2.5 pr-4 pl-10 text-sm font-medium text-ink outline-none focus:ring-2 focus:ring-brand/30';
-
 interface CurationToolbarProps {
   tab: CurationStatus;
   onTab: (t: CurationStatus) => void;
@@ -26,34 +23,6 @@ interface CurationToolbarProps {
   onFilter: <K extends keyof CurationFilters>(key: K, value: CurationFilters[K]) => void;
   onApplyFilters?: (next: CurationFilters) => void;
   options: { types: string[]; cities: string[] };
-}
-
-function Select({
-  icon,
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  icon: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  children: ReactNode;
-}) {
-  return (
-    <label className="relative">
-      <span className="sr-only">{label}</span>
-      <Icon
-        icon={icon}
-        className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-body"
-        aria-hidden="true"
-      />
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={selectBox}>
-        {children}
-      </select>
-    </label>
-  );
 }
 
 export function CurationToolbar({
@@ -114,8 +83,8 @@ export function CurationToolbar({
             </button>
           ))}
         </div>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.5fr_1fr_0.8fr_0.8fr_auto]">
-          <label className="relative md:col-span-2 xl:col-span-1">
+        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
+          <label className="relative">
             <span className="sr-only">Cari kos</span>
             <Icon
               icon="material-symbols:search"
@@ -130,42 +99,6 @@ export function CurationToolbar({
               className="w-full rounded-xl bg-surface-low py-2.5 pr-4 pl-11 text-sm text-ink outline-none placeholder:text-muted focus:ring-2 focus:ring-brand/30"
             />
           </label>
-          <Select
-            icon="material-symbols:home-outline"
-            label="Tipe kos"
-            value={filters.type}
-            onChange={(v) => onFilter('type', v)}
-          >
-            <option value="">Semua Tipe Kos (Campur/Putra/Putri)</option>
-            {options.types.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </Select>
-          <Select
-            icon="material-symbols:filter-list"
-            label="Status kelayakan"
-            value={filters.kelayakan}
-            onChange={(v) => onFilter('kelayakan', v as CurationFilters['kelayakan'])}
-          >
-            <option value="">Status Kelayakan</option>
-            <option value="lengkap">Data Lengkap</option>
-            <option value="belum">Belum Lengkap</option>
-          </Select>
-          <Select
-            icon="material-symbols:location-on-outline"
-            label="Area atau kota"
-            value={filters.city}
-            onChange={(v) => onFilter('city', v)}
-          >
-            <option value="">Semua Area / Kota</option>
-            {options.cities.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </Select>
           <button
             type="button"
             onClick={() => setFilterModalOpen(true)}

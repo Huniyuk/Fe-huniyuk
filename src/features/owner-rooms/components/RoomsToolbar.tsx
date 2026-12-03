@@ -1,20 +1,9 @@
+import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
+import { FilterButton } from '@/shared/components/ui/FilterButton';
+import { DEFAULT_ROOM_SORT, RoomsFilterModal } from '@/features/owner-rooms/components/RoomsFilterModal';
 import type { RoomSort, RoomStatusFilter } from '@/features/owner-rooms/types/room.type';
-
-const STATUS: { value: RoomStatusFilter; label: string }[] = [
-  { value: 'semua', label: 'Semua' },
-  { value: 'tersedia', label: 'Tersedia' },
-  { value: 'terisi', label: 'Penuh / Terisi' },
-  { value: 'tiket', label: 'Ada Tiket Perbaikan' },
-];
-
-const SORTS: { value: RoomSort; label: string }[] = [
-  { value: 'nomor-asc', label: 'Nomor Kamar (Ascending)' },
-  { value: 'nomor-desc', label: 'Nomor Kamar (Descending)' },
-  { value: 'harga-asc', label: 'Tarif Termurah' },
-  { value: 'harga-desc', label: 'Tarif Termahal' },
-];
 
 const chip = 'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition';
 
@@ -34,6 +23,9 @@ interface RoomsToolbarProps {
 }
 
 export function RoomsToolbar(p: RoomsToolbarProps) {
+  const [filterOpen, setFilterOpen] = useState(false);
+  const activeFilterCount = (p.status !== 'semua' ? 1 : 0) + (p.sort !== DEFAULT_ROOM_SORT ? 1 : 0);
+
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-xs sm:p-5">
       <div role="tablist" aria-label="Filter lantai" className="flex gap-2 overflow-x-auto pb-1">
@@ -55,25 +47,19 @@ export function RoomsToolbar(p: RoomsToolbarProps) {
             className="w-full rounded-xl bg-surface-low py-2.5 pr-4 pl-11 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-brand/30"
           />
         </label>
-        <label className="md:w-72">
-          <span className="sr-only">Urutan</span>
-          <select value={p.sort} onChange={(e) => p.onSort(e.target.value as RoomSort)} className="w-full rounded-xl bg-surface-low px-3.5 py-2.5 text-sm text-ink outline-none focus:ring-2 focus:ring-brand/30">
-            {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                Urutan: {s.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FilterButton onClick={() => setFilterOpen(true)} activeCount={activeFilterCount} className="md:min-w-[130px]" />
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-2xs font-bold tracking-label text-muted">STATUS:</span>
-        {STATUS.map((s) => (
-          <button key={s.value} type="button" aria-pressed={p.status === s.value} onClick={() => p.onStatus(s.value)} className={cn(chip, p.status === s.value ? 'bg-aqua text-brand' : 'border border-line text-body hover:bg-surface-low')}>
-            {s.label} ({p.counts[s.value]})
-          </button>
-        ))}
-      </div>
+      <RoomsFilterModal
+        open={filterOpen}
+        status={p.status}
+        sort={p.sort}
+        counts={p.counts}
+        onClose={() => setFilterOpen(false)}
+        onApply={(next) => {
+          p.onStatus(next.status);
+          p.onSort(next.sort);
+        }}
+      />
     </div>
   );
 }

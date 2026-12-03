@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Icon } from '@iconify/react';
-import { cn } from '@/shared/utils/cn';
+import { useState } from 'react';
+import { FilterResetButton, FilterSelectField } from '@/shared/components/ui/FilterSelectField';
 import { FilterModalShell } from '@/shared/components/ui/FilterModalShell';
 import { RIWAYAT_YEARS } from '@/features/tagihan/hooks/useRiwayatFilters';
 import type { RiwayatFilters, StatusFilterApi, TagihanJenis } from '@/features/tagihan/types/tagihan.type';
@@ -44,13 +43,6 @@ export function RiwayatFilterModal({ open, filters, onClose, onApply }: RiwayatF
   const [metode, setMetode] = useState(filters.metode ?? '');
   const [jenis, setJenis] = useState<'' | TagihanJenis>(filters.jenis);
 
-  useEffect(() => {
-    if (!open) return;
-    setTahun(filters.tahun);
-    setStatus(filters.status);
-    setMetode(filters.metode ?? '');
-    setJenis(filters.jenis);
-  }, [open, filters]);
 
   const handleResetAll = () => {
     setTahun('');
@@ -64,12 +56,6 @@ export function RiwayatFilterModal({ open, filters, onClose, onApply }: RiwayatF
     onClose();
   };
 
-  const selectClass = (active: boolean) =>
-    cn(
-      'w-full appearance-none rounded-xl border border-slate-300 bg-white py-3 pr-10 pl-4 text-xs font-medium outline-none transition focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/20',
-      active ? 'text-[#1E293B]' : 'text-slate-400',
-    );
-
   return (
     <FilterModalShell
       open={open}
@@ -81,118 +67,18 @@ export function RiwayatFilterModal({ open, filters, onClose, onApply }: RiwayatF
     >
       <div className="flex flex-col gap-5">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {/* Periode Pembayaran */}
-          <div>
-            <label htmlFor="riwayat-filter-tahun" className="block text-sm font-bold text-[#1E293B]">
-              Periode Pembayaran <span className="text-rose-500">*</span>
-            </label>
-            <div className="relative mt-2">
-              <select
-                id="riwayat-filter-tahun"
-                value={tahun}
-                onChange={(e) => setTahun(e.target.value)}
-                className={selectClass(Boolean(tahun))}
-              >
-                <option value="">Semua periode</option>
-                {RIWAYAT_YEARS.map((y) => (
-                  <option key={y} value={y} className="text-[#1E293B]">
-                    Tahun {y}
-                  </option>
-                ))}
-              </select>
-              <Icon
-                icon="material-symbols:keyboard-arrow-down"
-                className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-slate-500"
-              />
-            </div>
-          </div>
-
-          {/* Status Pembayaran */}
-          <div>
-            <label htmlFor="riwayat-filter-status" className="block text-sm font-bold text-[#1E293B]">
-              Status Pembayaran <span className="text-rose-500">*</span>
-            </label>
-            <div className="relative mt-2">
-              <select
-                id="riwayat-filter-status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as StatusFilterApi)}
-                className={selectClass(status !== 'semua')}
-              >
-                {STATUS_OPTIONS.map((item) => (
-                  <option key={item.value} value={item.value} className="text-[#1E293B]">
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-              <Icon
-                icon="material-symbols:keyboard-arrow-down"
-                className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-slate-500"
-              />
-            </div>
-          </div>
-
-          {/* Metode Pembayaran */}
-          <div>
-            <label htmlFor="riwayat-filter-metode" className="block text-sm font-bold text-[#1E293B]">
-              Metode Pembayaran <span className="text-rose-500">*</span>
-            </label>
-            <div className="relative mt-2">
-              <select
-                id="riwayat-filter-metode"
-                value={metode}
-                onChange={(e) => setMetode(e.target.value)}
-                className={selectClass(Boolean(metode))}
-              >
-                {METHOD_OPTIONS.map((item) => (
-                  <option key={item.value} value={item.value} className="text-[#1E293B]">
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-              <Icon
-                icon="material-symbols:keyboard-arrow-down"
-                className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-slate-500"
-              />
-            </div>
-          </div>
-
-          {/* Jenis Transaksi */}
-          <div>
-            <label htmlFor="riwayat-filter-jenis" className="block text-sm font-bold text-[#1E293B]">
-              Jenis Transaksi <span className="text-rose-500">*</span>
-            </label>
-            <div className="relative mt-2">
-              <select
-                id="riwayat-filter-jenis"
-                value={jenis}
-                onChange={(e) => setJenis(e.target.value as '' | TagihanJenis)}
-                className={selectClass(Boolean(jenis))}
-              >
-                {JENIS_OPTIONS.map((item) => (
-                  <option key={item.value} value={item.value} className="text-[#1E293B]">
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-              <Icon
-                icon="material-symbols:keyboard-arrow-down"
-                className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-slate-500"
-              />
-            </div>
-          </div>
+          <FilterSelectField
+            id="riwayat-filter-tahun"
+            label="Periode Pembayaran"
+            value={tahun}
+            options={[{ value: '', label: 'Semua periode' }, ...RIWAYAT_YEARS.map((y) => ({ value: y, label: `Tahun ${y}` }))]}
+            onChange={setTahun}
+          />
+          <FilterSelectField id="riwayat-filter-status" label="Status Pembayaran" value={status} options={STATUS_OPTIONS} emptyValue="semua" onChange={setStatus} />
+          <FilterSelectField id="riwayat-filter-metode" label="Metode Pembayaran" value={metode} options={METHOD_OPTIONS} onChange={setMetode} />
+          <FilterSelectField id="riwayat-filter-jenis" label="Jenis Transaksi" value={jenis} options={JENIS_OPTIONS} onChange={setJenis} />
         </div>
-
-        {/* Reset Semua */}
-        <div>
-          <button
-            type="button"
-            onClick={handleResetAll}
-            className="text-xs font-semibold text-[#0D9488] transition hover:text-[#0F766E] hover:underline"
-          >
-            Reset Semua
-          </button>
-        </div>
+        <FilterResetButton onClick={handleResetAll} />
       </div>
     </FilterModalShell>
   );

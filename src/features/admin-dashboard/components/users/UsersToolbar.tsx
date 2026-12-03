@@ -1,65 +1,22 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { UserFilterModal } from '@/features/admin-dashboard/components/filters/UserFilterModal';
 import type { AdminUserFilters, UserRoleKey } from '@/features/admin-dashboard/types/admin-users.type';
 
-const ROLE_OPTIONS: { key: UserRoleKey; tab: string; select: string }[] = [
-  { key: 'semua', tab: 'Semua Akun', select: 'Peran: Semua Tipe' },
-  { key: 'penyewa', tab: 'Penyewa', select: 'Peran: Penyewa' },
-  { key: 'pemilik', tab: 'Pemilik Kos / Mitra', select: 'Peran: Pemilik Kos' },
-  { key: 'calon_pemilik', tab: 'Mitra Baru Onboarding', select: 'Peran: Calon Pemilik' },
-  { key: 'admin', tab: 'Tim Admin & Operator', select: 'Peran: Tim Admin' },
+const ROLE_OPTIONS: { key: UserRoleKey; tab: string }[] = [
+  { key: 'semua', tab: 'Semua Akun' },
+  { key: 'penyewa', tab: 'Penyewa' },
+  { key: 'pemilik', tab: 'Pemilik Kos / Mitra' },
+  { key: 'calon_pemilik', tab: 'Mitra Baru Onboarding' },
+  { key: 'admin', tab: 'Tim Admin & Operator' },
 ];
-
-const TIME_OPTIONS: { value: AdminUserFilters['timeRange']; label: string }[] = [
-  { value: 'all', label: 'Semua Waktu' },
-  { value: 'today', label: 'Hari Ini' },
-  { value: '7d', label: '7 Hari Terakhir' },
-  { value: '30d', label: '30 Hari Terakhir' },
-];
-
-const selectClass =
-  'appearance-none rounded-xl border border-line bg-surface-mid/40 py-2.5 pr-8 pl-9 text-xs font-semibold text-ink focus:border-brand focus:bg-white focus:outline-none';
 
 interface UsersToolbarProps {
   filters: AdminUserFilters;
   counts: Record<UserRoleKey, number>;
   onChange: <K extends keyof AdminUserFilters>(key: K, value: AdminUserFilters[K]) => void;
   onApplyModalFilters?: (next: Pick<AdminUserFilters, 'roleSelect' | 'timeRange' | 'joinedDate'>) => void;
-}
-
-function Select({
-  icon,
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  icon: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  children: ReactNode;
-}) {
-  return (
-    <label className="relative">
-      <span className="sr-only">{label}</span>
-      <Icon
-        icon={icon}
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-brand"
-        aria-hidden="true"
-      />
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
-        {children}
-      </select>
-      <Icon
-        icon="material-symbols:keyboard-arrow-down"
-        className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted"
-        aria-hidden="true"
-      />
-    </label>
-  );
 }
 
 export function UsersToolbar({ filters, counts, onChange, onApplyModalFilters }: UsersToolbarProps) {
@@ -109,30 +66,6 @@ export function UsersToolbar({ filters, counts, onChange, onApplyModalFilters }:
             )}
           </label>
           <div className="flex flex-wrap items-center gap-2.5">
-            <Select
-              icon="material-symbols:badge-outline"
-              label="Filter peran"
-              value={filters.roleSelect}
-              onChange={(v) => onChange('roleSelect', v as UserRoleKey)}
-            >
-              {ROLE_OPTIONS.map((r) => (
-                <option key={r.key} value={r.key}>
-                  {r.select}
-                </option>
-              ))}
-            </Select>
-            <Select
-              icon="material-symbols:calendar-today-outline"
-              label="Filter waktu bergabung"
-              value={filters.timeRange}
-              onChange={(v) => onChange('timeRange', v as AdminUserFilters['timeRange'])}
-            >
-              {TIME_OPTIONS.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
-              ))}
-            </Select>
             <button
               type="button"
               onClick={() => setFilterModalOpen(true)}
