@@ -105,7 +105,7 @@ export function RiwayatView() {
         {!isPending && !isError && r.lastPage > 1 && <RiwayatPagination page={r.page} lastPage={r.lastPage} onPage={(page) => r.update({ page })} />}
       </div>
 
-      <RiwayatFilterModal open={filterOpen} filters={r.filters} onClose={() => setFilterOpen(false)} onApply={r.update} />
+      <RiwayatFilterModal key={filterOpen ? 'open' : 'closed'} open={filterOpen} filters={r.filters} onClose={() => setFilterOpen(false)} onApply={r.update} />
     </AppShell>
   );
 }

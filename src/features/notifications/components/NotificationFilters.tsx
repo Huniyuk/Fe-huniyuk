@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
+import { FilterButton } from '@/shared/components/ui/FilterButton';
+import { NotificationFilterModal } from '@/features/notifications/components/NotificationFilterModal';
 import { CATEGORY_META, DEFAULT_CATEGORY } from '@/features/notifications/data/notifications.data';
-import type { NotificationFilters as Filters, NotificationRangeFilter, NotificationStatusFilter } from '@/features/notifications/types/notification.type';
+import type { NotificationFilters as Filters } from '@/features/notifications/types/notification.type';
 
 interface NotificationFiltersProps {
   filters: Filters;
@@ -11,23 +14,9 @@ interface NotificationFiltersProps {
   onSearchInput: (q: string) => void;
 }
 
-const select =
-  'h-11 w-full cursor-pointer appearance-none rounded-xl border border-line bg-white pr-10 pl-4 text-sm font-medium text-ink outline-none focus:border-brand focus:ring-3 focus:ring-brand/15';
-
-const RANGE_OPTIONS: { value: NotificationRangeFilter; label: string }[] = [
-  { value: 'semua', label: 'Waktu: Semua' },
-  { value: 'hari_ini', label: 'Waktu: Hari Ini' },
-  { value: '7_hari', label: 'Waktu: 7 Hari Terakhir' },
-  { value: '30_hari', label: 'Waktu: 30 Hari Terakhir' },
-];
-
-const STATUS_OPTIONS: { value: NotificationStatusFilter; label: string }[] = [
-  { value: 'semua', label: 'Status: Semua Notifikasi' },
-  { value: 'belum_dibaca', label: 'Status: Belum Dibaca' },
-  { value: 'sudah_dibaca', label: 'Status: Sudah Dibaca' },
-];
-
 export function NotificationFilters({ filters, onChange, counts, searchInput, onSearchInput }: NotificationFiltersProps) {
+  const [filterOpen, setFilterOpen] = useState(false);
+  const activeFilterCount = (filters.rentang !== 'semua' ? 1 : 0) + (filters.status !== 'semua' ? 1 : 0);
   const keys = Object.keys(counts).filter((k) => k !== 'semua');
   const chips = [{ key: 'semua', label: 'Semua' }, ...keys.map((k) => ({ key: k, label: (CATEGORY_META[k] ?? DEFAULT_CATEGORY).label }))];
 
@@ -54,7 +43,7 @@ export function NotificationFilters({ filters, onChange, counts, searchInput, on
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="relative">
           <label htmlFor="notif-search" className="sr-only">
             Cari notifikasi
@@ -69,33 +58,16 @@ export function NotificationFilters({ filters, onChange, counts, searchInput, on
             className="h-11 w-full rounded-xl border border-line bg-white pr-4 pl-11 text-sm text-ink outline-none placeholder:text-muted/70 focus:border-brand focus:ring-3 focus:ring-brand/15"
           />
         </div>
-        <div className="relative">
-          <label htmlFor="notif-time" className="sr-only">
-            Rentang waktu
-          </label>
-          <select id="notif-time" value={filters.rentang} onChange={(e) => onChange({ rentang: e.target.value as NotificationRangeFilter })} className={select}>
-            {RANGE_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <Icon icon="material-symbols:keyboard-arrow-down" className="pointer-events-none absolute top-3 right-3.5 size-5 text-muted" aria-hidden="true" />
-        </div>
-        <div className="relative">
-          <label htmlFor="notif-status" className="sr-only">
-            Status notifikasi
-          </label>
-          <select id="notif-status" value={filters.status} onChange={(e) => onChange({ status: e.target.value as NotificationStatusFilter })} className={select}>
-            {STATUS_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <Icon icon="material-symbols:keyboard-arrow-down" className="pointer-events-none absolute top-3 right-3.5 size-5 text-muted" aria-hidden="true" />
-        </div>
+        <FilterButton onClick={() => setFilterOpen(true)} activeCount={activeFilterCount} className="h-11 md:min-w-[130px]" />
       </div>
+
+      <NotificationFilterModal
+        open={filterOpen}
+        rentang={filters.rentang}
+        status={filters.status}
+        onClose={() => setFilterOpen(false)}
+        onApply={(next) => onChange(next)}
+      />
     </div>
   );
 }
