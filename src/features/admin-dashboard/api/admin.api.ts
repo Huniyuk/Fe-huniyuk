@@ -1,6 +1,13 @@
 import { http } from '@/shared/config/axios';
 import type { ApiResponse } from '@/shared/types/api-response.type';
-import type { AdminDashboardSummaryApi, AdminKosApi, AdminKosDetailApi, AdminUserApi, AdminUserStatsApi } from '@/features/admin-dashboard/types/admin-api.type';
+import type {
+  AdminDashboardSummaryApi,
+  AdminKosApi,
+  AdminKosDetailApi,
+  AdminTransactionApi,
+  AdminUserApi,
+  AdminUserStatsApi,
+} from '@/features/admin-dashboard/types/admin-api.type';
 
 export type VerifikasiStatus = 'terverifikasi' | 'perlu_revisi' | 'ditolak';
 
@@ -56,5 +63,15 @@ export const adminApi = {
   async searchUsers(search: string, perPage = 5): Promise<AdminUserApi[]> {
     const { data } = await http.get<Paginated<AdminUserApi>>('/admin/users', { params: { per_page: perPage, search: search || undefined } });
     return Array.isArray(data.data) ? data.data : [];
+  },
+
+  async transactions(): Promise<AdminTransactionApi[] | null> {
+    try {
+      const { data } = await http.get<ApiResponse<AdminTransactionApi[] | null> | Paginated<AdminTransactionApi>>('/admin/transactions');
+      const list = Array.isArray(data?.data) ? data.data : null;
+      return list && list.length > 0 ? list : null;
+    } catch {
+      return null;
+    }
   },
 };

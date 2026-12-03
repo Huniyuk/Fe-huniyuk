@@ -70,3 +70,30 @@ export interface AdminKosDetailApi extends AdminKosApi {
   media?: MediaApi[] | null;
   kamars?: { id: string; nama_kamar: string | null; tipe_kamar: string | null; sisa_unit?: number | null; jumlah_unit?: number | null }[] | null;
 }
+
+export interface AdminTransactionApi {
+  id?: string | number;
+  kode_transaksi?: string | null;
+  transaction_code?: string | null;
+  created_at?: string | null;
+  tanggal_transaksi?: string | null;
+  penyewa?: { nama?: string | null; name?: string | null } | null;
+  tenant_name?: string | null;
+  kost?: { nama_kost?: string | null; nama?: string | null; owner?: { nama?: string | null; name?: string | null } | null } | null;
+  kamar?: { nama_kamar?: string | null; tipe_kamar?: string | null } | null;
+  pemilik?: { nama?: string | null; name?: string | null; bank?: string | null; no_rekening?: string | null; atas_nama?: string | null } | null;
+  nominal?: number | null;
+  harga_sewa?: number | null;
+  biaya_admin?: number | null;
+  fee_platform?: number | null;
+  total_bayar?: number | null;
+  metode_pembayaran?: string | null;
+  payment_method?: string | null;
+  payment_reference?: string | null;
+  status_escrow?: string | null;
+  status?: string | null;
+  catatan_status?: string | null;
+  durasi_sewa?: string | null;
+  status_checkin?: string | null;
+  waktu_checkin?: string | null;
+}

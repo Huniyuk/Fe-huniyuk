@@ -45,6 +45,9 @@ const AdminDashboardPage = lazy(() =>
 const AdminKosPage = lazy(() => import('@/pages/admin/AdminKosPage').then((m) => ({ default: m.AdminKosPage })));
 const AdminKosDetailPage = lazy(() => import('@/pages/admin/AdminKosPage').then((m) => ({ default: m.AdminKosDetailPage })));
 const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })));
+const AdminTransactionsPage = lazy(() =>
+  import('@/pages/admin/AdminTransactionsPage').then((m) => ({ default: m.AdminTransactionsPage })),
+);
 const AboutPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.ContactPage })));
 const FaqPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.FaqPage })));
@@ -88,6 +91,7 @@ export function AppRoutes() {
           <Route path={PATHS.adminKos} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminKosPage /></RequireAuth>} />
           <Route path={PATHS.adminKosDetail} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminKosDetailPage /></RequireAuth>} />
           <Route path={PATHS.adminUsers} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminUsersPage /></RequireAuth>} />
+          <Route path={PATHS.adminTransactions} element={<RequireAuth roles={[ROLES.ADMIN]}><AdminTransactionsPage /></RequireAuth>} />
 
           <Route path={PATHS.profile} element={<RequireAuth roles={ALL_ROLES}><ProfilePage /></RequireAuth>} />
           <Route path={PATHS.changePassword} element={<RequireAuth roles={ALL_ROLES}><ChangePasswordPage /></RequireAuth>} />
