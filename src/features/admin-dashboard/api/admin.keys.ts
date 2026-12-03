@@ -5,4 +5,5 @@ export const adminKeys = {
   userCounts: () => [...adminKeys.all, 'user-counts'] as const,
   summary: () => [...adminKeys.all, 'summary'] as const,
   userSearch: (q: string) => [...adminKeys.all, 'user-search', q] as const,
+  transactions: () => [...adminKeys.all, 'transactions'] as const,
 };

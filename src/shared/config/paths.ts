@@ -20,6 +20,7 @@ export const PATHS = {
   adminKos: '/admin/kos',
   adminKosDetail: '/admin/kos/:kosId',
   adminUsers: '/admin/users',
+  adminTransactions: '/admin/transaksi',
   about: '/tentang',
   contact: '/kontak',
   faq: '/faq',
