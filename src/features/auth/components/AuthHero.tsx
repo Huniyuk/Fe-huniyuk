@@ -1,36 +1,26 @@
-import { Icon } from '@iconify/react';
-
-const POINTS = [
-  { icon: 'material-symbols:verified-outline', text: 'Kos dicek tim HuniYuk sebelum tampil di katalog' },
-  { icon: 'material-symbols:payments-outline', text: 'Harga sewa transparan, bayar tagihan langsung dari aplikasi' },
-  { icon: 'material-symbols:build-outline', text: 'Lapor kerusakan kamar dan pantau penanganannya' },
-];
-
 export function AuthHero() {
   return (
-    <aside className="relative hidden overflow-hidden bg-slate-900 lg:col-span-7 lg:block" aria-hidden="true">
-      <img src="/images/auth-interior.jpg" alt="" className="absolute inset-0 size-full scale-105 object-cover" />
-      <div className="absolute inset-0 bg-linear-to-t from-slate-950/90 via-slate-950/30 to-slate-900/40" />
-
-      <div className="absolute top-8 right-8 flex items-center gap-2 rounded-full border border-white/50 bg-white/90 px-4 py-2 shadow-lg backdrop-blur-md">
-        <span className="size-2 rounded-full bg-emerald-500" />
-        <span className="text-xs font-bold text-slate-900">Kos Terverifikasi HuniYuk</span>
+    <aside
+      className="relative hidden h-dvh overflow-hidden bg-[#0B8778] lg:col-span-6 lg:block"
+      aria-hidden="true"
+    >
+      <div className="relative z-10 max-w-[520px] pt-12 pr-8 pl-12 text-white xl:pt-16 xl:pl-16">
+        <h2 className="text-[42px] leading-[1.13] font-extrabold tracking-[-0.025em] xl:text-[48px]">
+          Tempat baru,
+          <br />
+          Cerita baru
+        </h2>
+        <p className="mt-3.5 max-w-[420px] text-[17px] leading-7 font-normal text-white/90 xl:text-[19px]">
+          Temukan tempat tinggal yang cocok untuk perjalanan barumu.
+        </p>
       </div>
 
-      <div className="absolute inset-x-[11.4%] bottom-10 overflow-hidden rounded-2xl border border-white/20 bg-teal-900/45 p-7 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] backdrop-blur-lg">
-        <div className="absolute -top-12 -right-12 size-32 rounded-full bg-teal-400/20 blur-[40px]" />
-        <p className="relative text-lg leading-7 font-bold tracking-[-0.025em] text-white">Cari, sewa, dan kelola kos dalam satu tempat.</p>
-        <ul className="relative mt-4 flex flex-col gap-2.5 border-t border-white/15 pt-4">
-          {POINTS.map((p) => (
-            <li key={p.text} className="flex items-center gap-3 text-sm text-white/90">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal-400/25 text-teal-100">
-                <Icon icon={p.icon} className="size-4" />
-              </span>
-              {p.text}
-            </li>
-          ))}
-        </ul>
-      </div>
+      {/* Diperbesar sedikit ke h-[80dvh] agar rumput kiri bergeser lebih dekat ke garis tengah */}
+      <img
+        src="/images/auth-building.png"
+        alt=""
+        className="pointer-events-none absolute right-0 bottom-0 h-[80dvh] w-auto max-w-none object-contain object-right-bottom select-none"
+      />
     </aside>
   );
 }
