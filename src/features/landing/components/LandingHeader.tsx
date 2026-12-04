@@ -46,7 +46,7 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
     <header className="sticky top-0 z-40 bg-surface/85 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-12">
         <Link to={PATHS.home} className="flex items-center gap-3">
-          <img src="/images/huniyuk-logo.png" alt="" className="size-8 object-cover" />
+          <img src="/images/huniyuk-logo.webp" alt="" className="size-8 object-cover" />
           <span className="text-2xl leading-8 font-semibold tracking-[-0.025em] text-brand">HuniYuk</span>
         </Link>
 

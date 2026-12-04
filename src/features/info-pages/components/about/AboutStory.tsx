@@ -29,7 +29,7 @@ export function AboutStory() {
       </div>
 
       <div className="relative min-w-0 pb-10 lg:pb-0">
-        <img src="/images/landing/hero-room.jpg" alt="Suasana co-living HuniYuk" className="h-[300px] w-full rounded-3xl object-cover shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] sm:h-[350px]" />
+        <img src="/images/landing/hero-room.webp" alt="Suasana co-living HuniYuk" className="h-[300px] w-full rounded-3xl object-cover shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] sm:h-[350px]" />
 
         <div className="absolute -bottom-2 left-4 flex w-48 flex-col gap-1 rounded-2xl bg-white p-4 shadow-[0_20px_25px_-5px_rgba(0,0,0,0.12)] lg:-bottom-8 lg:-left-6">
           <span className="flex items-center gap-2">

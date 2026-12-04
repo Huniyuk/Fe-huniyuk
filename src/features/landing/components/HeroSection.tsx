@@ -111,13 +111,13 @@ export function HeroSection() {
             className="relative z-0 flex items-end justify-center lg:col-span-5 lg:justify-end"
           >
             <SafeImage
-              src="/images/landing/hero-building.png"
+              src="/images/landing/hero-building.webp"
               alt="Ilustrasi gedung kos modern HuniYuk"
               className="w-full max-w-[430px] object-contain lg:-mb-8 lg:max-w-[475px]"
               fallback={
                 <div className="relative w-full overflow-hidden rounded-3xl shadow-[0_25px_50px_-12px_rgba(0,104,95,0.12)]">
                   <img
-                    src="/images/landing/hero-room.jpg"
+                    src="/images/landing/hero-room.webp"
                     alt="Kamar kos modern dengan kasur, meja kerja, dan jendela besar"
                     className="h-72 w-full object-cover sm:h-96 lg:h-[380px]"
                   />

@@ -7,7 +7,7 @@ import { AuthHero } from '@/features/auth/components/AuthHero';
 function AuthLogo({ className }: { className?: string }) {
   return (
     <Link to={PATHS.home} className={cn('relative z-10 flex items-center gap-2', className)} aria-label="HuniYuk — Beranda">
-      <img src="/images/huniyuk-logo.png" alt="" className="size-7 object-cover sm:size-8" />
+      <img src="/images/huniyuk-logo.webp" alt="" className="size-7 object-cover sm:size-8" />
       <span className="text-xl leading-7 font-extrabold tracking-[-0.025em] text-black sm:text-2xl sm:leading-8">
         Huni<span className="text-[#0F8A7C]">Yuk</span>
       </span>

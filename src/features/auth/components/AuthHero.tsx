@@ -17,7 +17,7 @@ export function AuthHero() {
 
       {/* Diperbesar sedikit ke h-[80dvh] agar rumput kiri bergeser lebih dekat ke garis tengah */}
       <img
-        src="/images/auth-building.png"
+        src="/images/auth-building.webp"
         alt=""
         className="pointer-events-none absolute right-0 bottom-0 h-[80dvh] w-auto max-w-none object-contain object-right-bottom select-none"
       />

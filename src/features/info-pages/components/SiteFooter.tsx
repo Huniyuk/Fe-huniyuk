@@ -28,7 +28,7 @@ export function SiteFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="flex flex-col gap-4 lg:col-span-2">
             <div className="flex items-center gap-2">
-              <img src="/images/huniyuk-logo.png" alt="" className="size-8 object-cover" />
+              <img src="/images/huniyuk-logo.webp" alt="" className="size-8 object-cover" />
               <span className="flex flex-col">
                 <span className="text-xl leading-5 font-bold tracking-[-0.025em] text-brand">HuniYuk</span>
                 <span className="text-2xs font-semibold tracking-eyebrow text-muted uppercase">HuniYuk Network</span>

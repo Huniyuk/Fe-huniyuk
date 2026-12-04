@@ -23,7 +23,7 @@ export function LandingFooter() {
       <div className="mx-auto grid max-w-[1200px] gap-10 px-4 pb-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-0">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
-            <img src="/images/huniyuk-logo.png" alt="" className="size-8 object-cover" />
+            <img src="/images/huniyuk-logo.webp" alt="" className="size-8 object-cover" />
             <span className="text-2xl leading-8 font-semibold tracking-[-0.025em] text-brand">HuniYuk</span>
           </div>
           <p className="text-sm leading-[23px] text-body">Solusi cari kos nyaman, aman, dan tanpa ribet di seluruh kota Indonesia.</p>
