@@ -1,4 +1,4 @@
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/shared/components/ui/Button';
@@ -16,7 +16,7 @@ import type { RegisterPayload } from '@/features/auth/types/auth.type';
 
 const SERVER_FIELDS = ['name', 'email', 'password', 'password_confirmation', 'role'] as const;
 
-const termsLink = 'text-teal-600 hover:underline';
+const termsLink = 'text-[#0F8A7C] hover:underline';
 
 export function RegisterForm() {
   const navigate = useNavigate();
@@ -26,14 +26,11 @@ export function RegisterForm() {
     register,
     handleSubmit,
     setError,
-    control,
     formState: { errors },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: { role: ROLES.USER, name: '', email: '', password: '', password_confirmation: '', terms: false },
   });
-
-  const agreed = useWatch({ control, name: 'terms' });
 
   const onSubmit = handleSubmit((values) => {
     const payload: RegisterPayload = {
@@ -44,8 +41,8 @@ export function RegisterForm() {
       role: values.role,
     };
     registerUser.mutate(payload, {
-      onSuccess: ({ token }) => {
-        if (!token) navigate(PATHS.login, { state: { registered: true, email: payload.email } });
+      onSuccess: () => {
+        navigate(PATHS.verifyEmail, { state: { email: payload.email } });
       },
       onError: (error) => handleFormError(error, setError, SERVER_FIELDS),
     });
@@ -53,16 +50,23 @@ export function RegisterForm() {
 
   return (
     <AuthLayout>
-      <div className="flex flex-col gap-6 py-4">
+      <div className="flex flex-col gap-3">
         <AuthTabs />
 
         <AuthHeading title="Daftar">Buat akun baru untuk mengakses semua fitur HuniYuk.</AuthHeading>
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+        <form onSubmit={onSubmit} className="flex flex-col gap-2.5" noValidate>
           <RoleSelect registration={register('role')} error={errors.role?.message} />
 
-          <FormField id="reg-name" label="Nama Lengkap" required error={errors.name?.message}>
-            <Input id="reg-name" autoComplete="name" placeholder="Masukkan nama lengkap" aria-invalid={Boolean(errors.name)} {...register('name')} />
+          <FormField id="reg-name" label="Nama Pengguna" required error={errors.name?.message}>
+            <Input
+              id="reg-name"
+              autoComplete="name"
+              placeholder="Masukkan nama pengguna"
+              className="py-2.5 text-sm"
+              aria-invalid={Boolean(errors.name)}
+              {...register('name')}
+            />
           </FormField>
 
           <FormField id="reg-email" label="E-mail" required error={errors.email?.message}>
@@ -71,6 +75,7 @@ export function RegisterForm() {
               type="email"
               autoComplete="email"
               placeholder="Masukkan alamat e-mail"
+              className="py-2.5 text-sm"
               aria-invalid={Boolean(errors.email)}
               {...register('email')}
             />
@@ -80,7 +85,8 @@ export function RegisterForm() {
             <PasswordInput
               id="reg-password"
               autoComplete="new-password"
-              placeholder="Minimal 8 karakter"
+              placeholder="Masukkan kata sandi"
+              className="py-2.5 text-sm"
               aria-invalid={Boolean(errors.password)}
               {...register('password')}
             />
@@ -91,6 +97,7 @@ export function RegisterForm() {
               id="reg-confirm"
               autoComplete="new-password"
               placeholder="Konfirmasi kata sandi"
+              className="py-2.5 text-sm"
               aria-invalid={Boolean(errors.password_confirmation)}
               {...register('password_confirmation')}
             />
@@ -111,8 +118,8 @@ export function RegisterForm() {
             </a>
           </CheckboxField>
 
-          <Button type="submit" disabled={!agreed || registerUser.isPending} className="mt-1">
-            {registerUser.isPending ? 'Memproses…' : 'Daftar'}
+          <Button type="submit" disabled={registerUser.isPending} className="mt-0.5 bg-[#0F8A7C] py-2.5 text-sm hover:bg-[#0B7266]">
+            {registerUser.isPending ? 'Memproses…' : 'Selanjutnya'}
           </Button>
         </form>
       </div>
