@@ -21,7 +21,7 @@ Rangkuman perubahan besar yang masuk lewat branch `feat/animasi-react-spring` (M
 | Laporan kerusakan | Modal tolak / tugaskan teknisi / tandai selesai sesuai Figma, dipakai bersama oleh dashboard & halaman laporan; thumbnail foto bukti |
 | Profil | Simpan profil tanpa OTP untuk semua role; ganti sandi lewat `/profil/ubah-sandi` (pakai OTP) |
 | Gambar | `SafeImage` dan `resolveAssetUrl` (opsi `VITE_ASSET_ORIGIN`) untuk file `/storage` backend |
-| Branding | Semua "KosPedia" diganti "HuniYuk"; logo `public/images/huniyuk-logo.png` |
+| Branding | Semua "KosPedia" diganti "HuniYuk"; logo `public/images/huniyuk-logo.webp` |
 | Dokumentasi | `docs/owner-property.md`, `owner-rooms.md`, `owner-checkin.md`, `audit-2026-11-25.md`, dan dokumen ini |
 
 ## 2. Alur kerja branch

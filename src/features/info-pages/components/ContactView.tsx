@@ -18,7 +18,7 @@ function OfficeMap() {
         />
         <div className="absolute inset-x-3.5 bottom-3.5 flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white/95 p-4 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <img src="/images/huniyuk-logo.png" alt="" className="size-9 object-cover" />
+            <img src="/images/huniyuk-logo.webp" alt="" className="size-9 object-cover" />
             <div>
               <p className="text-sm font-bold text-slate-800">HuniYuk Kos Hub - Kebon Kacang</p>
               <p className="text-xs font-medium text-slate-500">Sentra Kurasi Juragan Kos • Buka Setiap Hari 08.00 - 20.00 WIB</p>

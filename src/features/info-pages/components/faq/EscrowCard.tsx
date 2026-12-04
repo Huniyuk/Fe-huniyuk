@@ -6,7 +6,7 @@ export function EscrowCard() {
     <aside className="flex flex-col gap-6 lg:sticky lg:top-28">
       <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_-10px_rgba(0,104,95,0.18)]">
         <div className="relative h-52">
-          <img src="/images/room-204.jpg" alt="Kamar kos terverifikasi HuniYuk" className="size-full object-cover" />
+          <img src="/images/room-204.webp" alt="Kamar kos terverifikasi HuniYuk" className="size-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-teal-950/95 via-teal-900/60 to-transparent" />
           <div className="absolute inset-x-5 bottom-4">
             <p className="flex items-center gap-1.5 text-2xs font-bold tracking-[0.1em] text-teal-200 uppercase">

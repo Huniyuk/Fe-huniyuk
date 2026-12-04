@@ -58,7 +58,7 @@ export function CtaSection() {
 
           <div className="relative flex items-end justify-center lg:col-span-5 lg:self-end">
             <SafeImage
-              src="/images/landing/cta-building.png"
+              src="/images/landing/cta-building.webp"
               alt="Ilustrasi bangunan kos modern HuniYuk"
               className="w-full max-w-[380px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.18)] lg:-mb-16 lg:max-w-[430px]"
               fallback={<div className="hidden" />}

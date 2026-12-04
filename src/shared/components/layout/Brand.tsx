@@ -12,7 +12,7 @@ interface BrandProps {
 export function Brand({ name = 'HuniYuk', subtitle, to = '/', size = 'md', className }: BrandProps) {
   return (
     <Link to={to} className={cn('flex shrink-0 items-center gap-2.5', className)}>
-      <img src="/images/huniyuk-logo.png" alt="" className="size-8 object-cover" />
+      <img src="/images/huniyuk-logo.webp" alt="" className="size-8 object-cover" />
       <span className="flex flex-col">
         <span
           className={cn(
