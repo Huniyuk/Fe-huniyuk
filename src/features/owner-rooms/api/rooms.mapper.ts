@@ -2,7 +2,7 @@ import { mediaPhotos } from '@/shared/utils/media';
 import { resolveAssetUrl } from '@/shared/utils/asset-url';
 import type { LaporanApi } from '@/features/laporan-kerusakan';
 import type { ReservationApi } from '@/features/owner-checkin/types/checkin.type';
-import type { KamarApi, Room, RoomDetail, RoomStatus, RoomTicket } from '@/features/owner-rooms/types/room.type';
+import type { KamarApi, Room, RoomDetail, RoomStatus, RoomTenant, RoomTicket } from '@/features/owner-rooms/types/room.type';
 
 const OPEN_TICKET = new Set(['menunggu', 'dalam_proses']);
 
@@ -38,7 +38,19 @@ export function ticketsFor(k: KamarApi, reports: LaporanApi[]): RoomTicket[] {
     .map(toTicket);
 }
 
-export function toRoom(k: KamarApi, reports: LaporanApi[] = []): Room {
+export function tenantsFor(k: KamarApi, reservations: ReservationApi[]): RoomTenant[] {
+  return reservations
+    .filter((r) => r.kamar_id === k.id && (r.status ?? '').toLowerCase() === 'disetujui')
+    .map((r) => ({
+      name: clean(r.nama_penyewa) ?? 'Penyewa',
+      leaseStart: r.tanggal_masuk ?? null,
+      leaseEnd: r.tanggal_keluar ?? null,
+      paid: Boolean(r.sudah_lunas),
+      paymentLabel: r.label_pembayaran ?? 'Lunas Bulan Ini',
+    }));
+}
+
+export function toRoom(k: KamarApi, reports: LaporanApi[] = [], reservations: ReservationApi[] = []): Room {
   const units = k.jumlah_unit ?? 1;
   const unitsLeft = k.sisa_unit ?? 0;
   return {
@@ -58,24 +70,16 @@ export function toRoom(k: KamarApi, reports: LaporanApi[] = []): Room {
     facilities: (k.fasilitas ?? []).map((f) => f.nama_fasilitas).filter(Boolean),
     photo: resolveAssetUrl(k.foto_utama ?? null) ?? mediaPhotos(k.media)[0] ?? null,
     tickets: ticketsFor(k, reports),
+    tenants: tenantsFor(k, reservations),
   };
 }
 
 export function toRoomDetail(k: KamarApi, reports: LaporanApi[], reservations: ReservationApi[]): RoomDetail {
-  const room = toRoom(k, reports);
+  const room = toRoom(k, reports, reservations);
   return {
     ...room,
     address: clean(k.kost?.alamat),
     description: clean(k.deskripsi_kamar),
     photos: mediaPhotos(k.media, k.foto_utama),
-    tenants: reservations
-      .filter((r) => r.kamar_id === k.id && (r.status ?? '').toLowerCase() === 'disetujui')
-      .map((r) => ({
-        name: clean(r.nama_penyewa) ?? 'Penyewa',
-        leaseStart: r.tanggal_masuk ?? null,
-        leaseEnd: r.tanggal_keluar ?? null,
-        paid: Boolean(r.sudah_lunas),
-        paymentLabel: r.label_pembayaran ?? 'Belum Ditagih',
-      })),
   };
 }

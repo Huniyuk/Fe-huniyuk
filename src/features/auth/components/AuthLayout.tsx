@@ -34,19 +34,16 @@ function LegalNote() {
 function DecorativeCircles() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {/* Pasangan atas-tengah */}
+     
       <span className="absolute -top-6 right-[14%] size-28 rounded-full bg-emerald-200/40 sm:size-36" />
       <span className="absolute top-3 right-[33%] size-14 rounded-full bg-emerald-300/35 sm:size-16" />
 
-      {/* Pasangan tengah-kanan */}
       <span className="absolute top-[28%] -right-10 size-28 rounded-full bg-emerald-200/40 sm:size-32" />
       <span className="absolute top-[37%] right-2 size-12 rounded-full bg-emerald-300/35 sm:size-14" />
 
-      {/* Pasangan kiri-bawah */}
       <span className="absolute -bottom-8 -left-10 size-32 rounded-full bg-emerald-200/40 sm:size-40" />
       <span className="absolute bottom-24 -left-4 size-14 rounded-full bg-emerald-300/35 sm:size-16" />
 
-      {/* Lingkaran kanan-bawah */}
       <span className="absolute -right-8 -bottom-10 size-36 rounded-full bg-emerald-200/40 sm:size-44" />
     </div>
   );

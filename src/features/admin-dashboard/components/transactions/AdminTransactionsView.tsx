@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
@@ -9,17 +9,40 @@ import { formatRupiah } from '@/shared/utils/format-currency';
 import { useAdminTransactions } from '@/features/admin-dashboard/hooks/useAdminTransactions';
 import { EscrowStatusBadge } from '@/features/admin-dashboard/components/transactions/EscrowStatusBadge';
 import { EscrowDetailModal } from '@/features/admin-dashboard/components/transactions/EscrowDetailModal';
-import type { EscrowStatus, EscrowTransaction, PaymentMethodFilter, TransactionTabKey } from '@/features/admin-dashboard/types/admin-transactions.type';
+import {
+  TransactionFilterModal,
+  type TransactionFilterValues,
+} from '@/features/admin-dashboard/components/transactions/TransactionFilterModal';
+import type { EscrowTransaction, TransactionTabKey } from '@/features/admin-dashboard/types/admin-transactions.type';
+
+const ITEMS_PER_PAGE = 6;
+
+const INITIAL_FILTERS: TransactionFilterValues = {
+  period: 'semua',
+  status: 'semua',
+  method: 'semua',
+  type: 'semua',
+};
 
 export function AdminTransactionsView() {
-  const { transactions, metrics, isLoading, isFetching, refetch } = useAdminTransactions();
+ const { transactions, metrics, isLoading, refetch } = useAdminTransactions();
 
   const [activeTab, setActiveTab] = useState<TransactionTabKey>('semua');
   const [search, setSearch] = useState('');
-  const [methodFilter, setMethodFilter] = useState<PaymentMethodFilter>('semua');
-  const [statusFilter, setStatusFilter] = useState<'semua' | EscrowStatus>('semua');
+  const [filters, setFilters] = useState<TransactionFilterValues>(INITIAL_FILTERS);
+  const [filterOpen, setFilterOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [selectedTrx, setSelectedTrx] = useState<EscrowTransaction | null>(null);
+
+  useEffect(() => {
+    document.title = 'Monitoring Transaksi & Escrow | HuniYuk';
+  }, []);
+
+  const activeFilterCount =
+    (filters.period !== 'semua' ? 1 : 0) +
+    (filters.status !== 'semua' ? 1 : 0) +
+    (filters.method !== 'semua' ? 1 : 0) +
+    (filters.type !== 'semua' ? 1 : 0);
 
   const statusTabs: { key: TransactionTabKey; label: string; count: number }[] = [
     { key: 'semua', label: 'Semua Transaksi', count: metrics.totalCount },
@@ -39,7 +62,7 @@ export function AdminTransactionsView() {
       valueClass: 'text-ink',
       footer: (
         <span>
-          Fee platform: {metrics.platformFee} • <strong className="font-bold text-brand-green">Target 102%</strong>
+          Vs bln lalu: Rp 420.2M • <strong className="font-bold text-brand-green">Target 102%</strong>
         </span>
       ),
     },
@@ -85,8 +108,15 @@ export function AdminTransactionsView() {
       if (activeTab === 'berhasil_ditransfer' && item.status !== 'dicairkan') return false;
       if (activeTab === 'kendala' && item.status !== 'kendala') return false;
 
-      if (methodFilter !== 'semua' && item.paymentMethod !== methodFilter) return false;
-      if (statusFilter !== 'semua' && item.status !== statusFilter) return false;
+      if (filters.method !== 'semua' && item.paymentMethod !== filters.method) return false;
+      if (filters.status !== 'semua' && item.status !== filters.status) return false;
+
+      if (filters.type !== 'semua') {
+        const dur = item.rentalDuration.toLowerCase();
+        if (filters.type === 'perpanjangan' && !dur.includes('perpanjang')) return false;
+        if (filters.type === 'deposit' && !dur.includes('deposit')) return false;
+        if (filters.type === 'sewa_baru' && (dur.includes('perpanjang') || dur.includes('deposit'))) return false;
+      }
 
       if (!q) return true;
       return (
@@ -96,13 +126,16 @@ export function AdminTransactionsView() {
         item.accountNumber.includes(q)
       );
     });
-  }, [transactions, activeTab, search, methodFilter, statusFilter]);
+  }, [transactions, activeTab, search, filters]);
+
+  const lastPage = Math.max(1, Math.ceil(filteredRows.length / ITEMS_PER_PAGE));
+  const currentPage = Math.min(page, lastPage);
+  const pageItems = filteredRows.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   const handleResetAndRefetch = () => {
     setActiveTab('semua');
     setSearch('');
-    setMethodFilter('semua');
-    setStatusFilter('semua');
+    setFilters(INITIAL_FILTERS);
     setPage(1);
     refetch();
   };
@@ -201,66 +234,55 @@ export function AdminTransactionsView() {
           })}
         </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-white p-3.5 shadow-xs lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Icon icon="material-symbols:search" className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" aria-hidden="true" />
+        {/* Bar Search & Tombol Filter */}
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-white p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full sm:max-w-md">
+            <Icon
+              icon="material-symbols:search"
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Cari ID Transaksi, nama penghuni, nama kos, nomor rekening..."
               className="w-full rounded-xl border border-slate-200 bg-surface-low/60 py-2.5 pr-4 pl-10 text-xs text-ink outline-none placeholder:text-muted focus:border-brand focus:bg-white"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative flex items-center rounded-xl border border-slate-200 bg-surface-low/60 px-3 py-2 text-xs">
-              <Icon icon="material-symbols:credit-card-outline" className="mr-2 size-4 text-muted" aria-hidden="true" />
-              <span className="mr-1 text-muted">Metode Bayar:</span>
-              <select
-                value={methodFilter}
-                onChange={(e) => setMethodFilter(e.target.value as PaymentMethodFilter)}
-                aria-label="Filter Metode Bayar"
-                className="bg-transparent font-bold text-ink outline-none"
+          <div className="flex items-center justify-end gap-2">
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={handleResetAndRefetch}
+                className="rounded-xl px-3 py-2 text-xs font-semibold text-muted transition hover:bg-slate-100 hover:text-ink"
               >
-                <option value="semua">Semua</option>
-                <option value="QRIS Dinamis">QRIS Dinamis</option>
-                <option value="Mandiri VA">Mandiri VA</option>
-                <option value="BCA Virtual Account">BCA Virtual Account</option>
-              </select>
-            </div>
-
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-surface-low/60 px-3.5 py-2 text-xs text-ink">
-              <Icon icon="material-symbols:calendar-today-outline" className="size-4 text-muted" aria-hidden="true" />
-              <span className="text-muted">Rentang Tanggal:</span>
-              <strong className="font-bold">Bulan Ini</strong>
-            </div>
-
-            <div className="relative flex items-center rounded-xl border border-slate-200 bg-surface-low/60 px-3 py-2 text-xs">
-              <Icon icon="material-symbols:filter-alt-outline" className="mr-2 size-4 text-muted" aria-hidden="true" />
-              <span className="mr-1 text-muted">Status:</span>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'semua' | EscrowStatus)}
-                aria-label="Filter Status Escrow"
-                className="bg-transparent font-bold text-ink outline-none"
-              >
-                <option value="semua">Semua Status</option>
-                <option value="siap_cair">Siap Cair</option>
-                <option value="escrow_ditahan">Escrow Ditahan</option>
-                <option value="dicairkan">Dana Dicairkan</option>
-                <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
-              </select>
-            </div>
-
+                Reset
+              </button>
+            )}
             <button
               type="button"
-              onClick={handleResetAndRefetch}
-              aria-label="Muat ulang data transaksi"
-              title="Muat ulang data transaksi"
-              className="flex size-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-body transition hover:bg-slate-50"
+              onClick={() => setFilterOpen(true)}
+              className={cn(
+                'inline-flex items-center justify-between gap-4 rounded-xl border px-4 py-2.5 text-xs font-bold transition',
+                activeFilterCount > 0
+                  ? 'border-brand-green bg-teal-50/70 text-brand-green'
+                  : 'border-slate-200 bg-white text-ink hover:bg-slate-50',
+              )}
             >
-              <Icon icon="material-symbols:refresh" className={cn('size-4.5', isFetching && 'animate-spin text-brand-green')} aria-hidden="true" />
+              <span className="inline-flex items-center gap-2">
+                <span>Filter</span>
+                {activeFilterCount > 0 && (
+                  <span className="flex size-4.5 items-center justify-center rounded-full bg-brand-green text-[10px] font-extrabold text-white">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </span>
+              <Icon icon="material-symbols:keyboard-arrow-down-rounded" className="size-4.5 text-muted" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -288,14 +310,14 @@ export function AdminTransactionsView() {
                       </td>
                     </tr>
                   ))
-                ) : filteredRows.length === 0 ? (
+                ) : pageItems.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-5 py-12 text-center text-sm text-muted">
                       Tidak ada transaksi escrow yang sesuai dengan filter pencarian.
                     </td>
                   </tr>
                 ) : (
-                  filteredRows.map((trx) => (
+                  pageItems.map((trx) => (
                     <tr key={trx.id} className="transition hover:bg-slate-50/70">
                       <td className="px-5 py-4 align-top">
                         <button
@@ -366,13 +388,24 @@ export function AdminTransactionsView() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 px-5 py-3.5">
             <p className="text-xs text-muted">
-              Menampilkan <strong className="font-bold text-ink">1 - {filteredRows.length}</strong> dari <strong className="font-bold text-ink">{metrics.totalCount}</strong> transaksi •{' '}
+              Menampilkan <strong className="font-bold text-ink">{filteredRows.length === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1} - {Math.min(currentPage * ITEMS_PER_PAGE, filteredRows.length)}</strong> dari{' '}
+              <strong className="font-bold text-ink">{filteredRows.length}</strong> transaksi •{' '}
               <strong className="font-semibold text-body">Escrow Security: BI Regulated Sandbox</strong>
             </p>
-            <Pagination page={page} lastPage={46} onChange={setPage} label="Halaman transaksi escrow" />
+            <Pagination page={currentPage} lastPage={lastPage} onChange={setPage} label="Halaman transaksi escrow" />
           </div>
         </section>
       </div>
+
+      <TransactionFilterModal
+        open={filterOpen}
+        values={filters}
+        onClose={() => setFilterOpen(false)}
+        onApply={(next) => {
+          setFilters(next);
+          setPage(1);
+        }}
+      />
 
       <EscrowDetailModal transaction={selectedTrx} onClose={() => setSelectedTrx(null)} />
     </AppShell>
