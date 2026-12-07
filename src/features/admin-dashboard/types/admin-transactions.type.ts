@@ -4,6 +4,10 @@ export type TransactionTabKey = 'semua' | 'menunggu_pencairan' | 'escrow_ditampu
 
 export type PaymentMethodFilter = 'semua' | 'QRIS Dinamis' | 'Mandiri VA' | 'BCA Virtual Account';
 
+export type TransactionPeriodFilter = 'semua' | 'hari_ini' | '7_hari' | 'bulan_ini';
+
+export type TransactionTypeFilter = 'semua' | 'sewa_baru' | 'perpanjangan' | 'deposit';
+
 export interface EscrowTransaction {
   id: string;
   dateTime: string;

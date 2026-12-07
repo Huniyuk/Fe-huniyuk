@@ -44,13 +44,13 @@ export interface Room {
   facilities: string[];
   photo: string | null;
   tickets: RoomTicket[];
+  tenants: RoomTenant[];
 }
 
 export interface RoomDetail extends Room {
   address: string | null;
   description: string | null;
   photos: string[];
-  tenants: RoomTenant[];
 }
 
 export interface KamarApi {
