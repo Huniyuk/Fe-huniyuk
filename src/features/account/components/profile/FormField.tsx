@@ -31,10 +31,6 @@ export function Field({ id, label, aside, hint, error, children }: FieldProps) {
   );
 }
 
-export function SelectChevron() {
-  return <Icon icon="material-symbols:keyboard-arrow-down" className="pointer-events-none absolute top-3.5 right-3.5 size-5 text-muted" aria-hidden="true" />;
-}
-
 interface SectionHeadingProps {
   icon: string;
   title: string;

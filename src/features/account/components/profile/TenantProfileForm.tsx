@@ -1,14 +1,15 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BANKS } from '@/features/account/data/profile.data';
 import { tenantProfileSchema, type TenantProfileValues } from '@/features/account/schemas/profile.schema';
-import { Field, FormActions, SectionHeading, SelectChevron } from '@/features/account/components/profile/FormField';
-import { inputClass, selectClass } from '@/features/account/components/profile/field-styles';
+import { Field, FormActions, SectionHeading } from '@/features/account/components/profile/FormField';
+import { BankSelect } from '@/features/account/components/profile/BankSelect';
+import { inputClass } from '@/features/account/components/profile/field-styles';
 import type { ProfileFormProps } from '@/features/account/components/profile/profile-form.type';
 
 export function TenantProfileForm({ initial, onSubmit, onCancel, saving }: ProfileFormProps<TenantProfileValues>) {
   const {
     register,
+    control,
     handleSubmit,
     reset,
     setError,
@@ -44,16 +45,7 @@ export function TenantProfileForm({ initial, onSubmit, onCancel, saving }: Profi
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="bankName" label="Nama Bank" error={errors.bankName?.message}>
-            <div className="relative">
-              <select id="bankName" className={selectClass} {...register('bankName')}>
-                <option value="">Pilih bank</option>
-                {initial.bankName && !BANKS.some((b) => b === initial.bankName) && <option>{initial.bankName}</option>}
-                {BANKS.map((b) => (
-                  <option key={b}>{b}</option>
-                ))}
-              </select>
-              <SelectChevron />
-            </div>
+            <BankSelect control={control} name="bankName" current={initial.bankName} invalid={Boolean(errors.bankName)} />
           </Field>
           <Field id="accountNumber" label="Nomor Rekening" error={errors.accountNumber?.message}>
             <input id="accountNumber" inputMode="numeric" aria-invalid={Boolean(errors.accountNumber)} className={inputClass} {...register('accountNumber')} />
