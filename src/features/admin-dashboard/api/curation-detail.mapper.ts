@@ -1,4 +1,5 @@
 import { mediaPhotos } from '@/shared/utils/media';
+import { priceOf } from '@/features/admin-dashboard/api/curation.mapper';
 import type { AdminKosDetailApi } from '@/features/admin-dashboard/types/admin-api.type';
 
 export type CurationDetailStatus = 'menunggu' | 'terverifikasi' | 'revisi' | 'ditolak';
@@ -8,6 +9,7 @@ export interface KosDetailViewModel {
   name: string;
   type: string | null;
   rooms: number | null;
+  price: number | null;
   address: string | null;
   city: string | null;
   owner: string | null;
@@ -35,6 +37,7 @@ export function toCurationDetail(k: AdminKosDetailApi): KosDetailViewModel {
   const photos = mediaPhotos(k.media, k.foto_kost);
   const facilities = toFacilities(k.fasilitas);
   const description = clean(k.deskripsi);
+  const price = priceOf(k.harga);
   const parts = address?.split(',').map((p) => p.trim()).filter(Boolean) ?? [];
 
   return {
@@ -42,6 +45,7 @@ export function toCurationDetail(k: AdminKosDetailApi): KosDetailViewModel {
     name: clean(k.nama_kost) ?? 'Kos tanpa nama',
     type: clean(k.kategori?.nama_kategori),
     rooms: k.jumlah_kamar ?? null,
+    price,
     address,
     city: parts.length ? parts.slice(-2).join(', ') : null,
     owner: clean(k.owner?.nama),
@@ -60,7 +64,7 @@ export function toCurationDetail(k: AdminKosDetailApi): KosDetailViewModel {
       { label: 'Alamat lengkap', ok: Boolean(address) },
       { label: 'Deskripsi properti', ok: Boolean(description) },
       { label: facilities.length ? `${facilities.length} fasilitas terdata` : 'Fasilitas belum diisi', ok: facilities.length > 0 },
-      { label: k.kamars?.length ? `${k.kamars.length} tipe kamar` : 'Tipe kamar belum dibuat', ok: Boolean(k.kamars?.length) },
+      { label: price ? 'Harga Sewa' : 'Harga sewa belum diisi', ok: Boolean(price) },
     ],
   };
 }

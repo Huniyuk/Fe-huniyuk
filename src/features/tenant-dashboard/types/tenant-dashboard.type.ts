@@ -67,6 +67,7 @@ export type ActivityItem =
 export interface Bill {
   period: string;
   dueLabel: string;
+  total: number;
   items: { label: string; amount: number }[];
   paymentMethods: string[];
   note: string;

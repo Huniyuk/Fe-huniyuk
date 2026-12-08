@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { FullPageLoader } from '@/shared/components/feedback/FullPageLoader';
 import { PageFade } from '@/shared/components/motion/PageFade';
 import { PATHS } from '@/shared/config/paths';
+import { useRouteTitle } from '@/shared/hooks/useRouteTitle';
 import { ROLES } from '@/shared/types/role.type';
 import { GuestOnly, RequireAuth } from '@/routes/guards';
 
@@ -11,6 +12,7 @@ const LoginPage = lazy(() => import('@/pages/auth/LoginPage').then((m) => ({ def
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
 const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
+const GoogleCallbackPage = lazy(() => import('@/pages/auth/GoogleCallbackPage').then((m) => ({ default: m.GoogleCallbackPage })));
 const TenantDashboardPage = lazy(() =>
   import('@/pages/user/TenantDashboardPage').then((m) => ({ default: m.TenantDashboardPage })),
 );
@@ -52,17 +54,16 @@ const AboutPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ d
 const ContactPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.ContactPage })));
 const FaqPage = lazy(() => import('@/pages/public/InfoPages').then((m) => ({ default: m.FaqPage })));
 const KosDetailPage = lazy(() => import('@/pages/public/KosDetailPage').then((m) => ({ default: m.KosDetailPage })));
-const ProfilePage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.ProfilePage })));
-const ChangePasswordPage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.ChangePasswordPage })));
-const NotificationsPage = lazy(() => import('@/pages/account/AccountPages').then((m) => ({ default: m.NotificationsPage })));
+import { ProfilePage, ChangePasswordPage, NotificationsPage } from '@/pages/account/AccountPages';
 
 const ALL_ROLES = [ROLES.USER, ROLES.OWNER, ROLES.ADMIN];
 
 export function AppRoutes() {
   const location = useLocation();
+  useRouteTitle(location.pathname);
   return (
     <Suspense fallback={<FullPageLoader />}>
-      <PageFade key={location.pathname}>
+      <PageFade>
         <Routes location={location}>
           <Route path={PATHS.home} element={<LandingPage />} />
           <Route path={PATHS.about} element={<AboutPage />} />
@@ -74,6 +75,7 @@ export function AppRoutes() {
           <Route path={PATHS.register} element={<GuestOnly><RegisterPage /></GuestOnly>} />
           <Route path={PATHS.forgotPassword} element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
           <Route path={PATHS.verifyEmail} element={<GuestOnly><VerifyEmailPage /></GuestOnly>} />
+          <Route path={PATHS.googleCallback} element={<GoogleCallbackPage />} />
 
           <Route path={PATHS.tenant} element={<RequireAuth roles={[ROLES.USER]}><TenantDashboardPage /></RequireAuth>} />
           <Route path={PATHS.tenantBilling} element={<RequireAuth roles={[ROLES.USER]}><TenantBillingPage /></RequireAuth>} />

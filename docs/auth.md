@@ -39,7 +39,7 @@
 | `POST` | `/api/auth/reset-password` | Simpan sandi baru | Body: `{ email, otp, password, password_confirmation }`, password min 8 |
 
 ## 4. Komponen & Catatan Teknis
-- **Komponen Utama:** `LoginForm.tsx`, `RegisterForm.tsx`, `ForgotPasswordForm.tsx` (+ `forgot/ForgotEmailStep.tsx`, `ForgotOtpStep.tsx`, `ForgotResetStep.tsx`), `VerifyEmailForm.tsx`, `AuthLayout.tsx`, `OtpInput.tsx`, `RoleSelect.tsx`.
+- **Komponen Utama:** `LoginForm.tsx`, `RegisterForm.tsx`, `ForgotPasswordForm.tsx` (+ `forgot/ForgotEmailStep.tsx`, `ForgotOtpStep.tsx`, `ForgotResetStep.tsx`), `VerifyEmailForm.tsx`, `AuthLayout.tsx`, `OtpInput.tsx`. Pendaftaran hanya untuk penghuni kos (`role: user`), tanpa pilihan Pemilik Kos.
 - **Hooks:** `useLogin`, `useRegister`, `useLogout` (`useAuthMutations.ts`), `useCurrentUser`, `useForgotPassword` / `useVerifyResetOtp` / `useResetPassword` (`usePasswordReset.ts`). Query key: `['auth', 'me']`.
 - **Skema:** `login.schema.ts`, `register.schema.ts`, `forgot-password.schema.ts`. Aturannya disamakan dengan validasi backend.
 - **Route guard (`routes/guards.tsx`):**
@@ -50,3 +50,14 @@
   - Loading: tombol submit disabled. `FullPageLoader` tampil selama guard menunggu `GET /auth/me`.
   - Error: 422 dipetakan ke field form lewat `handleFormError`, error lain tampil sebagai toast.
   - 401 dari endpoint mana pun menghapus sesi (interceptor Axios).
+
+## Login dengan Google (OAuth)
+| Method | Endpoint | Dipakai untuk |
+| :--- | :--- | :--- |
+| `GET` | `/api/auth/google/redirect` | Ambil `data.url` (halaman login Google), lalu browser dialihkan ke sana |
+| `GET` | `/api/auth/google/callback` | Dipanggil Google. BE meneruskan ke FE `/auth/google/callback?code=…` atau `?error=…` |
+| `POST` | `/api/auth/google/exchange` | Body `{ code }` → `{ user, token }`, disimpan sebagai sesi lalu diarahkan ke dashboard sesuai role |
+
+- **Komponen:** `GoogleButton.tsx` (halaman Masuk), `GoogleCallbackView.tsx` (route `/auth/google/callback`). Hook: `useGoogleRedirect`, `useGoogleExchange`.
+- **Error:** `access_denied` (dibatalkan), `missing_code`, `google_failed`, dan kode kedaluwarsa (422 `errors.code`) ditampilkan sebagai pesan dengan tombol kembali ke halaman Masuk.
+- **Konfigurasi BE yang wajib benar:** `GOOGLE_FRONTEND_REDIRECT_URI` (atau `FRONTEND_URL`) harus menunjuk ke alamat FE yang dipakai, dan `GOOGLE_REDIRECT_URI` harus terdaftar sebagai *Authorized redirect URI* di Google Cloud Console.

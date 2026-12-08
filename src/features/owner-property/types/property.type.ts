@@ -11,6 +11,10 @@ export interface AddKostPayload {
   nama_kategori: string;
   nama_fasilitas?: string;
   foto_kost?: string;
+  foto_file?: File | null;
+  dokumen_sertifikat?: File | null;
+  dokumen_pbb?: File | null;
+  dokumen_ktp?: File | null;
 }
 
 export interface AddKostResponse {

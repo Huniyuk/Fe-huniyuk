@@ -1,3 +1,4 @@
+import { Icon } from '@iconify/react';
 import type { ReportCardData } from '@/features/owner-dashboard/types/owner-report.type';
 
 export const fieldLabel = 'text-2xs font-bold tracking-label text-body';
@@ -8,7 +9,9 @@ export const fieldError = 'text-2xs font-medium text-danger';
 export function ReportSubject({ r }: { r: ReportCardData }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-surface-low/60 p-4">
-      <span className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg border border-mint-bright bg-white px-1.5 text-sm font-bold text-brand">{r.room}</span>
+      <span className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg border border-mint-bright bg-white px-1.5 text-sm font-bold text-brand">
+        {r.room || <Icon icon="material-symbols:apartment" className="size-5" aria-hidden="true" />}
+      </span>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 text-sm">
           <span className="text-xs font-semibold text-ink">{r.roomLabel}</span>

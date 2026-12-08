@@ -18,7 +18,9 @@
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/admin/dashboard/summary` | Ringkasan dashboard | `permintaan_kemitraan` (`status_breakdown`, `perlu_review_cepat`), `total_pengguna_aktif`, `volume_transaksi` (`total_volume`, `fee_platform`, `total_transaksi_aman`) |
+| `GET` | `/api/admin/dashboard/summary` | Ringkasan dashboard | `ringkasan_transaksi`, `ringkasan_properti`, `ringkasan_pengguna`. Dinormalisasi oleh `api/summary.mapper.ts` (`toAdminSummary`), yang juga masih membaca bentuk lama (`volume_transaksi`, `permintaan_kemitraan`) |
+| `GET` | `/api/admin/transactions?per_page=100` | Daftar transaksi Midtrans | `order_id`, `metode_label`, `nomor_va`, `nominal`, `status_transaksi`, `tagihan`, `penghuni`, `kost.owner_name` |
+| `GET` | `/api/admin/transactions/summary` | KPI transaksi | `total_transaksi`, `settlement_count`, `total_nominal_settlement`, `pending_count`, `total_nominal_pending`, `expired_count`, `cancelled_count` |
 | `GET` | `/api/admin/users/stats` | Jumlah akun per role | `penghuni_kos`, `owner_kos`, `admin`, `total_pengguna` |
 | `GET` | `/api/admin/view-all-details` | Semua kos + detail | `data[]`: `DetailkostResource` |
 | `GET` | `/api/admin/view-kost-details/{id}` | Detail kos untuk kurasi | `media[]`, `owner.nama`, `kamars[]`, `fasilitas`, `catatan_admin` |
@@ -29,7 +31,7 @@
 ## 4. Komponen & Catatan Teknis
 - **Komponen Utama:** `AdminDashboardView.tsx`, `AdminMetricCards.tsx`, `PartnerPanel.tsx`, `PartnerItem.tsx`, `AccountPanel.tsx`, `TransactionPanel.tsx`, `VerificationPanel.tsx`, `AdminPanel.tsx`.
 - **Alur data:** `api/admin.api.ts` → `api/admin.mapper.ts` (`toPartner`, `partnerCounts`, `buildMetrics`, `buildUserBreakdown`) → `hooks/useAdminDashboard.ts` (`useAdminKos`, `useAdminKosDetail`, `useAdminSummary`, `useUserCounts`, `useVerifyKos`, `useSaveCurationNote`, `useUserSearch`). Query key: `['admin-dashboard', 'kos' | 'summary' | 'user-counts' | 'user-search']`.
-- **Metrik:** kos menunggu verifikasi, total pengguna, kos terverifikasi, dan volume transaksi bulan berjalan (dari `volume_transaksi`).
+- **Metrik:** kos menunggu verifikasi, total pengguna, kos terverifikasi, dan transaksi lunas (dari `ringkasan_transaksi`).
 - **Penanganan State:**
   - Loading: skeleton daftar kos & ringkasan transaksi, metrik "…".
   - Empty: "Tidak ada kos pada status ini", "Tidak ada akun yang cocok".
@@ -66,3 +68,9 @@
 - **Batasan backend:**
   - Dokumen legal (sertifikat/PBB/KTP) belum ada di BE, jadi kolom kelengkapan hanya memeriksa data listing.
   - `update_kost` jatuh ke `Kost::first()` bila `kost_id` tidak ditemukan.
+
+## 6. Halaman Monitoring Transaksi (`/admin/transaksi`)
+- **Komponen:** `AdminTransactionsView.tsx`, `TransactionTable.tsx`, `TransactionDetailModal.tsx`, `TxStatusBadge.tsx`. Hook: `useAdminTransactions`. Mapper: `api/transaction.mapper.ts`.
+- **Status:** `settlement`/`capture` → Lunas, `expire`/`cancel`/`deny` → Kedaluwarsa/Batal, lainnya → Menunggu Pembayaran.
+- **KPI** dari `/admin/transactions/summary`; angka tab dihitung dari daftar transaksi. Tidak ada lagi data mock atau angka tetap.
+- **Belum ada di BE:** pencairan dana escrow ke pemilik (tidak ada endpoint), jadi tidak ada tombol "Cairkan Escrow".

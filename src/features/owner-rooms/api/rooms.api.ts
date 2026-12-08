@@ -14,7 +14,7 @@ async function openReports(): Promise<LaporanApi[]> {
   return list(data);
 }
 
-async function activeReservations(): Promise<ReservationApi[]> {
+async function ownerReservations(): Promise<ReservationApi[]> {
   try {
     const { data } = await http.get<{ data?: ReservationApi[] | null }>('/owner/view-reservation', ALL);
     return list(data);
@@ -28,19 +28,23 @@ export const roomsApi = {
     const [rooms, reports, reservations] = await Promise.all([
       http.get<{ data?: KamarApi[] | null }>('/owner/rooms', ALL),
       openReports(),
-      activeReservations(),
+      ownerReservations(),
     ]);
-    return list(rooms.data).map((k) => toRoom(k, reports, reservations));
+    const unique = new Map<string, KamarApi>();
+    for (const k of list(rooms.data)) {
+      if (k.id && !unique.has(k.id)) unique.set(k.id, k);
+    }
+    return [...unique.values()].map((k) => toRoom(k, reports, reservations));
   },
 
   async detail(id: string): Promise<RoomDetail> {
     const [room, reports, reservations] = await Promise.all([
       http.get<ApiResponse<KamarApi | null>>(`/owner/rooms/${encodeURIComponent(id)}`),
       openReports(),
-      activeReservations(),
+      http.get<{ data?: ReservationApi[] | null }>('/owner/view-reservation', ALL),
     ]);
     if (!room.data.data) throw new Error('Kamar tidak ditemukan.');
-    return toRoomDetail(room.data.data, reports, reservations);
+    return toRoomDetail(room.data.data, reports, list(reservations.data));
   },
 
   async ownerKos(ownerName: string): Promise<OwnerKosOption[]> {

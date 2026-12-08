@@ -1,0 +1,46 @@
+export const INDONESIA_REGIONS: Record<string, string[]> = {
+  'Aceh': ['Banda Aceh', 'Sabang', 'Langsa', 'Lhokseumawe', 'Subulussalam', 'Aceh Besar', 'Aceh Utara'],
+  'Sumatera Utara': ['Medan', 'Binjai', 'Pematangsiantar', 'Tebing Tinggi', 'Tanjungbalai', 'Sibolga', 'Padangsidimpuan', 'Deli Serdang'],
+  'Sumatera Barat': ['Padang', 'Bukittinggi', 'Payakumbuh', 'Pariaman', 'Solok', 'Sawahlunto', 'Padang Panjang'],
+  'Riau': ['Pekanbaru', 'Dumai', 'Kampar', 'Siak', 'Bengkalis', 'Indragiri Hulu'],
+  'Kepulauan Riau': ['Batam', 'Tanjungpinang', 'Bintan', 'Karimun', 'Natuna'],
+  'Jambi': ['Jambi', 'Sungai Penuh', 'Muaro Jambi', 'Bungo', 'Merangin'],
+  'Sumatera Selatan': ['Palembang', 'Prabumulih', 'Lubuklinggau', 'Pagar Alam', 'Banyuasin', 'Ogan Ilir'],
+  'Kepulauan Bangka Belitung': ['Pangkalpinang', 'Bangka', 'Belitung', 'Bangka Tengah'],
+  'Bengkulu': ['Bengkulu', 'Rejang Lebong', 'Kepahiang', 'Mukomuko'],
+  'Lampung': ['Bandar Lampung', 'Metro', 'Lampung Selatan', 'Lampung Tengah', 'Lampung Utara', 'Pringsewu'],
+  'DKI Jakarta': ['Jakarta Selatan', 'Jakarta Pusat', 'Jakarta Barat', 'Jakarta Timur', 'Jakarta Utara', 'Kepulauan Seribu'],
+  'Jawa Barat': ['Bandung', 'Bekasi', 'Bogor', 'Depok', 'Cimahi', 'Cirebon', 'Sukabumi', 'Tasikmalaya', 'Banjar', 'Kabupaten Bandung', 'Kabupaten Bogor', 'Kabupaten Bekasi', 'Karawang', 'Sumedang', 'Garut'],
+  'Banten': ['Tangerang', 'Tangerang Selatan', 'Serang', 'Cilegon', 'Kabupaten Tangerang', 'Lebak', 'Pandeglang'],
+  'Jawa Tengah': ['Semarang', 'Surakarta (Solo)', 'Salatiga', 'Magelang', 'Pekalongan', 'Tegal', 'Banyumas (Purwokerto)', 'Kudus', 'Klaten', 'Sukoharjo', 'Karanganyar', 'Cilacap'],
+  'DI Yogyakarta': ['Yogyakarta', 'Sleman', 'Bantul', 'Kulon Progo', 'Gunungkidul'],
+  'Jawa Timur': ['Surabaya', 'Malang', 'Sidoarjo', 'Gresik', 'Batu', 'Kediri', 'Madiun', 'Mojokerto', 'Pasuruan', 'Probolinggo', 'Blitar', 'Jember', 'Banyuwangi', 'Lamongan'],
+  'Bali': ['Denpasar', 'Badung', 'Gianyar', 'Tabanan', 'Buleleng', 'Karangasem', 'Klungkung', 'Bangli', 'Jembrana'],
+  'Nusa Tenggara Barat': ['Mataram', 'Bima', 'Lombok Barat', 'Lombok Tengah', 'Lombok Timur', 'Sumbawa'],
+  'Nusa Tenggara Timur': ['Kupang', 'Ende', 'Manggarai Barat', 'Sikka', 'Sumba Timur'],
+  'Kalimantan Barat': ['Pontianak', 'Singkawang', 'Kubu Raya', 'Ketapang', 'Sintang'],
+  'Kalimantan Tengah': ['Palangka Raya', 'Kotawaringin Timur', 'Kotawaringin Barat', 'Kapuas'],
+  'Kalimantan Selatan': ['Banjarmasin', 'Banjarbaru', 'Banjar', 'Tanah Laut', 'Tabalong'],
+  'Kalimantan Timur': ['Samarinda', 'Balikpapan', 'Bontang', 'Kutai Kartanegara', 'Berau'],
+  'Kalimantan Utara': ['Tarakan', 'Bulungan', 'Nunukan', 'Malinau'],
+  'Sulawesi Utara': ['Manado', 'Bitung', 'Tomohon', 'Kotamobagu', 'Minahasa'],
+  'Gorontalo': ['Gorontalo', 'Bone Bolango', 'Pohuwato'],
+  'Sulawesi Tengah': ['Palu', 'Donggala', 'Banggai', 'Poso'],
+  'Sulawesi Barat': ['Mamuju', 'Majene', 'Polewali Mandar'],
+  'Sulawesi Selatan': ['Makassar', 'Parepare', 'Palopo', 'Gowa', 'Maros', 'Bone', 'Takalar'],
+  'Sulawesi Tenggara': ['Kendari', 'Baubau', 'Konawe', 'Kolaka'],
+  'Maluku': ['Ambon', 'Tual', 'Maluku Tengah'],
+  'Maluku Utara': ['Ternate', 'Tidore Kepulauan', 'Halmahera Selatan'],
+  'Papua': ['Jayapura', 'Biak Numfor', 'Kepulauan Yapen'],
+  'Papua Barat': ['Manokwari', 'Fakfak', 'Kaimana'],
+  'Papua Barat Daya': ['Sorong', 'Raja Ampat'],
+  'Papua Tengah': ['Nabire', 'Mimika'],
+  'Papua Pegunungan': ['Jayawijaya'],
+  'Papua Selatan': ['Merauke'],
+};
+
+export const PROVINCE_OPTIONS = Object.keys(INDONESIA_REGIONS).map((p) => ({ value: p, label: p }));
+
+export function cityOptionsFor(province: string) {
+  return (INDONESIA_REGIONS[province] ?? []).map((c) => ({ value: c, label: c }));
+}

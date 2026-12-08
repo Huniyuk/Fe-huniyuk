@@ -1,5 +1,6 @@
 import { http } from '@/shared/config/axios';
 import type { ApiResponse } from '@/shared/types/api-response.type';
+import { getErrorStatus } from '@/shared/utils/error-handler';
 import type {
   CreateLaporanPayload,
   KosListApi,
@@ -20,8 +21,13 @@ export const laporanApi = {
   },
 
   async dashboardSummary(): Promise<LaporanListResult> {
-    const { data } = await http.get<{ data?: LaporanApi[] | null; counters?: Partial<LaporanCounters> }>('/tenant/damage-reports/dashboard-summary');
-    return { items: Array.isArray(data.data) ? data.data : [], counters: { ...EMPTY_COUNTERS, ...data.counters } };
+    try {
+      const { data } = await http.get<{ data?: LaporanApi[] | null; counters?: Partial<LaporanCounters> }>('/tenant/damage-reports/dashboard-summary');
+      return { items: Array.isArray(data.data) ? data.data : [], counters: { ...EMPTY_COUNTERS, ...data.counters } };
+    } catch (error) {
+      if (getErrorStatus(error) === 403) return { items: [], counters: EMPTY_COUNTERS };
+      throw error;
+    }
   },
 
   async create(payload: CreateLaporanPayload, files: File[]): Promise<ApiResponse<LaporanApi>> {

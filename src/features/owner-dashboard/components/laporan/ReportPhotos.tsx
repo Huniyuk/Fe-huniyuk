@@ -1,11 +1,10 @@
-import { useState } from 'react';
 import { Icon } from '@iconify/react';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
 
 const SHOWN = 4;
 const isVideo = (name: string) => /\.(mp4|mov|webm|m4v)$/i.test(name);
 
 function Thumb({ url, name, more }: { url: string; name: string; more: number }) {
-  const [broken, setBroken] = useState(false);
   const video = isVideo(name) || isVideo(url);
 
   return (
@@ -16,10 +15,16 @@ function Thumb({ url, name, more }: { url: string; name: string; more: number })
       title={name}
       className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-surface-low text-brand transition hover:ring-2 hover:ring-brand/30"
     >
-      {video || broken ? (
-        <Icon icon={video ? 'material-symbols:movie-outline' : 'material-symbols:broken-image-outline'} className="size-6" aria-hidden="true" />
+      {video ? (
+        <Icon icon="material-symbols:movie-outline" className="size-6" aria-hidden="true" />
       ) : (
-        <img src={url} alt={name} loading="lazy" onError={() => setBroken(true)} className="size-full object-cover" />
+        <SafeImage
+          src={url}
+          alt={name}
+          loading="lazy"
+          className="size-full object-cover"
+          fallback={<Icon icon="material-symbols:broken-image-outline" className="size-6" aria-hidden="true" />}
+        />
       )}
       {more > 0 && <span className="absolute inset-0 flex items-center justify-center bg-ink/60 text-sm font-bold text-white">+{more}</span>}
       <span className="sr-only">Buka bukti {name}</span>

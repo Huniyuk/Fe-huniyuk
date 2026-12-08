@@ -22,9 +22,11 @@ const definedOnly = <T extends object>(obj: T): Partial<T> =>
 interface AuthState {
   token: string | null;
   user: SessionUser | null;
+  endedByLogout: boolean;
   setSession: (token: string, user: SessionUser | null) => void;
   setUser: (user: SessionUser) => void;
   clear: () => void;
+  logout: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -32,9 +34,11 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       token: null,
       user: null,
-      setSession: (token, user) => set({ token, user }),
+      endedByLogout: false,
+      setSession: (token, user) => set({ token, user, endedByLogout: false }),
       setUser: (user) => set((state) => ({ user: state.user?.id === user.id ? { ...state.user, ...definedOnly(user) } : user })),
       clear: () => set({ token: null, user: null }),
+      logout: () => set({ token: null, user: null, endedByLogout: true }),
     }),
     {
       name: 'huniyuk-auth',

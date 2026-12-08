@@ -22,7 +22,9 @@ export function ReportCard({ r, busy, onReject, onAssign, onComplete }: ReportCa
     <article className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-xs sm:p-5">
       <div className={cn('flex flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-2.5 sm:px-4', status.header)}>
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-mint-bright px-1.5 text-base font-extrabold text-on-mint-bright">{r.room}</span>
+          <span className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-mint-bright px-1.5 text-base font-extrabold text-on-mint-bright">
+            {r.room || <Icon icon="material-symbols:apartment" className="size-5" aria-hidden="true" />}
+          </span>
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-x-2 text-sm">
               <span className="font-bold text-ink">{r.roomLabel}</span>

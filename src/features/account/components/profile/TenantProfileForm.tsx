@@ -1,22 +1,20 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { tenantProfileSchema, type TenantProfileValues } from '@/features/account/schemas/profile.schema';
-import { Field, FormActions, SectionHeading } from '@/features/account/components/profile/FormField';
-import { BankSelect } from '@/features/account/components/profile/BankSelect';
+import { Field, FormActions } from '@/features/account/components/profile/FormField';
 import { inputClass } from '@/features/account/components/profile/field-styles';
 import type { ProfileFormProps } from '@/features/account/components/profile/profile-form.type';
 
 export function TenantProfileForm({ initial, onSubmit, onCancel, saving }: ProfileFormProps<TenantProfileValues>) {
   const {
     register,
-    control,
     handleSubmit,
     reset,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<TenantProfileValues>({
     resolver: zodResolver(tenantProfileSchema),
-    values: { name: initial.name, email: initial.email, phone: initial.phone, bankName: initial.bankName, accountNumber: initial.accountNumber },
+    values: { name: initial.name, email: initial.email, phone: initial.phone },
     resetOptions: { keepDirtyValues: true },
   });
 
@@ -35,22 +33,6 @@ export function TenantProfileForm({ initial, onSubmit, onCancel, saving }: Profi
         <Field id="email" label="Email Akun" hint="Digunakan untuk invoice bukti pembayaran" error={errors.email?.message}>
           <input id="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} className={inputClass} {...register('email')} />
         </Field>
-      </div>
-
-      <div className="flex flex-col gap-4 border-t border-line/60 pt-6">
-        <SectionHeading
-          icon="material-symbols:account-balance-outline"
-          title="Rekening Pengembalian Deposit"
-          description="Rekening tujuan otomatis untuk pengembalian dana jaminan/deposit saat masa sewa Anda berakhir."
-        />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field id="bankName" label="Nama Bank" error={errors.bankName?.message}>
-            <BankSelect control={control} name="bankName" current={initial.bankName} invalid={Boolean(errors.bankName)} />
-          </Field>
-          <Field id="accountNumber" label="Nomor Rekening" error={errors.accountNumber?.message}>
-            <input id="accountNumber" inputMode="numeric" aria-invalid={Boolean(errors.accountNumber)} className={inputClass} {...register('accountNumber')} />
-          </Field>
-        </div>
       </div>
 
       <FormActions onCancel={() => { reset(); onCancel(); }} submitting={isSubmitting || Boolean(saving)} />

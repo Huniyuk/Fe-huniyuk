@@ -22,7 +22,7 @@ export function NotificationFilters({ filters, onChange, counts, searchInput, on
 
   return (
     <div className="flex flex-col gap-4 rounded-3xl border border-line/50 bg-white p-4 sm:p-5">
-      <div role="group" aria-label="Kategori notifikasi" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div role="group" aria-label="Kategori notifikasi" className="flex flex-wrap gap-2">
         {chips.map((c) => {
           const active = filters.kategori === c.key;
           return (
@@ -32,7 +32,7 @@ export function NotificationFilters({ filters, onChange, counts, searchInput, on
               aria-pressed={active}
               onClick={() => onChange({ kategori: c.key })}
               className={cn(
-                'flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition',
+                'flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm',
                 active ? 'bg-brand text-white' : 'bg-surface-low text-body hover:bg-surface-mid',
               )}
             >
@@ -62,6 +62,7 @@ export function NotificationFilters({ filters, onChange, counts, searchInput, on
       </div>
 
       <NotificationFilterModal
+        key={filterOpen ? 'open' : 'closed'}
         open={filterOpen}
         rentang={filters.rentang}
         status={filters.status}

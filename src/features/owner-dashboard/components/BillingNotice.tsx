@@ -1,4 +1,6 @@
 import { Icon } from '@iconify/react';
+import { Link } from 'react-router-dom';
+import { PATHS } from '@/shared/config/paths';
 
 export function BillingNotice({ dueCount }: { dueCount: number }) {
   return (
@@ -18,13 +20,13 @@ export function BillingNotice({ dueCount }: { dueCount: number }) {
           </p>
         </div>
       </div>
-      <a
-        href="#"
+      <Link
+        to={PATHS.notifications}
         className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-xs leading-4 font-bold tracking-[0.02em] text-white transition hover:brightness-110"
       >
         Buka Notifikasi Tagihan
         <Icon icon="material-symbols:chevron-right" className="size-4" aria-hidden="true" />
-      </a>
+      </Link>
     </section>
   );
 }

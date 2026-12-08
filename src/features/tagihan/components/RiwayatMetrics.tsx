@@ -41,7 +41,7 @@ export function RiwayatMetrics({ year, totalPaid, averageMonthly, paidCount, loa
         </span>
       ),
       label: year ? 'TOTAL DIBAYARKAN TAHUN INI' : 'TOTAL DIBAYARKAN',
-      value: <CountUp value={totalPaid} format={formatRupiah} />,
+      value: formatRupiah(totalPaid),
       footLabel: 'Status Kelengkapan:',
       footIcon: 'material-symbols:check-circle-outline',
       footValue: `${paidCount} Transaksi Lunas`,
@@ -60,7 +60,7 @@ export function RiwayatMetrics({ year, totalPaid, averageMonthly, paidCount, loa
         </div>
       ),
       label: 'RATA-RATA PENGELUARAN SEWA',
-      value: <CountUp value={averageMonthly} format={formatRupiah} />,
+      value: formatRupiah(averageMonthly),
       unit: '/ bulan',
       footLabel: 'Stabilitas Tarif:',
       footValue: 'Tepat Waktu (100%)',

@@ -3,6 +3,7 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import { FormDialog } from '@/shared/components/feedback/FormDialog';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
 import { dialogButton } from '@/shared/components/feedback/dialog-button';
 import { CurationChecks, CurationStatusPill } from '@/features/admin-dashboard/components/kurasi/CurationRow';
 import type { CurationDecision, CurationRowData } from '@/features/admin-dashboard/types/admin-curation.type';
@@ -61,7 +62,12 @@ export function CurationReviewDialog({ row, loading, onClose, onSubmit }: Curati
     >
       <div className="flex gap-4">
         <div className="h-24 w-32 shrink-0 overflow-hidden rounded-xl bg-surface-mid">
-          {row.photo ? <img src={row.photo} alt={`Foto ${row.name}`} className="size-full object-cover" /> : <Icon icon="material-symbols:apartment" className="size-full p-6 text-subtle" aria-hidden="true" />}
+          <SafeImage
+            src={row.photo}
+            alt={`Foto ${row.name}`}
+            className="size-full object-cover"
+            fallback={<Icon icon="material-symbols:apartment" className="size-full p-6 text-subtle" aria-hidden="true" />}
+          />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <CurationStatusPill status={row.status} className="self-start" />

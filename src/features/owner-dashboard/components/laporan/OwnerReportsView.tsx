@@ -81,10 +81,6 @@ export function OwnerReportsView() {
               <Icon icon="material-symbols:print-outline" className="size-5" aria-hidden="true" />
               Cetak Rekap Laporan
             </button>
-            <button type="button" onClick={() => setFilterOpen(true)} className={cn(headBtn, 'bg-brand text-white hover:brightness-110')}>
-              <Icon icon="material-symbols:filter-list" className="size-5" aria-hidden="true" />
-              Filter Kategori Kerusakan
-            </button>
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { PATHS } from '@/shared/config/paths';
@@ -9,12 +9,11 @@ import { handleFormError } from '@/shared/utils/error-handler';
 import { AuthLayout } from '@/features/auth/components/AuthLayout';
 import { AuthHeading, AuthTabs } from '@/features/auth/components/AuthHeader';
 import { CheckboxField, FormField, PasswordInput } from '@/features/auth/components/FormFields';
-import { RoleSelect } from '@/features/auth/components/RoleSelect';
 import { useRegister } from '@/features/auth/hooks/useAuthMutations';
 import { registerSchema, type RegisterFormValues } from '@/features/auth/schemas/register.schema';
 import type { RegisterPayload } from '@/features/auth/types/auth.type';
 
-const SERVER_FIELDS = ['name', 'email', 'password', 'password_confirmation', 'role'] as const;
+const SERVER_FIELDS = ['name', 'email', 'password', 'password_confirmation'] as const;
 
 const termsLink = 'text-[#0F8A7C] hover:underline';
 
@@ -29,7 +28,7 @@ export function RegisterForm() {
     formState: { errors },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { role: ROLES.USER, name: '', email: '', password: '', password_confirmation: '', terms: false },
+    defaultValues: { name: '', email: '', password: '', password_confirmation: '', terms: false },
   });
 
   const onSubmit = handleSubmit((values) => {
@@ -38,7 +37,7 @@ export function RegisterForm() {
       email: values.email,
       password: values.password,
       password_confirmation: values.password_confirmation,
-      role: values.role,
+      role: ROLES.USER,
     };
     registerUser.mutate(payload, {
       onSuccess: () => {
@@ -56,8 +55,6 @@ export function RegisterForm() {
         <AuthHeading title="Daftar">Buat akun baru untuk mengakses semua fitur HuniYuk.</AuthHeading>
 
         <form onSubmit={onSubmit} className="flex flex-col gap-2.5" noValidate>
-          <RoleSelect registration={register('role')} error={errors.role?.message} />
-
           <FormField id="reg-name" label="Nama Pengguna" required error={errors.name?.message}>
             <Input
               id="reg-name"
@@ -105,17 +102,17 @@ export function RegisterForm() {
 
           <CheckboxField id="reg-terms" error={errors.terms?.message} {...register('terms')}>
             Saya setuju akan{' '}
-            <a href="#" className={termsLink}>
+            <Link to={PATHS.faq} className={termsLink}>
               Syarat dan Ketentuan
-            </a>
+            </Link>
             ,{' '}
-            <a href="#" className={termsLink}>
+            <Link to={PATHS.faq} className={termsLink}>
               Kebijakan Privasi
-            </a>{' '}
+            </Link>{' '}
             dan{' '}
-            <a href="#" className={termsLink}>
+            <Link to={PATHS.faq} className={termsLink}>
               Kebijakan Konten
-            </a>
+            </Link>
           </CheckboxField>
 
           <Button type="submit" disabled={registerUser.isPending} className="mt-0.5 bg-[#0F8A7C] py-2.5 text-sm hover:bg-[#0B7266]">

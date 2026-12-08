@@ -1,3 +1,4 @@
+import { resolveAssetUrl } from '@/shared/utils/asset-url';
 import type { ReservationItem, ReservationState } from '@/features/owner-reservations/types/reservations.type';
 
 function formatTanggalIndo(isoDate: string): string {
@@ -39,13 +40,17 @@ function mapStatus(rawStatus: unknown): ReservationState {
 export function toReservationItem(raw: unknown, index = 0): ReservationItem {
   const item = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
 
-  const rawId = item.id ?? item.kost_id ?? item.reservasi_id;
+  const rawId = item.id ?? item.reservasi_id;
   const hasServerId = rawId !== undefined && rawId !== null && String(rawId).trim() !== '';
   const id = hasServerId ? String(rawId) : `temp-res-${index}`;
 
   const tenantName = String(item['nama penyewa'] ?? item.nama_penyewa ?? item.tenant_name ?? 'Calon Penghuni');
   const kamar = (item.kamar && typeof item.kamar === 'object' ? item.kamar : {}) as Record<string, unknown>;
-  const roomName = String(kamar.nama_kamar ?? item.nama_kost ?? 'Unit Kost');
+  const kosName = typeof item.nama_kost === 'string' && item.nama_kost.trim() ? item.nama_kost.trim() : 'Kos';
+  const kamarNama = typeof kamar.nama_kamar === 'string' && kamar.nama_kamar.trim() ? kamar.nama_kamar.trim() : null;
+  const kamarTipe = typeof kamar.tipe_kamar === 'string' && kamar.tipe_kamar.trim() ? kamar.tipe_kamar.trim() : null;
+  const roomName = kamarNama ?? kosName;
+  const roomType = kamarNama ? [kamarTipe, kosName].filter(Boolean).join(' • ') : (kamarTipe ?? 'Menunggu penempatan kamar');
   const tanggalMasuk = String(item.tanggal_masuk ?? '');
   const tanggalKeluar = String(item.tanggal_keluar ?? '');
   const durasiBulan = Number(item.durasi_bulan ?? 1);
@@ -73,15 +78,18 @@ export function toReservationItem(raw: unknown, index = 0): ReservationItem {
   return {
     id,
     hasServerId,
+    kostId: item.kost_id ? String(item.kost_id) : null,
+    kamarId: item.kamar_id ? String(item.kamar_id) : null,
+    kosName,
     tenantName,
-    avatarUrl: typeof item.avatar_url === 'string' ? item.avatar_url : null,
+    avatarUrl: typeof item.avatar_url === 'string' ? (resolveAssetUrl(item.avatar_url) ?? null) : null,
     profileTag: String(item.profile_tag ?? 'Calon Penghuni'),
     paymentBadge: state === 'disetujui' ? 'Disetujui' : state === 'ditolak' ? 'Ditolak' : 'Menunggu Konfirmasi',
     paymentVariant: state === 'disetujui' ? 'paid' : 'booking',
     submittedAt: item.created_at ? formatTanggalIndo(String(item.created_at)) : undefined,
     phone: item.no_hp ? String(item.no_hp) : undefined,
     roomName,
-    roomType: String(kamar.tipe_kamar ?? item.nama_kost ?? 'Sewa Kamar Kost'),
+    roomType,
     durationLabel: `${durasiBulan} Bulan`,
     durationPeriod: `${formatTanggalIndo(tanggalMasuk)} – ${formatTanggalIndo(tanggalKeluar)}`,
     totalPriceLabel: formatRupiah(totalHarga),

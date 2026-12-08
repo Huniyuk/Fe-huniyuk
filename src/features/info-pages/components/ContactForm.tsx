@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Icon } from '@iconify/react';
 import { ResultDialog } from '@/shared/components/feedback/dialogs';
+import { Dropdown } from '@/shared/components/ui/Dropdown';
 import { cn } from '@/shared/utils/cn';
 import { CONTACT_SOURCES, contactSchema, type ContactFormValues } from '@/features/info-pages/schemas/contact.schema';
 
@@ -22,6 +23,7 @@ export function ContactForm() {
   const [sent, setSent] = useState(false);
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -53,17 +55,26 @@ export function ContactForm() {
           <input id="contact-phone" type="tel" placeholder="No. Handphone / WhatsApp *" autoComplete="tel" aria-invalid={Boolean(errors.phone)} className={cn(field, 'h-12')} {...register('phone')} />
           <ErrorText message={errors.phone?.message} />
         </div>
-        <div className="relative">
+        <div>
           <label htmlFor="contact-source" className="sr-only">Bagaimana Anda menemukan kami?</label>
-          <select id="contact-source" className={cn(field, 'h-12 cursor-pointer appearance-none pr-10')} {...register('source')}>
-            <option value="">Bagaimana Anda menemukan kami?</option>
-            {CONTACT_SOURCES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          <Icon icon="material-symbols:keyboard-arrow-down" className="pointer-events-none absolute top-3.5 right-3.5 size-5 text-slate-500" aria-hidden="true" />
+          <Controller
+            control={control}
+            name="source"
+            render={({ field: f }) => (
+              <Dropdown
+                id="contact-source"
+                size="md"
+                value={f.value ?? ''}
+                options={[
+                  { value: '', label: 'Bagaimana Anda menemukan kami?' },
+                  ...CONTACT_SOURCES.map((s) => ({ value: s, label: s })),
+                ]}
+                onChange={f.onChange}
+                onBlur={f.onBlur}
+                className="border-teal-200/50 text-slate-700"
+              />
+            )}
+          />
         </div>
         <div>
           <label htmlFor="contact-message" className="sr-only">Pesan</label>

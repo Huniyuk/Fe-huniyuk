@@ -36,6 +36,11 @@ function firstPhoto(raw: string | null): string | null {
 export function toKatalogItem(raw: KostApi): KatalogItem {
   const names = Array.isArray(raw.fasilitas?.nama_fasilitas) ? raw.fasilitas.nama_fasilitas : [];
   const address = raw.alamat?.trim() || 'Alamat belum diisi';
+  const rawHarga = raw.harga as unknown;
+  const priceObj = rawHarga && typeof rawHarga === 'object' ? (rawHarga as { sewa_per_bulan_setelah_diskon?: number; sewa_per_bulan?: number }) : null;
+  const price = priceObj
+    ? (Number(priceObj.sewa_per_bulan_setelah_diskon) || Number(priceObj.sewa_per_bulan) || 0)
+    : (Number(raw.harga) || 0);
   return {
     id: String(raw.id),
     name: raw.nama_kost?.trim() || 'Kos Tanpa Nama',
@@ -45,7 +50,7 @@ export function toKatalogItem(raw: KostApi): KatalogItem {
     address,
     area: areaOf(raw.alamat),
     facilities: names.map((label) => ({ label, icon: facilityIcon(label) })),
-    price: Number(raw.harga) || 0,
+    price,
   };
 }
 

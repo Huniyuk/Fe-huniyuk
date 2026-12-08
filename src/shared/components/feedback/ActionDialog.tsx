@@ -37,27 +37,31 @@ export function ActionDialog({ open, onClose, illustration, title, description, 
       )}
     >
       <div className="relative flex flex-col items-center p-7 text-center">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Tutup dialog"
-          className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
-        >
-          <Icon icon="material-symbols:close" className="size-4" aria-hidden="true" />
-        </button>
+        {open && (
+          <>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup dialog"
+              className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            >
+              <Icon icon="material-symbols:close" className="size-4" aria-hidden="true" />
+            </button>
 
-        {illustration ? (
-          <div className="flex h-[146px] items-start justify-center pb-4">
-            <img src={illustration} alt="" className="size-[130px]" />
-          </div>
-        ) : (
-          <div className="h-6" aria-hidden="true" />
+            {illustration ? (
+              <div className="flex h-[146px] items-start justify-center pb-4">
+                <img src={illustration} alt="" className="size-[130px]" />
+              </div>
+            ) : (
+              <div className="h-6" aria-hidden="true" />
+            )}
+            <h2 id="action-dialog-title" className="pb-1 text-lg leading-7 font-bold text-slate-900">
+              {title}
+            </h2>
+            <div className="pb-6 text-sm leading-5 text-slate-500">{description}</div>
+            <div className="flex w-full gap-3">{children}</div>
+          </>
         )}
-        <h2 id="action-dialog-title" className="pb-1 text-lg leading-7 font-bold text-slate-900">
-          {title}
-        </h2>
-        <div className="pb-6 text-sm leading-5 text-slate-500">{description}</div>
-        <div className="flex w-full gap-3">{children}</div>
       </div>
     </dialog>
   );

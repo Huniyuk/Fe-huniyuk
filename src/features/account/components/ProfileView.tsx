@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { useAuthStore } from '@/shared/stores/auth.store';
@@ -48,10 +48,6 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
     });
   const passwordChanged = Boolean((location.state as { passwordChanged?: boolean } | null)?.passwordChanged);
 
-  useEffect(() => {
-    document.title = passwordOpen ? 'Ubah Kata Sandi | HuniYuk' : 'Profil Saya | HuniYuk';
-  }, [passwordOpen]);
-
   const initial: ProfileInitial = {
     name: user?.name ?? '',
     email: user?.email ?? '',
@@ -63,7 +59,7 @@ export function ProfileView({ passwordOpen = false }: ProfileViewProps) {
   };
   const home = dashboardPathFor(role);
   const destination = user?.email ? `email ${maskEmail(user.email)}` : 'email akun Anda';
-  const formProps = { initial, onSubmit: profile.save, onCancel: () => navigate(home), saving: profile.saving };
+  const formProps = { initial, onSubmit: profile.save, onCancel: () => setAvatarFile(null), saving: profile.saving };
 
   return (
     <AppShell>

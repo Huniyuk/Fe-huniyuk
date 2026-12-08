@@ -75,7 +75,7 @@ export function ActiveBill({ tagihan }: { tagihan: Tagihan }) {
 
       {!paid && (
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <PaymentMethods value={metode} onChange={setMetode} disabled={checkout.isPending} />
+          <PaymentMethods value={metode} onChange={setMetode} disabled={checkout.isPending} hasInstruction={Boolean(instruction)} />
           <MotionItem index={2}>
             <AutoDebitPanel active={autoDebitOn} saving={autoDebit.isPending} dueDay={dueDay} onToggle={toggleAutoDebit} />
           </MotionItem>

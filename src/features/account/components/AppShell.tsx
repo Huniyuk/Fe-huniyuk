@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { Header } from '@/shared/components/layout/Header';
 import { Footer } from '@/shared/components/layout/Footer';
-import type { HeaderUser } from '@/shared/components/layout/layout.type';
 import { useRoleNav } from '@/shared/hooks/useRoleNav';
 import { useAuthStore } from '@/shared/stores/auth.store';
+import { toHeaderUser } from '@/shared/utils/header-user';
 import { useLogout } from '@/features/auth';
 import { useUnreadNotifications } from '@/features/notifications/hooks/useNotifications';
 
 const FOOTER_LINKS = [
-  { label: 'Kebijakan Hunian', href: '#' },
+  { label: 'Kebijakan Hunian', href: '/faq' },
   { label: 'Pusat Bantuan', href: '/faq' },
   { label: 'Kontak Darurat Kos', href: '/kontak' },
 ];
@@ -19,12 +19,7 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
   const unread = useUnreadNotifications();
   const nav = useRoleNav();
 
-  const profile: HeaderUser = {
-    fullName: user?.name ?? 'Pengguna',
-    firstName: user?.name.split(/\s+/)[0] ?? 'Pengguna',
-    avatarUrl: user?.avatarUrl ?? null,
-    roleBadge: nav.roleBadge,
-  };
+  const profile = toHeaderUser(user, nav.roleBadge);
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">

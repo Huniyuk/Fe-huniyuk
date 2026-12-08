@@ -6,14 +6,12 @@ export interface LoginPayload {
   password: string;
 }
 
-export type RegisterRole = typeof ROLES.USER | typeof ROLES.OWNER;
-
 export interface RegisterPayload {
   name: string;
   email: string;
   password: string;
   password_confirmation: string;
-  role: RegisterRole;
+  role: typeof ROLES.USER;
 }
 
 export interface ResetOtpPayload {

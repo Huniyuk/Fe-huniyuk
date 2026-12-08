@@ -10,6 +10,13 @@ export const REPORT_STATUS: Record<ReportStatus, { label: string; pill: string; 
   ditolak: { label: 'Ditolak', pill: 'bg-surface-high text-body', header: 'bg-surface-low', icon: 'material-symbols:block' },
 };
 
+export function normalizeRoomNumber(raw: string | null | undefined): string | null {
+  const s = (raw ?? '').trim();
+  if (!s || /^[-—]+$/.test(s) || /^(kos|kost)$/i.test(s)) return null;
+  const cleaned = s.replace(/^kamar\s+/i, '').trim();
+  return cleaned || null;
+}
+
 const dateTime = (v: string | null | undefined) => [formatDateLong(v), formatTime(v)].filter(Boolean).join(', ');
 
 function metaLine(l: LaporanApi): { icon: string; text: string } {
@@ -25,11 +32,12 @@ function metaLine(l: LaporanApi): { icon: string; text: string } {
 export function toReportCard(l: LaporanApi): ReportCardData {
   const kategori = kategoriMeta(l.kategori);
   const status = (l.status === 'draft' ? 'menunggu' : l.status) as ReportStatus;
+  const num = normalizeRoomNumber(l.kamar_nomor);
   return {
     id: l.id,
     ticket: l.nomor_tiket ?? l.id.slice(0, 8).toUpperCase(),
-    room: l.kamar_nomor?.trim() || '—',
-    roomLabel: [l.kamar_nomor ? `Kamar ${l.kamar_nomor}` : null, l.kost?.nama_kost].filter(Boolean).join(' • ') || 'Unit kos',
+    room: num ?? '',
+    roomLabel: [num ? `Kamar ${num}` : null, l.kost?.nama_kost].filter(Boolean).join(' • ') || 'Area Umum Kos',
     tenant: l.pelapor?.name ?? 'Penghuni',
     tenantPhone: l.pelapor?.phone_number ?? null,
     status,

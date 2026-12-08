@@ -9,7 +9,7 @@ import type { CurationRowData } from '@/features/admin-dashboard/types/admin-cur
 export function CurationStatusPill({ status, className }: { status: CurationRowData['status']; className?: string }) {
   const s = CURATION_STATUS[status];
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-semibold whitespace-nowrap', s.pill, className)}>
+    <span className={cn('inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-semibold whitespace-nowrap', s.pill, className)}>
       <span className={cn('size-1.5 rounded-full', s.dot)} aria-hidden="true" />
       {s.label}
     </span>

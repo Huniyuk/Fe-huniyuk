@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { notificationsApi } from '@/features/notifications/api/notifications.api';
 import { notificationKeys } from '@/features/notifications/api/notifications.keys';
@@ -14,7 +14,7 @@ export function useUnreadNotifications() {
     queryFn: () => notificationsApi.unreadTotal(role!),
     enabled: Boolean(token && role),
     refetchInterval: 60_000,
-    meta: { silent: true },
+    meta: { silent: true, background: true },
   });
   return query.data ?? 0;
 }
@@ -23,10 +23,12 @@ export function useNotificationList(filters: NotificationFilters) {
   const role = useRole();
   return useInfiniteQuery({
     queryKey: notificationKeys.list(role ?? 'penghuni_kos', filters),
-    queryFn: ({ pageParam }) => notificationsApi.list(role!, filters, pageParam),
+    queryFn: ({ pageParam, signal }) => notificationsApi.list(role!, filters, pageParam, signal),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
     enabled: Boolean(role),
+    placeholderData: keepPreviousData,
+    meta: { background: true },
   });
 }
 

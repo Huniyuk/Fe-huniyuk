@@ -23,30 +23,22 @@ export function AutoDebitPanel({ active, onToggle, saving, dueDay }: AutoDebitPa
         Hindari kelupaan atau denda keterlambatan dengan mendebit otomatis tagihan sewa kamar Anda tiap bulan.
       </p>
 
-      <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-surface-low p-4">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={active}
+        disabled={saving}
+        onClick={() => onToggle(!active)}
+        className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl bg-surface-low p-4 text-left outline-none transition hover:bg-surface-mid focus-visible:ring-3 focus-visible:ring-brand/30 disabled:cursor-wait disabled:opacity-70"
+      >
         <span className="flex flex-col">
           <span className="text-sm font-semibold text-ink">Aktifkan Pembayaran Otomatis</span>
           <span className="text-2xs text-body">{dueDay ? `Ditarik setiap tanggal ${dueDay}` : 'Ditarik setiap tanggal jatuh tempo'}</span>
         </span>
-        <span className="relative inline-flex shrink-0">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={active}
-            disabled={saving}
-            onChange={(e) => onToggle(e.target.checked)}
-            className="peer sr-only"
-          />
-          <span
-            aria-hidden="true"
-            className={cn(
-              'h-6 w-11 rounded-full transition peer-focus-visible:ring-3 peer-focus-visible:ring-brand/30 peer-disabled:opacity-60',
-              active ? 'bg-brand' : 'bg-slate-300',
-            )}
-          />
-          <span aria-hidden="true" className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition', active && 'translate-x-5')} />
+        <span aria-hidden="true" className={cn('relative inline-flex h-6 w-11 shrink-0 rounded-full transition', active ? 'bg-brand' : 'bg-slate-300')}>
+          <span className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition', active && 'translate-x-5')} />
         </span>
-      </label>
+      </button>
 
       <ul className="flex flex-col gap-2 text-xs text-body">
         <li className="flex gap-2">

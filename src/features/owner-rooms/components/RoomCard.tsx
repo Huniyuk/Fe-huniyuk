@@ -4,144 +4,147 @@ import { cn } from '@/shared/utils/cn';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import { roomDetailPath } from '@/shared/config/paths';
 import { SafeImage } from '@/shared/components/ui/SafeImage';
-import type { Room } from '@/features/owner-rooms/types/room.type';
+import { ROOM_STATUS } from '@/features/owner-rooms/components/room-status';
+import type { Room, RoomTenant } from '@/features/owner-rooms/types/room.type';
 
-const STATUS_BADGE = {
-  tersedia: { label: 'Kosong', dot: 'bg-brand', className: 'bg-aqua/90 text-on-aqua' },
-  terisi: { label: 'Terisi', dot: 'bg-on-mint', className: 'bg-mint-bright/95 text-on-mint' },
-  maintenance: { label: 'Perbaikan', dot: 'bg-amber-700', className: 'bg-amber-100/95 text-amber-900' },
-} as const;
+const SHORT_MONTH_YEAR = new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' });
 
-function initials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return name.trim().slice(0, 2).toUpperCase() || 'PN';
 }
 
-function formatLeaseEnd(start: string | null, end: string | null) {
-  if (!end) return 'Belum ditentukan';
-  const endDate = new Date(end);
-  if (Number.isNaN(endDate.getTime())) return end;
-  const label = endDate.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
-  if (!start) return `Hingga ${label}`;
-  const startDate = new Date(start);
-  if (Number.isNaN(startDate.getTime())) return `Hingga ${label}`;
-  const months = Math.max(1, (endDate.getFullYear() - startDate.getFullYear()) * 12 + (endDate.getMonth() - startDate.getMonth()));
-  return `Hingga ${label} (${months} Bln)`;
+function leaseText(tenant: RoomTenant): string {
+  const end = tenant.leaseEnd ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(tenant.leaseEnd) ? `${tenant.leaseEnd}T00:00:00` : tenant.leaseEnd) : null;
+  const formatted = end && !Number.isNaN(end.getTime()) ? `Hingga ${SHORT_MONTH_YEAR.format(end)}` : 'Aktif';
+  return tenant.months ? `${formatted} (${tenant.months} Bln)` : formatted;
 }
 
 export function RoomCard({ room }: { room: Room }) {
-  const s = STATUS_BADGE[room.status];
-  const tenant = room.tenants[0];
-  const title = room.number ? `Kamar ${room.number} - ${room.name}` : room.name;
-  const meta = [
-    room.floor && `Lantai ${room.floor}`,
-    room.kosName,
-    room.size,
-    room.type || room.facilities[0],
-  ]
-    .filter(Boolean)
-    .join(' • ');
+  const s = ROOM_STATUS[room.status];
+  const hasTickets = room.tickets.length > 0;
+  const meta = [room.floor && `Lantai ${room.floor}`, room.kosName, room.size, room.type].filter(Boolean).join(' • ');
+  const unitBadge = room.number ? `Unit #${room.number.replace(/^#/, '')}` : `${room.unitsLeft}/${room.units} Unit`;
 
   return (
-    <article className="flex h-full flex-col gap-3.5 rounded-2xl border border-surface-mid/70 bg-white p-4 shadow-xs transition hover:shadow-md">
-      {/* Foto Kamar + Floating Badges */}
-      <div className="relative h-44 overflow-hidden rounded-xl bg-surface-mid">
+    <article className="flex h-full flex-col overflow-hidden rounded-[20px] bg-white shadow-xs transition hover:shadow-md">
+      <div className="relative h-52 w-full overflow-hidden bg-surface-mid">
         <SafeImage
           src={room.photo}
-          alt={title}
+          alt={room.name}
           className="size-full object-cover"
           fallback={
             <div className="flex size-full items-center justify-center text-muted">
-              <Icon icon="material-symbols:bed-outline" className="size-11" aria-hidden="true" />
+              <Icon icon="material-symbols:bed-outline" className="size-12" aria-hidden="true" />
             </div>
           }
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10"
+        />
 
-        {/* Status Pill Top-Left */}
-        <span className={cn('absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-bold shadow-xs backdrop-blur-xs', s.className)}>
-          <span className={cn('size-1.5 rounded-full', s.dot)} aria-hidden="true" />
+        <span className={cn('absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold shadow-xs', s.className)}>
+          <span aria-hidden="true" className={cn('size-2 rounded-full', s.dot)} />
           {s.label}
         </span>
 
-        {/* Ticket Badge Top-Right */}
-        {room.tickets.length > 0 && (
-          <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-danger-soft/95 px-2.5 py-1 text-2xs font-bold text-danger-ink shadow-xs">
-            <Icon icon="material-symbols:warning-rounded" className="size-3.5" aria-hidden="true" />
+        {hasTickets && (
+          <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1 text-xs font-bold text-danger-ink shadow-xs">
+            <Icon icon="material-symbols:handyman-outline" className="size-3.5" aria-hidden="true" />
             {room.tickets.length} Tiket
           </span>
         )}
 
-        {/* Unit Tag Bottom-Left */}
-        <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/95 px-3 py-1 text-2xs font-bold text-ink shadow-xs">
-          Unit #{room.number ?? room.id.slice(-3)}
+        <span className="absolute bottom-3.5 left-3.5 rounded-lg bg-white/90 px-3 py-1 text-xs font-extrabold tracking-wide text-ink shadow-xs backdrop-blur-md">
+          {unitBadge}
         </span>
       </div>
 
-      {/* Judul & Spesifikasi Singkat */}
-      <div className="flex flex-col gap-1">
-        <h3 className="line-clamp-1 text-base font-extrabold text-ink">{title}</h3>
-        <p className="line-clamp-2 text-xs leading-relaxed text-body">{meta}</p>
-      </div>
-
-      {/* Banner Peringatan Tiket Kerusakan */}
-      {room.tickets[0] && (
-        <div className="flex items-center gap-2 rounded-xl border border-danger-soft bg-danger-soft/60 px-3 py-2 text-xs font-semibold text-danger-ink">
-          <Icon icon="material-symbols:warning-outline-rounded" className="size-4 shrink-0" aria-hidden="true" />
-          <span className="truncate">
-            {room.tickets.length} Tiket: {room.tickets[0].title}
+      <div className="flex flex-1 flex-col gap-3.5 p-5">
+        <div className="flex flex-col gap-1">
+          <span className="inline-flex w-fit items-center gap-1 rounded-md bg-surface-low px-2 py-0.5 text-[11px] font-semibold text-brand">
+            <Icon icon="material-symbols:apartment" className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{room.kosName}</span>
           </span>
+          <h3 className="line-clamp-1 text-lg font-bold text-ink">{room.name}</h3>
+          <p className="line-clamp-2 text-xs leading-relaxed text-muted sm:text-sm">{meta}</p>
         </div>
-      )}
 
-      {/* Kotak Penghuni Aktif / Kosong */}
-      {tenant ? (
-        <div className="flex flex-col gap-2.5 rounded-xl bg-surface-low p-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-aqua/70 text-2xs font-extrabold text-on-aqua">
-                {initials(tenant.name)}
-              </span>
-              <span className="truncate text-xs font-bold text-ink">{tenant.name}</span>
-            </div>
-            <span
-              className={cn(
-                'shrink-0 rounded-full px-2.5 py-0.5 text-2xs font-bold',
-                tenant.paid ? 'bg-mint-bright/70 text-on-mint' : 'bg-danger-soft text-danger-ink',
-              )}
-            >
-              {tenant.paymentLabel}
+        {room.tickets[0] && (
+          <div className="flex items-center gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger-ink">
+            <Icon icon="material-symbols:warning-outline-rounded" className="size-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {room.tickets.length} Tiket: {room.tickets[0].title}
             </span>
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-surface-mid/70 pt-2 text-2xs">
-            <span className="text-muted">Masa Sewa:</span>
-            <span className="font-semibold text-ink">{formatLeaseEnd(tenant.leaseStart, tenant.leaseEnd)}</span>
-          </div>
-        </div>
-      ) : (
-        <div className="flex items-center justify-between rounded-xl bg-surface-low p-3 text-xs">
-          <span className="font-medium text-muted">Status Hunian</span>
-          <span className="font-bold text-brand">
-            {room.unitsLeft > 0 ? `Siap Huni (${room.unitsLeft}/${room.units} Unit)` : 'Belum ada penghuni aktif'}
-          </span>
-        </div>
-      )}
+        )}
 
-      {/* Tarif Kamar + Tombol Full Width */}
-      <div className="mt-auto flex flex-col gap-3 pt-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-2xs font-medium text-muted">Tarif Kamar</span>
-          <p className="text-right">
-            <span className="text-base font-extrabold text-brand">{formatRupiah(room.price)}</span>
-            <span className="text-xs text-muted"> /bln</span>
+        {room.tenant ? (
+          <div className="flex flex-col gap-2 rounded-xl bg-surface-low p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+                    hasTickets ? 'bg-mint-bright text-on-mint-bright' : 'bg-aqua text-[#00201d]',
+                  )}
+                >
+                  {initialsOf(room.tenant.name)}
+                </span>
+                <span className="truncate text-xs font-bold text-ink sm:text-sm">{room.tenant.name}</span>
+              </div>
+              <span
+                className={cn(
+                  'shrink-0 rounded-full px-2.5 py-0.5 text-2xs font-semibold',
+                  room.tenant.paid ? 'bg-mint-bright text-on-mint-bright' : 'bg-danger-soft text-danger-ink',
+                )}
+              >
+                {room.tenant.paymentLabel}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-0.5 text-xs">
+              <span className="font-medium text-muted">Masa Sewa:</span>
+              <span className="truncate font-medium text-body">{leaseText(room.tenant)}</span>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2 rounded-xl bg-surface-low p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-aqua text-brand">
+                  <Icon icon="material-symbols:meeting-room-outline" className="size-4" />
+                </span>
+                <span className="truncate text-xs font-bold text-ink">
+                  {room.unitsLeft} dari {room.units} unit tersedia
+                </span>
+              </div>
+              <span className="shrink-0 rounded-full bg-aqua/70 px-2.5 py-0.5 text-2xs font-semibold text-[#00201d]">
+                {room.unitsLeft > 0 ? 'Siap Huni' : 'Penuh'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-0.5 text-xs">
+              <span className="font-medium text-muted">Kapasitas:</span>
+              <span className="truncate font-medium text-body">
+                Maks. {room.capacity} orang{room.facilities.length > 0 ? ` • ${room.facilities.slice(0, 2).join(', ')}` : ''}
+              </span>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-auto flex items-baseline justify-between gap-3 pt-1">
+          <span className="text-xs font-medium text-muted">Tarif Kamar</span>
+          <p className="flex items-baseline gap-1">
+            <span className="text-xl font-extrabold text-brand">{formatRupiah(room.price)}</span>
+            <span className="text-xs font-medium text-muted">/bln</span>
           </p>
         </div>
+
         <Link
           to={roomDetailPath(room.id)}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-surface-low py-2.5 text-xs font-bold text-brand transition hover:bg-brand hover:text-white"
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-surface-low py-3 text-xs font-bold text-brand transition hover:bg-surface-mid sm:text-sm"
         >
           Lihat Detail Kamar
           <Icon icon="material-symbols:arrow-forward" className="size-4" aria-hidden="true" />

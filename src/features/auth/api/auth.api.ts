@@ -20,8 +20,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isRawUser = (value: unknown): value is RawAuthUser =>
   isRecord(value) && 'email' in value && 'name' in value;
 
-const roleName = (role: RawRole | null | undefined): string | null =>
-  typeof role === 'string' ? role : (role?.name ?? role?.slug ?? null);
+const roleName = (role: RawRole | null | undefined): string | null => {
+  const raw = typeof role === 'string' ? role : (role?.name ?? role?.slug ?? null);
+  return raw ? raw.trim().toLowerCase() : null;
+};
 
 function toSessionUser(raw: RawAuthUser): SessionUser {
   const role = roleName(raw.role ?? raw.roles?.[0]);
@@ -65,6 +67,17 @@ export const authApi = {
 
   async register(payload: RegisterPayload): Promise<AuthResult> {
     const { data } = await http.post<AuthResponse>('/auth/register', payload);
+    return parseAuthResponse(data);
+  },
+
+  async googleRedirectUrl(): Promise<string> {
+    const { data } = await http.get<{ data?: { url?: string } }>('/auth/google/redirect');
+    if (!data.data?.url) throw new Error('Server tidak mengirim URL login Google.');
+    return data.data.url;
+  },
+
+  async googleExchange(code: string): Promise<AuthResult> {
+    const { data } = await http.post<AuthResponse>('/auth/google/exchange', { code });
     return parseAuthResponse(data);
   },
 

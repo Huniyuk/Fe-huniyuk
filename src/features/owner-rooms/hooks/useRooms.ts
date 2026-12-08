@@ -27,13 +27,16 @@ export function useRooms() {
   const [page, setPage] = useState(1);
 
   const rooms = useMemo(() => query.data ?? [], [query.data]);
-  const floors = useMemo(
-    () => [...new Set(rooms.map((r) => r.floor).filter((f): f is string => Boolean(f)))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true })),
-    [rooms],
-  );
+  const floors = useMemo(() => {
+    const list = [...new Set(rooms.map((r) => r.floor).filter((f): f is string => Boolean(f)))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+    if (rooms.some((r) => !r.floor)) list.push('__none__');
+    return list;
+  }, [rooms]);
   const term = search.trim().toLowerCase();
   const inFloor = rooms.filter(
-    (r) => (!floor || r.floor === floor) && (!term || `${r.name} ${r.number ?? ''} ${r.type ?? ''} ${r.kosName}`.toLowerCase().includes(term)),
+    (r) =>
+      (!floor || (floor === '__none__' ? !r.floor : r.floor === floor)) &&
+      (!term || `${r.name} ${r.number ?? ''} ${r.type ?? ''} ${r.kosName} ${r.tenant?.name ?? ''}`.toLowerCase().includes(term)),
   );
   const visible = inFloor.filter((r) => matchStatus(r, status)).sort(SORTERS[sort]);
 
@@ -41,6 +44,7 @@ export function useRooms() {
     semua: inFloor.length,
     tersedia: inFloor.filter((r) => matchStatus(r, 'tersedia')).length,
     terisi: inFloor.filter((r) => matchStatus(r, 'terisi')).length,
+    maintenance: inFloor.filter((r) => matchStatus(r, 'maintenance')).length,
     tiket: inFloor.filter((r) => matchStatus(r, 'tiket')).length,
   };
 
@@ -56,7 +60,7 @@ export function useRooms() {
     total: rooms.length,
     totalUnits: rooms.reduce((sum, r) => sum + r.units, 0),
     floors,
-    floorCount: (f: string) => rooms.filter((r) => r.floor === f).length,
+    floorCount: (f: string) => rooms.filter((r) => (f === '__none__' ? !r.floor : r.floor === f)).length,
     floor,
     setFloor: reset(setFloorState),
     status,
@@ -79,7 +83,13 @@ export function useRoomDetail(id: string) {
 
 export function useOwnerKosOptions(enabled: boolean) {
   const ownerName = useAuthStore((s) => s.user?.name ?? '');
-  return useQuery({ queryKey: roomKeys.kos(ownerName), queryFn: () => roomsApi.ownerKos(ownerName), enabled: enabled && Boolean(ownerName) });
+  return useQuery({
+    queryKey: roomKeys.kos(ownerName),
+    queryFn: () => roomsApi.ownerKos(ownerName),
+    enabled: enabled && Boolean(ownerName),
+    meta: { background: true },
+    retry: false,
+  });
 }
 
 export function useCreateRoom() {

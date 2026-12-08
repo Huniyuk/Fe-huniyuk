@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { PATHS } from '@/shared/config/paths';
@@ -14,10 +14,6 @@ import { useTagihanAktif } from '@/features/tagihan/hooks/useTagihan';
 
 export function TagihanView() {
   const { data: tagihan, isPending, isError, error, refetch, isRefetching } = useTagihanAktif();
-
-  useEffect(() => {
-    document.title = 'Tagihan & Pembayaran | HuniYuk';
-  }, []);
 
   let body: ReactNode;
   if (isPending) {

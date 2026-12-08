@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { SafeImage } from '@/shared/components/ui/SafeImage';
+import { formatRupiah } from '@/shared/utils/format-currency';
 import type { KosDetailViewModel } from '@/features/admin-dashboard/api/curation-detail.mapper';
 
 function Section({ step, title, subtitle, children }: { step: number; title: string; subtitle: string; children: ReactNode }) {
@@ -36,8 +37,9 @@ export function CurationDetailLeft({ item }: { item: KosDetailViewModel }) {
   return (
     <div className="flex flex-col gap-6 lg:col-span-2">
       <Section step={1} title="Data Pemilik Kos" subtitle="Akun pemilik yang mengajukan properti ini.">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-3">
           <InfoBox label="Nama Pemilik" icon="material-symbols:person-outline" value={item.owner} />
+          <InfoBox label="Tarif Sewa Dasar" icon="material-symbols:payments-outline" value={item.price ? `${formatRupiah(item.price)} / bulan` : null} />
           <InfoBox label="Catatan Admin Terakhir" value={item.note} />
         </div>
       </Section>
@@ -85,7 +87,16 @@ export function CurationDetailLeft({ item }: { item: KosDetailViewModel }) {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {item.photos.map((src, i) => (
               <div key={src} className="h-28 overflow-hidden rounded-xl bg-surface-mid">
-                <SafeImage src={src} alt={`Foto ${i + 1} ${item.name}`} className="size-full object-cover" />
+                <SafeImage
+                  src={src}
+                  alt={`Foto ${i + 1} ${item.name}`}
+                  className="size-full object-cover"
+                  fallback={
+                    <div className="flex size-full items-center justify-center text-muted">
+                      <Icon icon="material-symbols:broken-image-outline" className="size-7" aria-hidden="true" />
+                    </div>
+                  }
+                />
               </div>
             ))}
           </div>

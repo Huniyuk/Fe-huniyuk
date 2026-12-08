@@ -47,7 +47,7 @@ export function ProfileHeaderCard({ name, email, avatarUrl, summary, onFileChang
     }
     setPreview(URL.createObjectURL(file));
     onFileChange(file);
-    toast.info('Foto dipilih. Tekan "Edit profil" untuk menyimpan.');
+    toast.info('Foto dipilih. Tekan "Simpan Perubahan" untuk menyimpan.');
   };
 
   const initials = initialsOf(name);
@@ -86,7 +86,7 @@ export function ProfileHeaderCard({ name, email, avatarUrl, summary, onFileChang
         </div>
         {summary.subtitle && <p className="text-sm font-semibold text-body">{summary.subtitle}</p>}
         <p className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted">
-          {[summary.meta[0], email, ...summary.meta.slice(1)].map((m, i) => (
+          {[summary.meta[0], email, ...summary.meta.slice(1)].filter(Boolean).map((m, i) => (
             <span key={m} className="flex items-center gap-2">
               {i > 0 && <span aria-hidden="true">•</span>}
               {m}

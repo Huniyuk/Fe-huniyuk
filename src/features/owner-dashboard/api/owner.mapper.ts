@@ -1,6 +1,8 @@
+import { PATHS } from '@/shared/config/paths';
 import { daysUntil, formatDateLong, formatTime } from '@/shared/utils/date';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import { kategoriMeta, type LaporanApi } from '@/features/laporan-kerusakan';
+import { normalizeRoomNumber } from '@/features/owner-dashboard/api/report.mapper';
 import type { Tagihan } from '@/features/tagihan';
 import type { Incident, OwnerStat } from '@/features/owner-dashboard/types/owner-dashboard.type';
 
@@ -27,12 +29,13 @@ function incidentStatus(l: LaporanApi): Incident['status'] {
 }
 
 export function toIncident(l: LaporanApi): Incident {
-  const room = [l.kamar_nomor ? `Kamar ${l.kamar_nomor}` : null, l.kost?.nama_kost].filter(Boolean).join(' • ');
+  const num = normalizeRoomNumber(l.kamar_nomor);
+  const room = [num ? `Kamar ${num}` : null, l.kost?.nama_kost].filter(Boolean).join(' • ');
   return {
     id: l.id,
     icon: kategoriMeta(l.kategori).icon,
     iconClass: ICON_CLASS[l.status] ?? ICON_CLASS.draft,
-    room: room || 'Unit kos',
+    room: room || 'Area Umum Kos',
     tenant: l.pelapor?.name ?? 'Penghuni',
     title: l.judul,
     time: [formatDateLong(l.created_at), formatTime(l.created_at)].filter(Boolean).join(', ') || '-',
@@ -111,7 +114,7 @@ export function buildOwnerStats(tagihan: Tagihan[], laporan: LaporanApi[]): Owne
       label: 'Laporan Kerusakan',
       value: `${waiting} Laporan Baru`,
       note: 'Menunggu konfirmasi Anda',
-      footer: { type: 'button', label: 'Tinjau Laporan', href: '#laporan' },
+      footer: { type: 'button', label: 'Tinjau Laporan', href: PATHS.ownerReports },
     },
   ];
 }

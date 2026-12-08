@@ -63,7 +63,7 @@ export function FormActions({ onCancel, submitting }: { onCancel: () => void; su
         className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_14px_-6px_rgba(0,104,95,0.5)] transition hover:brightness-130 disabled:opacity-60"
       >
         <Icon icon="material-symbols:save-outline" className="size-4" aria-hidden="true" />
-        {submitting ? 'Menyimpan…' : 'Edit profil'}
+        {submitting ? 'Menyimpan…' : 'Simpan Perubahan'}
       </button>
     </div>
   );

@@ -1,8 +1,9 @@
 import { resolveAssetUrl } from '@/shared/utils/asset-url';
 import { facilityIcon } from '@/shared/utils/facility-icon';
-import type { IconItem, KosChip, KosDetail, KosDetailApi, KosPhoto, RoomSpec } from '@/features/kos-detail/types/kos-detail.type';
+import { mediaPhotos } from '@/shared/utils/media';
+import type { IconItem, KosChip, KosDetail, KosDetailApi, KosPhoto, PriceSimulation, RoomSpec, SimulasiHargaApi } from '@/features/kos-detail/types/kos-detail.type';
 
-const DEFAULT_MAX_OCCUPANTS = 2;
+const DEFAULT_MAX_OCCUPANTS = 1;
 const VERIFIED_STATUSES = new Set(['verified', 'terverifikasi', 'approved', 'disetujui', 'diterima', 'aktif']);
 const FULL_ROOM_PATTERN = /penuh|full|habis|tidak tersedia/i;
 
@@ -40,12 +41,54 @@ function toFacilities(raw: KosDetailApi['fasilitas']): IconItem[] {
     }));
 }
 
+function toPrice(raw: KosDetailApi): Omit<KosDetail['pricing'], 'deposit'> {
+  const h = raw.harga;
+  const obj = h && typeof h === 'object' ? h : null;
+  let base = (obj ? Number(obj.sewa_per_bulan) : Number(h)) || 0;
+  if (base <= 0) {
+    const kamars = (raw as KosDetailApi & { kamars?: { harga_sewa_per_bulan?: number | string | null; harga?: number | string | null }[] }).kamars;
+    const roomPrices = (kamars ?? []).map((r) => Number(r.harga_sewa_per_bulan ?? r.harga) || 0).filter((p) => p > 0);
+    if (roomPrices.length) base = Math.min(...roomPrices);
+  }
+  const rawDiscounted = obj ? Number(obj.sewa_per_bulan_setelah_diskon) : Number(raw.harga_setelah_diskon);
+  const monthly = Number.isFinite(rawDiscounted) && rawDiscounted > 0 ? rawDiscounted : base;
+  const capacity = Number(obj?.kapasitas_per_kamar ?? raw.kapasitas_per_kamar ?? 0) || DEFAULT_MAX_OCCUPANTS;
+  const promo = monthly > 0 && base > monthly;
+  return {
+    monthly,
+    maxOccupants: Math.min(Math.max(capacity, 1), 10),
+    original: promo ? base : undefined,
+    promoLabel: promo && obj?.diskon_persen ? `Diskon ${obj.diskon_persen}%` : promo ? 'Promo' : undefined,
+  };
+}
+
+function toAllPhotos(raw: KosDetailApi, name: string): KosPhoto[] {
+  const fromMedia = mediaPhotos(raw.media).map((src, i) => ({ src, alt: `Foto ${i + 1} ${name}` }));
+  const legacy = toPhotos(raw.foto_kost, name).filter((p) => !fromMedia.some((m) => m.src === p.src));
+  return [...fromMedia, ...legacy];
+}
+
+export function toPriceSimulation(raw: SimulasiHargaApi | null | undefined, months: number, people: number): PriceSimulation | null {
+  const total = Number(raw?.total_tagihan);
+  if (!raw || raw.total_tagihan == null || !Number.isFinite(total)) return null;
+  const r = raw.rincian ?? {};
+  return {
+    months: Number(raw.durasi_bulan) || months,
+    people: Number(raw.jumlah_orang) || people,
+    rent: Number(r.subtotal_sewa) || 0,
+    utilities: Number(r.subtotal_listrik_air) || 0,
+    cleaning: Number(r.subtotal_kebersihan) || 0,
+    discount: Number(r.total_diskon) || 0,
+    total,
+  };
+}
+
 export function toKosDetail(raw: KosDetailApi): KosDetail {
   const name = clean(raw.nama_kost) ?? 'Kos Tanpa Nama';
   const address = clean(raw.alamat) ?? 'Alamat belum diisi';
   const category = clean(raw.kategori?.nama_kategori);
   const roomStatus = clean(raw.status_kamar);
-  const monthly = Number(raw.harga) || 0;
+  const price = toPrice(raw);
 
   const chips: KosChip[] = [];
   if (category) chips.push({ icon: 'material-symbols:groups-outline', label: capitalize(category), tone: 'brand' });
@@ -70,13 +113,13 @@ export function toKosDetail(raw: KosDetailApi): KosDetail {
     name,
     address,
     description: clean(raw.deskripsi),
-    photos: toPhotos(raw.foto_kost, name),
+    photos: toAllPhotos(raw, name),
     chips,
     verified: VERIFIED_STATUSES.has(clean(raw.status_verifikasi)?.toLowerCase() ?? ''),
     specs,
     facilities: toFacilities(raw.fasilitas),
     rules: [],
     location: { mapQuery: clean(raw.alamat) ?? name },
-    pricing: { monthly, deposit: 0, maxOccupants: DEFAULT_MAX_OCCUPANTS },
+    pricing: { ...price, deposit: 0 },
   };
 }

@@ -2,7 +2,7 @@ import type { MediaApi } from '@/shared/types/media.type';
 
 export type RoomStatus = 'tersedia' | 'terisi' | 'maintenance';
 
-export type RoomStatusFilter = 'semua' | 'tersedia' | 'terisi' | 'tiket';
+export type RoomStatusFilter = 'semua' | 'tersedia' | 'terisi' | 'maintenance' | 'tiket';
 
 export type RoomSort = 'nomor-asc' | 'nomor-desc' | 'harga-asc' | 'harga-desc';
 
@@ -23,6 +23,7 @@ export interface RoomTenant {
   name: string;
   leaseStart: string | null;
   leaseEnd: string | null;
+  months: number | null;
   paid: boolean;
   paymentLabel: string;
 }
@@ -44,13 +45,14 @@ export interface Room {
   facilities: string[];
   photo: string | null;
   tickets: RoomTicket[];
-  tenants: RoomTenant[];
+  tenant: RoomTenant | null;
 }
 
 export interface RoomDetail extends Room {
   address: string | null;
   description: string | null;
   photos: string[];
+  tenants: RoomTenant[];
 }
 
 export interface KamarApi {

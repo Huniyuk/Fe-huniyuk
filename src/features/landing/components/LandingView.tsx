@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { LandingHeader } from '@/features/landing/components/LandingHeader';
 import { HeroSection } from '@/features/landing/components/HeroSection';
 import { CategorySection } from '@/features/landing/components/CategorySection';
@@ -12,10 +11,6 @@ import { LandingFooter } from '@/features/landing/components/LandingFooter';
 import { navLinks } from '@/features/landing/data/landing.data';
 
 export function LandingView() {
-  useEffect(() => {
-    document.title = 'HuniYuk — Temukan Kos Nyaman, Strategis & Terpercaya';
-  }, []);
-
   return (
     <div className="min-h-screen bg-surface">
       <LandingHeader links={navLinks} />

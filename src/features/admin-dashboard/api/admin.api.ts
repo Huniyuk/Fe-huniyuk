@@ -4,10 +4,13 @@ import type {
   AdminDashboardSummaryApi,
   AdminKosApi,
   AdminKosDetailApi,
-  AdminTransactionApi,
   AdminUserApi,
   AdminUserStatsApi,
 } from '@/features/admin-dashboard/types/admin-api.type';
+import type { AdminTransaction, AdminTransactionApi, AdminTxSummaryApi, TxSummary } from '@/features/admin-dashboard/types/admin-transactions.type';
+import type { AdminSummary } from '@/features/admin-dashboard/types/admin-dashboard.type';
+import { toAdminTransaction, toTxSummary } from '@/features/admin-dashboard/api/transaction.mapper';
+import { toAdminSummary } from '@/features/admin-dashboard/api/summary.mapper';
 
 export type VerifikasiStatus = 'terverifikasi' | 'perlu_revisi' | 'ditolak';
 
@@ -55,9 +58,9 @@ export const adminApi = {
     return { total: s.total_pengguna ?? s.total_akun ?? penghuni + owner + admin, penghuni, owner, admin };
   },
 
-  async dashboardSummary(): Promise<AdminDashboardSummaryApi> {
+  async dashboardSummary(): Promise<AdminSummary> {
     const { data } = await http.get<ApiResponse<AdminDashboardSummaryApi | null>>('/admin/dashboard/summary');
-    return data.data ?? {};
+    return toAdminSummary(data.data);
   },
 
   async searchUsers(search: string, perPage = 5): Promise<AdminUserApi[]> {
@@ -65,13 +68,13 @@ export const adminApi = {
     return Array.isArray(data.data) ? data.data : [];
   },
 
-  async transactions(): Promise<AdminTransactionApi[] | null> {
-    try {
-      const { data } = await http.get<ApiResponse<AdminTransactionApi[] | null> | Paginated<AdminTransactionApi>>('/admin/transactions');
-      const list = Array.isArray(data?.data) ? data.data : null;
-      return list && list.length > 0 ? list : null;
-    } catch {
-      return null;
-    }
+  async transactions(): Promise<AdminTransaction[]> {
+    const { data } = await http.get<Paginated<AdminTransactionApi>>('/admin/transactions', { params: { per_page: 100 } });
+    return (Array.isArray(data.data) ? data.data : []).map(toAdminTransaction);
+  },
+
+  async transactionSummary(): Promise<TxSummary> {
+    const { data } = await http.get<ApiResponse<AdminTxSummaryApi | null>>('/admin/transactions/summary');
+    return toTxSummary(data.data);
   },
 };

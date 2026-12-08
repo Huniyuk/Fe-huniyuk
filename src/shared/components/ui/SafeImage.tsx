@@ -30,10 +30,11 @@ function resolveImageUrl(url: string): string {
 
 export function SafeImage({ src, fallback = null, alt = '', ...props }: SafeImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const cleaned = src?.trim() ?? '';
 
-  if (!src || failedSrc === src) return <>{fallback}</>;
+  if (!cleaned || failedSrc === cleaned) return <>{fallback}</>;
 
-  const finalSrc = resolveImageUrl(src);
+  const finalSrc = resolveImageUrl(cleaned);
 
   return (
     <img
@@ -41,7 +42,7 @@ export function SafeImage({ src, fallback = null, alt = '', ...props }: SafeImag
       alt={alt}
       onError={() => {
         console.warn('[SafeImage] Gagal memuat gambar:', finalSrc);
-        setFailedSrc(src);
+        setFailedSrc(cleaned);
       }}
       {...props}
     />

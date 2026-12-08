@@ -15,6 +15,8 @@
 ## 3. Daftar Endpoint API
 | Method | Endpoint | Deskripsi | Keterangan Payload / Response |
 | :--- | :--- | :--- | :--- |
+| `GET` | `/api/view-kost-details/{id}?durasi_bulan=&jumlah_orang=` | Simulasi harga booking | `simulasi_harga.rincian` (`subtotal_sewa`, `subtotal_listrik_air`, `subtotal_kebersihan`, `total_diskon`) dan `total_tagihan`. Dipakai `usePriceSimulation` untuk Rincian Pembayaran |
+| `POST` | `/api/tenant/rent/{id}` | Ajukan sewa (role penyewa) | Body: `{ tanggal_masuk: "dd/mm/yyyy", durasi_bulan, jumlah_penghuni, nama_penghuni[] }`. Kamar dipilih pemilik saat menyetujui, bukan oleh penyewa |
 | `GET` | `/api/view-kost-details/{id}` | Detail satu kos (publik) | Response: `{ success, message, data: DetailKost }`. ID tidak ditemukan dibalas `400` ("gagal melihat data kost"), dan FE menampilkan "Kos tidak ditemukan" |
 
 Bentuk `DetailKost` (Laravel `DetailkostResource`):
@@ -55,3 +57,9 @@ Bila kos belum punya fasilitas, backend mengirim `"nama_fasilitas": "Belum ada f
 - **Catatan:**
   - Kartu katalog di landing sudah memakai UUID dari API, sehingga tautan **Lihat Detail** langsung cocok (lihat [landing.md](landing.md)).
   - Pengajuan sewa belum terhubung ke endpoint backend (belum tersedia).
+
+## Catatan Harga & Booking (7 Des 2026)
+- `harga` di detail kos berbentuk objek (`sewa_per_bulan`, `sewa_per_bulan_setelah_diskon`, `kapasitas_per_kamar`). Mapper membaca objek maupun angka (`toPrice`), dan foto diambil dari `media[]`.
+- Diskon durasi buatan FE (-5%/-10%/-15%) dihapus. Total tagihan awal berasal dari simulasi BE.
+- Tamu yang menekan Ajukan Sewa diarahkan ke `/masuk` (dengan `from` ke halaman kos). Akun selain penyewa ditolak dengan toast.
+- Kolom WhatsApp dihapus dari form karena BE tidak menerima field tersebut.

@@ -21,7 +21,7 @@ interface ListResponse {
 export const notificationsApi = {
   base: (role: Role) => BASE[role],
 
-  async list(role: Role, filters: NotificationFilters, page: number): Promise<NotificationPage> {
+  async list(role: Role, filters: NotificationFilters, page: number, signal?: AbortSignal): Promise<NotificationPage> {
     const params = {
       kategori: filters.kategori === 'semua' ? undefined : filters.kategori,
       status: filters.status === 'semua' ? undefined : filters.status,
@@ -30,7 +30,7 @@ export const notificationsApi = {
       page,
       per_page: PER_PAGE,
     };
-    const { data } = await http.get<ListResponse>(BASE[role], { params });
+    const { data } = await http.get<ListResponse>(BASE[role], { params, signal });
     return {
       items: (Array.isArray(data.data) ? data.data : []).map((n) => toNotification(n, role)),
       unreadTotal: data.unread_total ?? 0,

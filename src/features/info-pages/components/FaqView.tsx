@@ -16,7 +16,7 @@ export function FaqView() {
     const words = normalize(deferred).split(/\s+/).filter(Boolean);
     if (words.length === 0) return faqEntries;
     return faqEntries.filter((f) => {
-      const hay = normalize(`${f.category} ${f.question} ${f.answer}`);
+      const hay = normalize(`${f.category} ${f.question} ${f.answer} ${(f.keywords ?? []).join(' ')}`);
       return words.every((w) => hay.includes(w));
     });
   }, [deferred]);

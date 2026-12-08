@@ -1,9 +1,7 @@
 import { z } from 'zod';
-import { ROLES } from '@/shared/types/role.type';
 
 export const registerSchema = z
   .object({
-    role: z.enum([ROLES.USER, ROLES.OWNER]),
     name: z.string().trim().min(1, 'Nama pengguna wajib diisi'),
     email: z.string().trim().min(1, 'Alamat email wajib diisi').email('Format email tidak valid'),
     password: z.string().min(1, 'Kata sandi wajib diisi').min(8, 'Kata sandi minimal 8 karakter'),

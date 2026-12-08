@@ -105,4 +105,11 @@
   body {
     @apply bg-surface font-sans text-ink antialiased;
   }
+
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+  }
 }

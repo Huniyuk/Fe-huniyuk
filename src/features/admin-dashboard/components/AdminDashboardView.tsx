@@ -25,7 +25,18 @@ export function AdminDashboardView() {
   const kos = useAdminKos();
   const users = useUserCounts();
   const summary = useAdminSummary();
-  const metrics = buildMetrics(kos.data?.partners ?? null, users.data ?? null, summary.data ?? null);
+  const metrics = buildMetrics(kos.data?.partners ?? null, users.data ?? null, summary.data ?? null, Boolean(summary.error));
+  const fallbackKos = kos.data?.raw
+    ? {
+        total: kos.data.raw.length,
+        pending: kos.data.partners.filter((p) => p.status === 'menunggu').length,
+        verified: kos.data.partners.filter((p) => p.status === 'terverifikasi').length,
+        rejected: kos.data.raw.filter((r) => (r.status_verifikasi ?? '').toLowerCase() === 'ditolak').length,
+        revision: kos.data.raw.filter((r) => (r.status_verifikasi ?? '').toLowerCase() === 'perlu_revisi').length,
+        rooms: null,
+        roomsAvailable: null,
+      }
+    : null;
   const profile = toHeaderUser(user);
 
   return (
@@ -54,7 +65,7 @@ export function AdminDashboardView() {
                 <AccountPanel />
               </MotionItem>
               <MotionItem index={2}>
-                <VerificationPanel summary={summary.data ?? null} loading={summary.isPending} />
+                <VerificationPanel summary={summary.data ?? null} loading={summary.isPending} error={summary.error} fallbackKos={fallbackKos} />
               </MotionItem>
             </div>
           </div>

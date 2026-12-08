@@ -8,7 +8,9 @@ const OPEN_TICKET = new Set(['menunggu', 'dalam_proses']);
 
 const clean = (v: string | null | undefined) => (v?.trim() ? v.trim() : null);
 
-const sameRoom = (a: string | null, b: string | null) => Boolean(a && b && a.trim().toLowerCase() === b.trim().toLowerCase());
+const normRoom = (v: string) => v.trim().toLowerCase().replace(/^(kamar|unit|no\.?|#)\s*/i, '');
+
+const sameRoom = (a: string | null, b: string | null) => Boolean(a && b && normRoom(a) === normRoom(b));
 
 function toStatus(raw: string | null, unitsLeft: number): RoomStatus {
   const s = (raw ?? '').toLowerCase();
@@ -38,21 +40,23 @@ export function ticketsFor(k: KamarApi, reports: LaporanApi[]): RoomTicket[] {
     .map(toTicket);
 }
 
-export function tenantsFor(k: KamarApi, reservations: ReservationApi[]): RoomTenant[] {
+function toTenants(k: KamarApi, reservations: ReservationApi[]): RoomTenant[] {
   return reservations
     .filter((r) => r.kamar_id === k.id && (r.status ?? '').toLowerCase() === 'disetujui')
     .map((r) => ({
       name: clean(r.nama_penyewa) ?? 'Penyewa',
       leaseStart: r.tanggal_masuk ?? null,
       leaseEnd: r.tanggal_keluar ?? null,
+      months: r.durasi_bulan ?? null,
       paid: Boolean(r.sudah_lunas),
-      paymentLabel: r.label_pembayaran ?? 'Lunas Bulan Ini',
+      paymentLabel: r.label_pembayaran ?? 'Belum Ditagih',
     }));
 }
 
 export function toRoom(k: KamarApi, reports: LaporanApi[] = [], reservations: ReservationApi[] = []): Room {
   const units = k.jumlah_unit ?? 1;
   const unitsLeft = k.sisa_unit ?? 0;
+  const tenants = toTenants(k, reservations);
   return {
     id: k.id,
     kosId: k.kost_id,
@@ -70,7 +74,7 @@ export function toRoom(k: KamarApi, reports: LaporanApi[] = [], reservations: Re
     facilities: (k.fasilitas ?? []).map((f) => f.nama_fasilitas).filter(Boolean),
     photo: resolveAssetUrl(k.foto_utama ?? null) ?? mediaPhotos(k.media)[0] ?? null,
     tickets: ticketsFor(k, reports),
-    tenants: tenantsFor(k, reservations),
+    tenant: tenants[0] ?? null,
   };
 }
 
@@ -81,5 +85,6 @@ export function toRoomDetail(k: KamarApi, reports: LaporanApi[], reservations: R
     address: clean(k.kost?.alamat),
     description: clean(k.deskripsi_kamar),
     photos: mediaPhotos(k.media, k.foto_utama),
+    tenants: toTenants(k, reservations),
   };
 }

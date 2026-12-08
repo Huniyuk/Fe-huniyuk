@@ -1,15 +1,11 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { AppShell } from '@/features/account';
 import { LandingHeader, landingNavLinks } from '@/features/landing';
 import { SiteFooter } from '@/features/info-pages/components/SiteFooter';
 
-export function InfoLayout({ title, children }: { title: string; children: ReactNode }) {
+export function InfoLayout({ children }: { title?: string; children: ReactNode }) {
   const loggedIn = useAuthStore((s) => Boolean(s.token && s.user));
-
-  useEffect(() => {
-    document.title = `${title} — HuniYuk`;
-  }, [title]);
 
   if (loggedIn) return <AppShell footer={<SiteFooter />}>{children}</AppShell>;
 
