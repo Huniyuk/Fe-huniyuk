@@ -1,13 +1,16 @@
 import { resolveAssetUrl } from '@/shared/utils/asset-url';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import type { UserCounts } from '@/features/admin-dashboard/api/admin.api';
-import type { AdminDashboardSummaryApi, AdminKosApi } from '@/features/admin-dashboard/types/admin-api.type';
-import type { AdminMetric, PartnerApplication, PartnerStatus, UserBreakdown } from '@/features/admin-dashboard/types/admin-dashboard.type';
+import type { AdminKosApi } from '@/features/admin-dashboard/types/admin-api.type';
+import type { AdminMetric, AdminSummary, PartnerApplication, PartnerStatus, UserBreakdown } from '@/features/admin-dashboard/types/admin-dashboard.type';
 
 const STATUS: Record<string, PartnerStatus> = { terverifikasi: 'terverifikasi', perlu_revisi: 'revisi', ditolak: 'revisi' };
 
 const areaOf = (alamat: string | null) => {
-  const parts = (alamat ?? '').split(',').map((p) => p.trim()).filter(Boolean);
+  const parts = (alamat ?? '')
+    .split(',')
+    .map((p) => p.replace(/\s+\d{5}$/, '').trim())
+    .filter((p) => Boolean(p) && !/^\d{5}$/.test(p));
   return parts.length >= 2 ? parts.slice(-2).join(', ') : (parts[0] ?? 'Alamat belum diisi');
 };
 
@@ -42,21 +45,29 @@ export function partnerCounts(list: PartnerApplication[]): Record<'semua' | Part
 
 const n = new Intl.NumberFormat('id-ID');
 
-function transactionMetric(summary: AdminDashboardSummaryApi | null): AdminMetric {
-  const v = summary?.volume_transaksi;
+function transactionMetric(summary: AdminSummary | null, summaryError = false): AdminMetric {
+  const t = summary?.tx;
   return {
     id: 'transaksi',
-    title: 'Volume Transaksi',
-    value: v ? (v.total_volume_formatted ?? formatRupiah(v.total_volume ?? 0)) : '…',
+    title: 'Transaksi Lunas',
+    value: t ? formatRupiah(t.paidAmount) : summaryError ? '-' : '…',
     icon: 'material-symbols:payments-outline',
     iconClass: 'bg-surface-high text-brand',
     glowClass: 'bg-surface-high',
-    pill: { label: v?.bulan_label ?? 'Bulan Berjalan', tone: 'highlight', dot: true },
-    description: v ? `${n.format(v.total_transaksi_aman ?? 0)} transaksi lunas • Fee platform ${formatRupiah(v.fee_platform ?? 0)}` : 'Memuat data transaksi…',
+    pill: {
+      label: t ? `${n.format(t.pendingCount)} menunggu bayar` : summaryError ? 'Gagal Memuat' : 'Memuat',
+      tone: summaryError ? 'danger' : 'highlight',
+      dot: !summaryError,
+    },
+    description: t
+      ? `${n.format(t.paidCount)} transaksi lunas • rata-rata ${formatRupiah(t.avgAmount)}`
+      : summaryError
+        ? 'Gagal memuat ringkasan transaksi'
+        : 'Memuat data transaksi…',
   };
 }
 
-export function buildMetrics(partners: PartnerApplication[] | null, users: UserCounts | null, summary: AdminDashboardSummaryApi | null): AdminMetric[] {
+export function buildMetrics(partners: PartnerApplication[] | null, users: UserCounts | null, summary: AdminSummary | null, summaryError = false): AdminMetric[] {
   const counts = partners ? partnerCounts(partners) : null;
   const dash = '…';
   return [
@@ -90,15 +101,15 @@ export function buildMetrics(partners: PartnerApplication[] | null, users: UserC
       pill: { label: counts ? `Dari ${counts.semua} kos terdaftar` : 'Katalog', tone: 'info', icon: 'material-symbols:apartment' },
       description: 'Tampil di katalog publik HuniYuk',
     },
-    transactionMetric(summary),
+    transactionMetric(summary, summaryError),
   ];
 }
 
 export function buildUserBreakdown(users: UserCounts | null): UserBreakdown[] {
   const v = (x: number | undefined) => (users ? n.format(x ?? 0) : '…');
   return [
-    { label: 'Penghuni Kos', value: v(users?.penghuni), note: 'Role penghuni_kos', tone: 'green' },
-    { label: 'Pemilik Kos Terdaftar', value: v(users?.owner), note: 'Role owner_kos', tone: 'brand' },
-    { label: 'Admin Platform', value: v(users?.admin), note: 'Role admin', tone: 'danger' },
+    { label: 'Penghuni Kos', value: v(users?.penghuni), note: 'Akun penyewa', tone: 'green' },
+    { label: 'Pemilik Kos Terdaftar', value: v(users?.owner), note: 'Mitra pemilik kos', tone: 'brand' },
+    { label: 'Admin Platform', value: v(users?.admin), note: 'Pengelola platform', tone: 'danger' },
   ];
 }

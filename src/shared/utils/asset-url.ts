@@ -8,9 +8,13 @@ export function resolveAssetUrl(path: string | null | undefined): string | null 
   const apiOrigin = new URL(env.apiBaseUrl).origin;
   const assetOrigin = env.assetOrigin ?? apiOrigin;
   if (/^https?:\/\//.test(path)) {
-    const url = new URL(path);
-    const fromLocal = LOCAL_HOSTS.has(url.hostname) && !LOCAL_HOSTS.has(new URL(apiOrigin).hostname);
-    return fromLocal || url.origin === apiOrigin ? `${assetOrigin}${url.pathname}${url.search}` : path;
+    try {
+      const url = new URL(path);
+      const fromLocal = LOCAL_HOSTS.has(url.hostname) && !LOCAL_HOSTS.has(new URL(apiOrigin).hostname);
+      return fromLocal || url.origin === apiOrigin ? `${assetOrigin}${url.pathname}${url.search}` : path;
+    } catch {
+      return null;
+    }
   }
   const clean = path.replace(/^\/+/, '');
   return `${assetOrigin}/${clean.startsWith('storage/') ? clean : `storage/${clean}`}`;

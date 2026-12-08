@@ -2,12 +2,14 @@ import { Icon } from '@iconify/react';
 import { formatRupiah } from '@/shared/utils/format-currency';
 import { getErrorMessage } from '@/shared/utils/error-handler';
 import { AdminPanel, PanelHeader } from '@/features/admin-dashboard/components/AdminPanel';
-import type { AdminDashboardSummaryApi } from '@/features/admin-dashboard/types/admin-api.type';
+import { PATHS } from '@/shared/config/paths';
+import { Link } from 'react-router-dom';
+import type { AdminSummary } from '@/features/admin-dashboard/types/admin-dashboard.type';
 
 const n = new Intl.NumberFormat('id-ID');
 
 interface TransactionPanelProps {
-  summary: AdminDashboardSummaryApi | null;
+  summary: AdminSummary | null;
   loading: boolean;
   error: unknown;
 }
@@ -23,8 +25,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
 }
 
 export function TransactionPanel({ summary, loading, error }: TransactionPanelProps) {
-  const v = summary?.volume_transaksi;
-  const fee = v?.fee_platform_persen ?? 0;
+  const t = summary?.tx;
 
   return (
     <AdminPanel id="transaksi">
@@ -32,14 +33,11 @@ export function TransactionPanel({ summary, loading, error }: TransactionPanelPr
         id="transaksi-title"
         icon="material-symbols:payments-outline"
         title="Ringkasan Transaksi Sewa"
-        subtitle="Pembayaran tagihan sewa penghuni yang sudah lunas melalui HuniYuk."
+        subtitle="Pembayaran tagihan sewa penghuni melalui HuniYuk."
         action={
-          v?.bulan_label && (
-            <span className="flex items-center gap-1 rounded-full bg-mint px-3 py-1.5 text-2xs font-semibold tracking-label text-on-mint">
-              <Icon icon="material-symbols:calendar-month-outline" className="size-3.5" aria-hidden="true" />
-              {v.bulan_label}
-            </span>
-          )
+          <Link to={PATHS.adminTransactions} className="text-2xs font-semibold text-brand hover:underline">
+            Lihat semua transaksi
+          </Link>
         }
       />
 
@@ -58,18 +56,14 @@ export function TransactionPanel({ summary, loading, error }: TransactionPanelPr
               <Icon icon="material-symbols:account-balance-outline" className="size-6" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-2xs font-medium tracking-label text-body">Volume Transaksi Bulan Ini</p>
-              <p className="text-lg leading-6 font-extrabold text-ink">{v?.total_volume_formatted ?? formatRupiah(v?.total_volume ?? 0)}</p>
+              <p className="text-2xs font-medium tracking-label text-body">Total Nominal Lunas</p>
+              <p className="text-lg leading-6 font-extrabold text-ink">{formatRupiah(t?.paidAmount ?? 0)}</p>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Stat label="Transaksi Lunas" value={`${n.format(v?.total_transaksi_aman ?? 0)} Transaksi`} note="Bulan berjalan" />
-            <Stat label={`Fee Platform (${fee}%)`} value={formatRupiah(v?.fee_platform ?? 0)} note="Dari volume bulan berjalan" />
-            <Stat
-              label="Total Sepanjang Waktu"
-              value={formatRupiah(v?.total_volume_keseluruhan ?? 0)}
-              note={`${n.format(v?.total_transaksi_keseluruhan ?? 0)} transaksi`}
-            />
+            <Stat label="Transaksi Lunas" value={`${n.format(t?.paidCount ?? 0)} Transaksi`} note="Sudah dibayar penghuni" />
+            <Stat label="Rata-rata Transaksi" value={formatRupiah(t?.avgAmount ?? 0)} note="Per transaksi lunas" />
+            <Stat label="Menunggu Pembayaran" value={`${n.format(t?.pendingCount ?? 0)} Tagihan`} note="Instruksi bayar sudah dibuat" />
           </div>
         </>
       )}

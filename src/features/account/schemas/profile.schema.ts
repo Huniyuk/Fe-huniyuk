@@ -15,7 +15,7 @@ const bank = {
   accountNumber: optional(z.string().trim().regex(/^[0-9]{6,20}$/, 'Nomor rekening 6–20 digit angka.')),
 };
 
-export const tenantProfileSchema = z.object({ ...base, ...bank });
+export const tenantProfileSchema = z.object({ ...base });
 export type TenantProfileValues = z.infer<typeof tenantProfileSchema>;
 
 export const ownerProfileSchema = z.object({

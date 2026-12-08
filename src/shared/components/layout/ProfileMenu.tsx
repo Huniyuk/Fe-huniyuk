@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/shared/utils/cn';
 import { PATHS } from '@/shared/config/paths';
 import { SafeImage } from '@/shared/components/ui/SafeImage';
@@ -36,16 +36,18 @@ interface ProfileMenuProps {
 }
 
 export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
-  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return undefined;
     const onPointerDown = (e: PointerEvent) => {
-      if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) setOpen(false);
+      if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) setOpenPath(null);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') setOpenPath(null);
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -59,7 +61,7 @@ export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
     <div ref={ref} className="relative">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpenPath((v) => (v === pathname ? null : pathname))}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Menu akun ${user.firstName}`}
@@ -91,7 +93,6 @@ export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
               key={m.to}
               role="menuitem"
               to={m.to}
-              onClick={() => setOpen(false)}
               className="flex items-center gap-2 px-4 py-2.5 text-sm text-body hover:bg-surface-low"
             >
               <Icon icon={m.icon} className="size-5" aria-hidden="true" />
@@ -102,7 +103,7 @@ export function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
             type="button"
             role="menuitem"
             onClick={() => {
-              setOpen(false);
+              setOpenPath(null);
               onLogout?.();
             }}
             className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-danger hover:bg-danger-soft/50"

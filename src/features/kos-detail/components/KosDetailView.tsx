@@ -17,7 +17,6 @@ import { BookingCard } from '@/features/kos-detail/components/booking/BookingCar
 import { MobileBookingBar } from '@/features/kos-detail/components/booking/MobileBookingBar';
 import { useKosDetail } from '@/features/kos-detail/hooks/useKosDetail';
 import type { KosDetail } from '@/features/kos-detail/types/kos-detail.type';
-import { MotionGroup } from '@/shared/components/motion/MotionGroup';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const footer = (
@@ -103,8 +102,8 @@ function DetailContent({ kos }: { kos: KosDetail }) {
         </MotionItem>
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_345px] lg:gap-10">
-          <MotionGroup className="flex flex-col gap-6 lg:gap-7">
-            <MotionItem index={0}>
+          <div className="flex flex-col gap-6 lg:gap-7">
+            <MotionItem index={0} immediate>
               <KosSummaryCard chips={kos.chips} name={kos.name} address={kos.address} verified={kos.verified} mapUrl={mapUrl} />
             </MotionItem>
             {kos.owner && (
@@ -133,9 +132,9 @@ function DetailContent({ kos }: { kos: KosDetail }) {
             <MotionItem index={4}>
               <LocationSection name={kos.name} address={kos.address} location={kos.location} mapUrl={mapUrl} />
             </MotionItem>
-          </MotionGroup>
-          <MotionItem index={1} className="lg:self-stretch">
-            <BookingCard pricing={kos.pricing} owner={kos.owner} kosName={kos.name} />
+          </div>
+          <MotionItem index={1} immediate className="lg:self-stretch">
+            <BookingCard kosId={kos.id} pricing={kos.pricing} owner={kos.owner} kosName={kos.name} />
           </MotionItem>
         </div>
       </div>
@@ -149,7 +148,7 @@ export function KosDetailView() {
   const { data: kos, isPending, isError, error, refetch, isRefetching } = useKosDetail(kosId);
 
   useEffect(() => {
-    document.title = kos ? `${kos.name} | HuniYuk` : 'Detail Kos | HuniYuk';
+    if (kos) document.title = `${kos.name} | HuniYuk`;
   }, [kos]);
 
   let body: ReactNode;

@@ -20,7 +20,7 @@ export function BillCard({ bill, className }: { bill: Bill | null; className?: s
       </Card>
     );
   }
-  const total = bill.items.reduce((sum, item) => sum + item.amount, 0);
+  const total = bill.total ?? bill.items.reduce((sum, item) => sum + item.amount, 0);
 
   return (
     <Card id="tagihan" aria-labelledby="tagihan-title" className={cn('flex scroll-mt-24 flex-col gap-6 p-5 sm:p-6', className)}>

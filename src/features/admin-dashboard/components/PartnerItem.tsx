@@ -1,6 +1,7 @@
 import { Icon } from '@iconify/react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/shared/components/ui/Badge';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
 import { kosDetailPath } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
 import type { PartnerApplication, PartnerStatus } from '@/features/admin-dashboard/types/admin-dashboard.type';
@@ -27,13 +28,17 @@ export function PartnerItem({ p, index, busy, onReject, onApprove }: PartnerItem
   return (
     <MotionItem as="li" index={index} className="flex flex-col gap-4 rounded-xl bg-surface-low p-4 md:flex-row md:items-center">
       <div className="flex min-w-0 flex-1 gap-4">
-        {p.photo ? (
-          <img src={p.photo} alt={p.name} className="size-20 shrink-0 rounded-lg object-cover" loading="lazy" />
-        ) : (
-          <span className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-surface-mid text-body">
-            <Icon icon="material-symbols:imagesmode-outline" className="size-7" aria-hidden="true" />
-          </span>
-        )}
+        <SafeImage
+          src={p.photo}
+          alt={p.name}
+          className="size-20 shrink-0 rounded-lg object-cover"
+          loading="lazy"
+          fallback={
+            <span className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-surface-mid text-body">
+              <Icon icon="material-symbols:imagesmode-outline" className="size-7" aria-hidden="true" />
+            </span>
+          }
+        />
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="min-w-0 text-lg leading-6 font-bold break-words text-ink">{p.name}</h3>
@@ -49,7 +54,9 @@ export function PartnerItem({ p, index, busy, onReject, onApprove }: PartnerItem
               <Icon icon="material-symbols:location-on-outline" className="size-4" aria-hidden="true" />
               {p.location}
             </span>
+            {' '}
             <span aria-hidden="true">•</span>
+            {' '}
             <span className="font-medium text-ink">{p.rooms} Kamar</span>
           </p>
           <ul className="flex flex-wrap gap-2 pt-1">

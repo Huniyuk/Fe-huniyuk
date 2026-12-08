@@ -19,13 +19,13 @@ function LegalNote() {
   return (
     <p className="relative z-10 mx-auto w-full max-w-[380px] border-t border-slate-100 px-2 pt-2.5 text-center text-[11px] leading-4 text-slate-400">
       Dengan melanjutkan, Anda menyetujui{' '}
-      <a href="#" className="underline hover:text-slate-600">
+      <Link to={PATHS.faq} className="underline hover:text-slate-600">
         Syarat &amp; Ketentuan
-      </a>{' '}
+      </Link>{' '}
       serta{' '}
-      <a href="#" className="underline hover:text-slate-600">
+      <Link to={PATHS.faq} className="underline hover:text-slate-600">
         Kebijakan Privasi
-      </a>{' '}
+      </Link>{' '}
       HuniYuk.
     </p>
   );

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { Card } from '@/shared/components/ui/Card';
 import { IconBox } from '@/shared/components/ui/IconBox';
@@ -17,10 +18,10 @@ function StatFooter({ footer }: { footer: OwnerStatFooter }) {
       );
     case 'link':
       return (
-        <a href={footer.href} className="inline-flex items-center gap-1.5 text-sm font-bold tracking-button text-brand-green hover:underline">
+        <Link to={footer.href} className="inline-flex items-center gap-1.5 text-sm font-bold tracking-button text-brand-green hover:underline">
           {footer.label}
           <Icon icon="material-symbols:arrow-forward" className="size-4" aria-hidden="true" />
-        </a>
+        </Link>
       );
     case 'progress':
       return (
@@ -46,13 +47,13 @@ function StatFooter({ footer }: { footer: OwnerStatFooter }) {
       );
     case 'button':
       return (
-        <a
-          href={footer.href}
+        <Link
+          to={footer.href}
           className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-inverse px-3 py-2 text-2xs font-semibold tracking-label text-on-inverse transition hover:brightness-125"
         >
           {footer.label}
           <Icon icon="material-symbols:arrow-forward" className="size-3" aria-hidden="true" />
-        </a>
+        </Link>
       );
   }
 }

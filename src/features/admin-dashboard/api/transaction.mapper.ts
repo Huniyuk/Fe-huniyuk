@@ -1,76 +1,56 @@
-import { formatRupiah } from '@/shared/utils/format-currency';
-import { MOCK_ESCROW_TRANSACTIONS } from '@/features/admin-dashboard/data/admin-transactions.mock';
-import type { AdminDashboardSummaryApi, AdminTransactionApi } from '@/features/admin-dashboard/types/admin-api.type';
-import type { EscrowStatus, EscrowTransaction } from '@/features/admin-dashboard/types/admin-transactions.type';
+import type { AdminTransaction, AdminTransactionApi, AdminTxSummaryApi, TxStatus, TxSummary } from '@/features/admin-dashboard/types/admin-transactions.type';
 
-function normalizeStatus(raw?: string | null): EscrowStatus {
-  const v = (raw ?? '').toLowerCase();
-  if (v.includes('cair') && !v.includes('dicairkan')) return 'siap_cair';
-  if (v.includes('ditahan') || v.includes('hold')) return 'escrow_ditahan';
-  if (v.includes('dicairkan') || v.includes('sukses') || v.includes('settled')) return 'dicairkan';
-  if (v.includes('kendala') || v.includes('refund') || v.includes('gagal')) return 'kendala';
-  return 'menunggu_verifikasi';
+const PAID = new Set(['settlement', 'capture', 'lunas', 'success']);
+const FAILED = new Set(['expire', 'expired', 'cancel', 'cancelled', 'deny', 'failure', 'refund', 'kadaluarsa', 'batal']);
+
+const clean = (v: string | null | undefined) => (v?.trim() ? v.trim() : null);
+
+export function toTxStatus(raw: string | null | undefined): TxStatus {
+  const s = (raw ?? '').toLowerCase();
+  if (PAID.has(s)) return 'lunas';
+  if (FAILED.has(s)) return 'gagal';
+  return 'pending';
 }
 
-function normalizeMethod(raw?: string | null): EscrowTransaction['paymentMethod'] {
-  const v = (raw ?? '').toLowerCase();
-  if (v.includes('mandiri')) return 'Mandiri VA';
-  if (v.includes('bca')) return 'BCA Virtual Account';
-  return 'QRIS Dinamis';
-}
-
-export function mapAdminTransactions(apiList: AdminTransactionApi[] | null | undefined): EscrowTransaction[] {
-  if (!apiList || apiList.length === 0) return MOCK_ESCROW_TRANSACTIONS;
-
-  return apiList.map((item, idx) => {
-    const rentAmount = Number(item.harga_sewa ?? item.nominal ?? 0);
-    const adminFee = Number(item.biaya_admin ?? item.fee_platform ?? 0);
-    const totalPaid = Number(item.total_bayar ?? rentAmount + adminFee);
-    const status = normalizeStatus(item.status_escrow ?? item.status);
-    const ownerName = item.pemilik?.nama ?? item.pemilik?.name ?? item.kost?.owner?.nama ?? item.kost?.owner?.name ?? 'Mitra Pemilik Kos';
-    const roomName = item.kamar?.nama_kamar ?? 'Kamar Standar';
-    const roomType = item.kamar?.tipe_kamar ? `${roomName} (${item.kamar.tipe_kamar})` : roomName;
-
-    return {
-      id: String(item.kode_transaksi ?? item.transaction_code ?? item.id ?? `#TRX-${idx + 1}`),
-      dateTime: item.tanggal_transaksi ?? item.created_at ?? '-',
-      tenantName: item.penyewa?.nama ?? item.penyewa?.name ?? item.tenant_name ?? 'Penghuni HuniYuk',
-      kosName: item.kost?.nama_kost ?? item.kost?.nama ?? 'Properti Mitra HuniYuk',
-      roomLabel: roomName,
-      roomType,
-      ownerName,
-      bankCode: (item.pemilik?.bank ?? 'BCA').toUpperCase(),
-      accountNumber: item.pemilik?.no_rekening ?? '-',
-      accountHolder: item.pemilik?.atas_nama ?? ownerName,
-      rentAmount,
-      adminFee,
-      totalPaid,
-      paymentMethod: normalizeMethod(item.metode_pembayaran ?? item.payment_method),
-      paymentRef: item.payment_reference ?? `REF-${item.id ?? idx + 1}`,
-      status,
-      statusNote: item.catatan_status ?? (status === 'siap_cair' ? 'Check-in terkonfirmasi' : 'Diproses sistem'),
-      escrowSubtitle:
-        status === 'siap_cair'
-          ? 'Siap ditransfer ke rekening bank pemilik kos'
-          : status === 'dicairkan'
-            ? 'Dana telah diteruskan ke rekening pemilik kos'
-            : 'Dana ditampung aman di rekening escrow',
-      rentalDuration: item.durasi_sewa ?? '1 Bulan',
-      checkinStatus: item.status_checkin ?? (status === 'siap_cair' || status === 'dicairkan' ? 'Kunci Diterima' : 'Terjadwal'),
-      checkinTime: item.waktu_checkin ?? '-',
-      transferMethod: 'BI-FAST Instant (Gratis Fee)',
-      kycStatus: 'Klop 100% KYC',
-      kycNote: 'Nama rekening bank sesuai identitas',
-    };
-  });
-}
-
-export function buildEscrowSummaryMetrics(summary?: AdminDashboardSummaryApi | null) {
-  const vol = summary?.volume_transaksi;
+export function toAdminTransaction(t: AdminTransactionApi): AdminTransaction {
+  const tag = t.tagihan;
   return {
-    monthlyVolume: vol?.total_volume_formatted ?? (typeof vol?.total_volume === 'number' ? formatRupiah(vol.total_volume) : 'Rp 482.500.000'),
-    platformFee: typeof vol?.fee_platform === 'number' ? formatRupiah(vol.fee_platform) : 'Rp 420.2M',
-    safeTransactions: vol?.total_transaksi_aman ?? 45,
-    totalCount: vol?.total_transaksi_keseluruhan ?? 184,
+    id: t.id,
+    orderId: clean(t.order_id) ?? t.id,
+    createdAt: t.created_at ?? null,
+    expiresAt: t.waktu_kadaluarsa ?? null,
+    paidAt: t.waktu_pembayaran ?? null,
+    tenantName: clean(t.penghuni?.name) ?? 'Penghuni',
+    tenantEmail: clean(t.penghuni?.email),
+    tenantPhone: clean(t.penghuni?.phone_number),
+    kosName: clean(t.kost?.nama_kost) ?? 'Kos',
+    kosAddress: clean(t.kost?.alamat),
+    ownerName: clean(t.kost?.owner_name),
+    room: clean(tag?.kamar_nomor),
+    invoiceNo: clean(tag?.nomor_invoice) ?? clean(tag?.nomor_tagihan),
+    periodStart: tag?.periode_sewa_mulai ?? null,
+    periodEnd: tag?.periode_sewa_selesai ?? null,
+    amount: Number(t.nominal ?? 0) || 0,
+    method: clean(t.metode_label) ?? clean(t.metode_pembayaran)?.replace(/_/g, ' ').toUpperCase() ?? '-',
+    methodKey: clean(t.metode_pembayaran),
+    vaNumber: clean(t.nomor_va),
+    bank: clean(t.bank)?.toUpperCase() ?? null,
+    status: toTxStatus(t.status_transaksi),
+    rawStatus: t.status_transaksi ?? '-',
+  };
+}
+
+export function toTxSummary(raw: AdminTxSummaryApi | null | undefined): TxSummary {
+  const total = Number(raw?.total_transaksi ?? 0) || 0;
+  const paidCount = Number(raw?.settlement_count ?? 0) || 0;
+  const pendingCount = Number(raw?.pending_count ?? 0) || 0;
+  const explicitFailed = (Number(raw?.expired_count ?? 0) || 0) + (Number(raw?.cancelled_count ?? 0) || 0);
+  return {
+    total,
+    paidCount,
+    paidAmount: Number(raw?.total_nominal_settlement ?? 0) || 0,
+    pendingCount,
+    pendingAmount: Number(raw?.total_nominal_pending ?? 0) || 0,
+    failedCount: Math.max(explicitFailed, Math.max(0, total - paidCount - pendingCount)),
   };
 }

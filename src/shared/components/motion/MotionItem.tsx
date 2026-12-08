@@ -15,6 +15,7 @@ type MotionItemProps = Omit<ComponentPropsWithoutRef<'div'>, 'style'> & {
   index?: number;
   hover?: boolean;
   distance?: number;
+  immediate?: boolean;
 };
 
 const STEP_MS = 70;
@@ -32,10 +33,10 @@ function compose(enterY: number, y: number, s: number, rx: number, ry: number) {
   return `perspective(1000px) translate3d(0, ${enterY + y}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`;
 }
 
-export function MotionItem({ as = 'div', index = 0, hover = false, distance = 24, children, ...rest }: MotionItemProps) {
+export function MotionItem({ as = 'div', index = 0, hover = false, distance = 24, immediate = false, children, ...rest }: MotionItemProps) {
   const group = useMotionGroup();
   const [ref, selfInView] = useInView(VIEW_OPTIONS);
-  const visible = group ?? selfInView;
+  const visible = immediate || (group ?? selfInView);
 
   const enter = useSpring({
     opacity: visible ? 1 : 0,

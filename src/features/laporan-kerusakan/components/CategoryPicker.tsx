@@ -13,7 +13,7 @@ interface CategoryPickerProps {
 
 export function CategoryPicker({ value, onChange, invalid }: CategoryPickerProps) {
   return (
-    <MotionGroup role="radiogroup" aria-label="Kategori fasilitas" aria-invalid={invalid} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <MotionGroup immediate role="radiogroup" aria-label="Kategori fasilitas" aria-invalid={invalid} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {KATEGORI_OPTIONS.map((opt, i) => {
         const selected = opt.value === value;
         return (

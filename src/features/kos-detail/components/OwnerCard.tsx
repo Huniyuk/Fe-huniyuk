@@ -1,5 +1,7 @@
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
+import { SafeImage } from '@/shared/components/ui/SafeImage';
+import { initialsOf } from '@/shared/utils/initials';
 import { cardClass } from '@/features/kos-detail/components/SectionCard';
 import type { KosOwner } from '@/features/kos-detail/types/kos-detail.type';
 
@@ -10,7 +12,16 @@ export function OwnerCard({ owner, kosName }: { owner: KosOwner; kosName: string
     <section aria-label="Pemilik kos" className={cn(cardClass, 'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between')}>
       <div className="flex items-center gap-4">
         <span className="relative shrink-0">
-          <img src={owner.avatar} alt={`Foto ${owner.name}`} className="size-16 rounded-full object-cover" />
+          <SafeImage
+            src={owner.avatar}
+            alt={`Foto ${owner.name}`}
+            className="size-16 rounded-full object-cover"
+            fallback={
+              <span className="flex size-16 items-center justify-center rounded-full bg-aqua text-lg font-extrabold text-brand">
+                {initialsOf(owner.name)}
+              </span>
+            }
+          />
           {owner.online && (
             <span className="absolute right-0.5 bottom-0.5 size-3 rounded-full bg-brand-green ring-2 ring-white" title="Sedang online" />
           )}

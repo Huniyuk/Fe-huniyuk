@@ -3,21 +3,31 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { PATHS } from '@/shared/config/paths';
 import { AdminPanel, PanelHeader } from '@/features/admin-dashboard/components/AdminPanel';
-import type { AdminDashboardSummaryApi } from '@/features/admin-dashboard/types/admin-api.type';
+import type { AdminSummary } from '@/features/admin-dashboard/types/admin-dashboard.type';
 
 const ROWS = [
   { key: 'pending', label: 'Menunggu Verifikasi', dot: 'bg-amber-500' },
-  { key: 'revisi', label: 'Perlu Revisi', dot: 'bg-sage' },
-  { key: 'ditolak', label: 'Ditolak', dot: 'bg-danger' },
-  { key: 'terverifikasi', label: 'Terverifikasi', dot: 'bg-brand-green' },
+  { key: 'revision', label: 'Perlu Revisi', dot: 'bg-sage' },
+  { key: 'rejected', label: 'Ditolak', dot: 'bg-danger' },
+  { key: 'verified', label: 'Terverifikasi', dot: 'bg-brand-green' },
 ] as const;
 
 const n = new Intl.NumberFormat('id-ID');
 
-export function VerificationPanel({ summary, loading }: { summary: AdminDashboardSummaryApi | null; loading: boolean }) {
-  const p = summary?.permintaan_kemitraan;
-  const breakdown = p?.status_breakdown ?? {};
-  const urgent = p?.perlu_review_cepat ?? 0;
+export function VerificationPanel({
+  summary,
+  loading,
+  error,
+  fallbackKos,
+}: {
+  summary: AdminSummary | null;
+  loading: boolean;
+  error?: unknown;
+  fallbackKos?: AdminSummary['kos'] | null;
+}) {
+  const rawK = summary?.kos;
+  const k = rawK && (rawK.total > 0 || !fallbackKos) ? rawK : fallbackKos ?? rawK;
+  const urgent = k?.pending ?? 0;
 
   return (
     <AdminPanel id="verifikasi">
@@ -41,13 +51,17 @@ export function VerificationPanel({ summary, loading }: { summary: AdminDashboar
               <span className={cn('size-2 rounded-full', r.dot)} aria-hidden="true" />
               {r.label}
             </span>
-            <span className="text-sm font-bold text-ink">{loading ? '…' : n.format(breakdown[r.key] ?? 0)}</span>
+            <span className="text-sm font-bold text-ink">{loading ? '…' : n.format(k?.[r.key] ?? 0)}</span>
           </li>
         ))}
       </ul>
 
       <p className="text-2xs text-body">
-        {loading ? 'Memuat data kemitraan…' : `${n.format(p?.total_kost ?? 0)} kos terdaftar. ${p?.keterangan ?? ''}`.trim()}
+        {loading
+          ? 'Memuat data kemitraan…'
+          : error && !fallbackKos
+            ? 'Gagal memuat data kemitraan.'
+            : `${n.format(k?.total ?? 0)} kos terdaftar${k?.rooms != null ? ` • ${n.format(k.roomsAvailable ?? 0)} dari ${n.format(k.rooms)} kamar tersedia` : ''}.`}
       </p>
 
       <Link to={PATHS.adminKos} className="flex items-center justify-center gap-2 rounded-lg bg-surface-mid py-2.5 text-xs font-medium text-ink transition hover:bg-surface-high">

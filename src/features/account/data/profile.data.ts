@@ -35,6 +35,6 @@ export function buildProfileSummary(user: SessionUser | null, role: Role): Profi
   return {
     badges: [ROLE_BADGE[role]],
     subtitle: role === ROLES.OWNER ? (user?.businessName?.trim() || undefined) : undefined,
-    meta: [id ? `ID: ${id}` : 'ID: -', ...(user?.createdAt ? [`Bergabung sejak ${joined}`] : [])],
+    meta: [id ? `ID: ${id}` : 'ID: -', ...(joined ? [`Bergabung sejak ${joined}`] : [])],
   };
 }

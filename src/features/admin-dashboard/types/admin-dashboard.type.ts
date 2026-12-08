@@ -31,3 +31,8 @@ export interface UserBreakdown {
   note: string;
   tone: 'green' | 'brand' | 'danger';
 }
+
+export interface AdminSummary {
+  tx: { paidCount: number; paidAmount: number; avgAmount: number; pendingCount: number };
+  kos: { total: number; pending: number; verified: number; rejected: number; revision: number; rooms: number | null; roomsAvailable: number | null };
+}

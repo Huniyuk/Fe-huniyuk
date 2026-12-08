@@ -8,7 +8,6 @@ import { formatRupiah } from '@/shared/utils/format-currency';
 import type { StatFooter as StatFooterData, StatItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 import { MotionGroup } from '@/shared/components/motion/MotionGroup';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
-import { CountUp } from '@/shared/components/motion/CountUp';
 
 function StatFooter({ footer }: { footer: StatFooterData }) {
   switch (footer.type) {
@@ -57,7 +56,7 @@ function StatFooter({ footer }: { footer: StatFooterData }) {
 
 function StatCard({ stat }: { stat: StatItem }) {
   const isAmount = stat.amount !== undefined;
-  const value = isAmount ? <CountUp value={stat.amount ?? 0} format={formatRupiah} /> : stat.value;
+  const value = isAmount ? formatRupiah(stat.amount ?? 0) : stat.value;
 
   return (
     <Card className="flex h-full flex-col p-4 sm:p-6">

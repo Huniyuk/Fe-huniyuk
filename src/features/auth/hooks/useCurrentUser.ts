@@ -12,7 +12,10 @@ export function useCurrentUser() {
       useAuthStore.getState().setUser(user);
       return user;
     },
+    initialData: () => useAuthStore.getState().user ?? undefined,
+    initialDataUpdatedAt: 0,
     enabled: Boolean(token),
     staleTime: 5 * 60_000,
+    meta: { background: true, silent: true },
   });
 }

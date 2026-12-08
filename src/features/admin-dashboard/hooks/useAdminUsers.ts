@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminApi } from '@/features/admin-dashboard/api/admin.api';
 import { adminKeys } from '@/features/admin-dashboard/api/admin.keys';
@@ -83,11 +83,17 @@ export function useAdminUsers() {
     query: '',
   });
   const [page, setPage] = useState(1);
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const pageSize = 6;
 
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(filters.query.trim()), 300);
+    return () => clearTimeout(t);
+  }, [filters.query]);
+
   const usersQuery = useQuery({
-    queryKey: adminKeys.userSearch(filters.query.trim()),
-    queryFn: () => adminApi.searchUsers(filters.query.trim(), 100),
+    queryKey: adminKeys.userSearch(debouncedQuery),
+    queryFn: () => adminApi.searchUsers(debouncedQuery, 100),
     placeholderData: keepPreviousData,
   });
 

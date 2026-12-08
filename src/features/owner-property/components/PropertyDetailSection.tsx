@@ -1,8 +1,10 @@
-import { useFormContext, useWatch } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { FormSection } from '@/shared/components/form/FormSection';
 import { fieldControl } from '@/shared/components/form/form-styles';
+import { Dropdown } from '@/shared/components/ui/Dropdown';
 import { cn } from '@/shared/utils/cn';
 import { Field } from '@/features/owner-property/components/Field';
+import { cityOptionsFor, PROVINCE_OPTIONS } from '@/features/owner-property/data/indonesia-regions';
 import { KOS_TYPES, type PropertyFormValues } from '@/features/owner-property/schemas/property.schema';
 
 const TYPE_LABEL: Record<(typeof KOS_TYPES)[number], string> = { Campur: 'Campur', Putra: 'Khusus Putra', Putri: 'Khusus Putri' };
@@ -11,6 +13,8 @@ export function PropertyDetailSection() {
   const { register, control, setValue, formState } = useFormContext<PropertyFormValues>();
   const e = formState.errors;
   const tipe = useWatch({ control, name: 'tipe' });
+  const provinsi = useWatch({ control, name: 'provinsi' });
+  const cities = cityOptionsFor(provinsi);
   const ctl = (name: keyof PropertyFormValues) => ({ 'aria-invalid': e[name] ? true : undefined, 'aria-describedby': e[name] ? `${name}-error` : undefined });
 
   return (
@@ -52,10 +56,41 @@ export function PropertyDetailSection() {
 
       <div className="grid gap-5 sm:grid-cols-3">
         <Field id="provinsi" label="Provinsi" required error={e.provinsi?.message}>
-          <input id="provinsi" {...register('provinsi')} {...ctl('provinsi')} placeholder="DKI Jakarta" className={fieldControl} />
+          <Controller
+            control={control}
+            name="provinsi"
+            render={({ field }) => (
+              <Dropdown
+                id="provinsi"
+                size="md"
+                value={field.value}
+                options={[{ value: '', label: 'Pilih Provinsi' }, ...PROVINCE_OPTIONS]}
+                invalid={Boolean(e.provinsi)}
+                onBlur={field.onBlur}
+                onChange={(v) => {
+                  field.onChange(v);
+                  setValue('kota', '', { shouldDirty: true, shouldValidate: false });
+                }}
+              />
+            )}
+          />
         </Field>
         <Field id="kota" label="Kota / Kabupaten" required error={e.kota?.message}>
-          <input id="kota" {...register('kota')} {...ctl('kota')} placeholder="Jakarta Selatan" className={fieldControl} />
+          <Controller
+            control={control}
+            name="kota"
+            render={({ field }) => (
+              <Dropdown
+                id="kota"
+                size="md"
+                value={field.value}
+                options={[{ value: '', label: provinsi ? 'Pilih Kota / Kab.' : 'Pilih provinsi dulu' }, ...cities]}
+                invalid={Boolean(e.kota)}
+                onBlur={field.onBlur}
+                onChange={field.onChange}
+              />
+            )}
+          />
         </Field>
         <Field id="kode_pos" label="Kode Pos" required error={e.kode_pos?.message}>
           <input id="kode_pos" inputMode="numeric" maxLength={5} {...register('kode_pos')} {...ctl('kode_pos')} placeholder="12190" className={fieldControl} />

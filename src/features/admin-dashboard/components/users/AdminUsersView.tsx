@@ -1,16 +1,20 @@
+import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { PATHS } from '@/shared/config/paths';
 import { useAdminUsers } from '@/features/admin-dashboard/hooks/useAdminUsers';
+import { UserDetailModal } from '@/features/admin-dashboard/components/users/UserDetailModal';
 import { UserRow } from '@/features/admin-dashboard/components/users/UserRow';
 import { UsersToolbar } from '@/features/admin-dashboard/components/users/UsersToolbar';
+import type { AdminUserRowData } from '@/features/admin-dashboard/types/admin-users.type';
 
 const n = (v: number) => v.toLocaleString('id-ID');
 
 export function AdminUsersView() {
   const { rows, totalFiltered, counts, filters, updateFilter, page, pageSize, totalPages, setPage, isLoading, refetch } = useAdminUsers();
+  const [selectedUser, setSelectedUser] = useState<AdminUserRowData | null>(null);
 
   const stats = [
     { title: 'Penyewa', value: counts.penyewa, unit: 'akun penyewa', description: 'Akun dengan peran penghuni kos.' },
@@ -74,25 +78,26 @@ export function AdminUsersView() {
                   <th className="px-4 py-3.5">Alamat Email</th>
                   <th className="px-4 py-3.5">Info Terkait</th>
                   <th className="px-5 py-3.5">Tanggal Gabung</th>
+                  <th className="px-4 py-3.5 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
                   Array.from({ length: 4 }, (_, i) => (
                     <tr key={i} className="border-b border-line/60">
-                      <td colSpan={5} className="px-5 py-4">
+                      <td colSpan={6} className="px-5 py-4">
                         <div className="h-10 animate-pulse rounded-xl bg-surface-mid" />
                       </td>
                     </tr>
                   ))
                 ) : rows.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-5 py-12 text-center text-sm text-muted">
+                    <td colSpan={6} className="px-5 py-12 text-center text-sm text-muted">
                       Tidak ada pengguna yang sesuai dengan filter pencarian.
                     </td>
                   </tr>
                 ) : (
-                  rows.map((user) => <UserRow key={user.id} user={user} />)
+                  rows.map((user) => <UserRow key={user.id} user={user} onSelect={setSelectedUser} />)
                 )}
               </tbody>
             </table>
@@ -106,6 +111,7 @@ export function AdminUsersView() {
           </div>
         </section>
       </div>
+      <UserDetailModal user={selectedUser} onClose={() => setSelectedUser(null)} />
     </AppShell>
   );
 }

@@ -40,6 +40,10 @@ export const propertySchema = z.object({
     .string()
     .trim()
     .refine((v) => v === '' || /^https?:\/\/\S+$/i.test(v), 'Masukkan URL foto yang valid (diawali http/https).'),
+  foto_file: z.custom<File | null>((v) => v === null || v instanceof File).optional(),
+  dokumen_sertifikat: z.custom<File | null>((v) => v === null || v instanceof File).optional(),
+  dokumen_pbb: z.custom<File | null>((v) => v === null || v instanceof File).optional(),
+  dokumen_ktp: z.custom<File | null>((v) => v === null || v instanceof File).optional(),
   setuju: z.boolean().refine((v) => v, 'Anda perlu menyetujui syarat & ketentuan kemitraan.'),
 });
 
@@ -60,5 +64,9 @@ export const PROPERTY_DEFAULTS: PropertyFormValues = {
   nama_fasilitas: '',
   deskripsi: '',
   foto_kost: '',
+  foto_file: null,
+  dokumen_sertifikat: null,
+  dokumen_pbb: null,
+  dokumen_ktp: null,
   setuju: false,
 };

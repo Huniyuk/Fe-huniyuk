@@ -14,7 +14,7 @@ export function AdminProfileForm({ initial, onSubmit, onCancel, saving }: Profil
     formState: { errors, isSubmitting },
   } = useForm<AdminProfileValues>({
     resolver: zodResolver(adminProfileSchema),
-    values: { name: initial.name, email: initial.email, phone: initial.phone, twoFactor: true },
+    values: { name: initial.name, email: initial.email, phone: initial.phone, twoFactor: false },
     resetOptions: { keepDirtyValues: true },
   });
 
@@ -41,14 +41,17 @@ export function AdminProfileForm({ initial, onSubmit, onCancel, saving }: Profil
 
       <div className="flex flex-col gap-4 border-t border-line/60 pt-6">
         <SectionHeading icon="material-symbols:security" title="Keamanan Akun" />
-        <label htmlFor="twoFactor" className="flex cursor-pointer items-start justify-between gap-4 rounded-2xl border border-line bg-surface-low p-4">
+        <label htmlFor="twoFactor" className="flex cursor-not-allowed items-start justify-between gap-4 rounded-2xl border border-line bg-surface-low p-4 opacity-75">
           <span className="flex flex-col gap-1">
-            <span className="text-sm font-bold text-ink">Autentikasi 2-Faktor (2FA)</span>
+            <span className="flex flex-wrap items-center gap-2 text-sm font-bold text-ink">
+              Autentikasi 2-Faktor (2FA)
+              <span className="rounded-full bg-surface-high px-2 py-0.5 text-2xs font-semibold text-body">Belum Aktif</span>
+            </span>
             <span className="text-xs leading-5 text-body">
               Wajibkan autentikasi 2 langkah via Google Authenticator atau FIDO Security Key saat login konsol admin.
             </span>
           </span>
-          <input id="twoFactor" type="checkbox" role="switch" className="peer sr-only" {...register('twoFactor')} />
+          <input id="twoFactor" type="checkbox" role="switch" disabled className="peer sr-only" {...register('twoFactor')} />
           <span
             aria-hidden="true"
             className="relative mt-1 h-6 w-11 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-brand peer-focus-visible:ring-3 peer-focus-visible:ring-brand/30 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"

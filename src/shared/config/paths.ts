@@ -3,6 +3,7 @@ export const PATHS = {
   login: '/masuk',
   register: '/daftar',
   verifyEmail: '/daftar/verifikasi',
+  googleCallback: '/auth/google/callback',
   forgotPassword: '/lupa-sandi',
   tenant: '/penyewa',
   tenantBilling: '/penyewa/tagihan',

@@ -64,12 +64,15 @@ export function FaqHero({ query, onQueryChange }: FaqHeroProps) {
             <span className="text-2xs font-bold tracking-[0.05em] text-muted uppercase">Populer:</span>
             {popularKeywords.map((k) => (
               <button
-                key={k}
+                key={k.label}
                 type="button"
-                onClick={() => onQueryChange(k.split(' ').slice(0, 2).join(' '))}
+                onClick={() => {
+                  onQueryChange(k.query);
+                  document.getElementById('daftar-faq')?.scrollIntoView({ behavior: 'smooth' });
+                }}
                 className="rounded-full bg-surface-mid px-3 py-1 text-2xs font-medium tracking-label text-brand transition hover:bg-surface-high"
               >
-                # {k}
+                # {k.label}
               </button>
             ))}
           </div>

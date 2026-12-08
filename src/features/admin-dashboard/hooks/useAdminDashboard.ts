@@ -37,7 +37,7 @@ export function useVerifyKos() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ kos, status, catatan }: { kos: AdminKosApi; status: VerifikasiStatus; catatan: string }) => adminApi.verifyKos(kos, status, catatan),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: adminKeys.kos() }),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: adminKeys.kos() }), queryClient.invalidateQueries({ queryKey: adminKeys.summary() })]),
   });
 }
 

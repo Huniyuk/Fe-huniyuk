@@ -18,20 +18,27 @@ const ROLE_BADGE_CLASSES: Record<AdminUserRowData['roleKey'], string> = {
 
 interface UserRowProps {
   user: AdminUserRowData;
+  onSelect: (user: AdminUserRowData) => void;
 }
 
-export function UserRow({ user }: UserRowProps) {
+export function UserRow({ user, onSelect }: UserRowProps) {
   return (
-    <tr className="border-b border-line/70 transition-colors last:border-none hover:bg-surface-mid/40">
+    <tr
+      onClick={() => onSelect(user)}
+      className="cursor-pointer border-b border-line/70 transition-colors last:border-none hover:bg-surface-mid/40"
+    >
       <td className="px-5 py-4">
         <div className="flex items-center gap-3.5">
-          {user.avatar ? (
-            <SafeImage src={user.avatar} alt={user.name} className="size-10 shrink-0 rounded-full object-cover" />
-          ) : (
-            <div className={`flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${TONE_CLASSES[user.avatarTone]}`}>
-              {user.initials}
-            </div>
-          )}
+          <SafeImage
+            src={user.avatar}
+            alt={user.name}
+            className="size-10 shrink-0 rounded-full object-cover"
+            fallback={
+              <div className={`flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${TONE_CLASSES[user.avatarTone]}`}>
+                {user.initials}
+              </div>
+            }
+          />
 
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
@@ -88,6 +95,21 @@ export function UserRow({ user }: UserRowProps) {
         >
           {user.activityText}
         </p>
+      </td>
+
+      <td className="px-4 py-4 text-right whitespace-nowrap">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect(user);
+          }}
+          aria-label={`Lihat detail ${user.name}`}
+          className="inline-flex items-center gap-1 rounded-lg bg-surface-low px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-surface-mid"
+        >
+          <Icon icon="material-symbols:visibility-outline" className="size-4" aria-hidden="true" />
+          Detail
+        </button>
       </td>
     </tr>
   );

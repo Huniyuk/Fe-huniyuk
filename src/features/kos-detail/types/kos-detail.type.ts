@@ -1,9 +1,41 @@
+import type { MediaApi } from '@/shared/types/media.type';
+
+export interface KosHargaApi {
+  sewa_per_bulan?: number | null;
+  sewa_per_bulan_setelah_diskon?: number | null;
+  hemat_per_bulan?: number | null;
+  ada_promo?: boolean | null;
+  diskon_persen?: number | null;
+  kapasitas_per_kamar?: number | null;
+}
+
+export interface SimulasiHargaApi {
+  durasi_bulan?: number;
+  jumlah_orang?: number;
+  rincian?: { subtotal_sewa?: number; subtotal_listrik_air?: number; subtotal_kebersihan?: number; total_diskon?: number };
+  total_tagihan?: number;
+}
+
+export interface PriceSimulation {
+  months: number;
+  people: number;
+  rent: number;
+  utilities: number;
+  cleaning: number;
+  discount: number;
+  total: number;
+}
+
 export interface KosDetailApi {
   id: string;
   nama_kost: string | null;
   jumlah_kamar: number | null;
   status_kamar: string | null;
-  harga: number | string | null;
+  harga: number | string | KosHargaApi | null;
+  harga_setelah_diskon?: number | null;
+  kapasitas_per_kamar?: number | null;
+  media?: MediaApi[] | null;
+  simulasi_harga?: SimulasiHargaApi | null;
   alamat: string | null;
   deskripsi: string | null;
   status_verifikasi: string | null;
@@ -84,5 +116,4 @@ export interface KosDetail {
 export interface RentDuration {
   months: number;
   label: string;
-  discount: number;
 }

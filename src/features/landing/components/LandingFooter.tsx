@@ -1,18 +1,21 @@
+import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { BRAND_ADDRESS, BRAND_EMAIL, BRAND_PHONE, BRAND_SOCIALS, BRAND_WHATSAPP_URL, COPYRIGHT_YEAR } from '@/shared/config/brand';
+import { PATHS } from '@/shared/config/paths';
 
 const contacts = [
-  { icon: 'material-symbols:location-on-outline', label: 'Jl. Sudirman No. 45, Jakarta Selatan', href: undefined },
-  { icon: 'material-symbols:mail-outline', label: 'halo@huniyuk.id', href: 'mailto:halo@huniyuk.id' },
-  { icon: 'material-symbols:chat-outline', label: '+62 812-3456-7890', href: 'https://wa.me/6281234567890' },
+  { icon: 'material-symbols:location-on-outline', label: BRAND_ADDRESS, href: undefined },
+  { icon: 'material-symbols:mail-outline', label: BRAND_EMAIL, href: `mailto:${BRAND_EMAIL}` },
+  { icon: 'material-symbols:chat-outline', label: BRAND_PHONE, href: BRAND_WHATSAPP_URL },
 ];
 
-const quickLinks = ['Cari Kos Jakarta', 'Kos Jogja', 'Kos Bandung', 'Kos Surabaya', 'Syarat & Ketentuan', 'Kebijakan Privasi'];
-
-const socials = [
-  { icon: 'material-symbols:photo-camera-outline', label: 'Instagram' },
-  { icon: 'material-symbols:music-note', label: 'TikTok' },
-  { icon: 'material-symbols:tag', label: 'X' },
-  { icon: 'material-symbols:play-circle-outline', label: 'YouTube' },
+const quickLinks = [
+  { label: 'Cari Kos Jakarta', to: `${PATHS.home}?lokasi=Jakarta#rekomendasi` },
+  { label: 'Kos Jogja', to: `${PATHS.home}?lokasi=Yogyakarta#rekomendasi` },
+  { label: 'Kos Bandung', to: `${PATHS.home}?lokasi=Bandung#rekomendasi` },
+  { label: 'Kos Surabaya', to: `${PATHS.home}?lokasi=Surabaya#rekomendasi` },
+  { label: 'Syarat & Ketentuan', to: PATHS.faq },
+  { label: 'Kebijakan Privasi', to: PATHS.faq },
 ];
 
 const heading = 'pb-2 text-lg leading-[26px] font-semibold text-ink';
@@ -22,10 +25,10 @@ export function LandingFooter() {
     <footer id="kontak" className="scroll-mt-20 bg-surface-low pt-16 drop-shadow-[0_-1px_4px_rgba(0,0,0,0.03)]">
       <div className="mx-auto grid max-w-[1200px] gap-10 px-4 pb-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-0">
         <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-3">
+          <Link to={PATHS.home} className="flex w-fit items-center gap-3">
             <img src="/images/huniyuk-logo.webp" alt="" className="size-8 object-cover" />
             <span className="text-2xl leading-8 font-semibold tracking-[-0.025em] text-brand">HuniYuk</span>
-          </div>
+          </Link>
           <p className="text-sm leading-[23px] text-body">Solusi cari kos nyaman, aman, dan tanpa ribet di seluruh kota Indonesia.</p>
           <p className="flex items-center gap-2 text-2xs font-semibold tracking-[0.05em] text-brand-green uppercase">
             <Icon icon="material-symbols:verified-user-outline" className="size-4" aria-hidden="true" />
@@ -40,7 +43,7 @@ export function LandingFooter() {
               <li key={c.label} className="flex items-start gap-2.5 text-sm text-body">
                 <Icon icon={c.icon} className="mt-0.5 size-[18px] shrink-0 text-brand" aria-hidden="true" />
                 {c.href ? (
-                  <a href={c.href} className="hover:text-brand">
+                  <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined} className="hover:text-brand">
                     {c.label}
                   </a>
                 ) : (
@@ -55,10 +58,10 @@ export function LandingFooter() {
           <h2 className={heading}>Navigasi Cepat</h2>
           <ul className="flex flex-col gap-2">
             {quickLinks.map((l) => (
-              <li key={l}>
-                <a href="#" className="text-sm text-body hover:text-brand">
-                  {l}
-                </a>
+              <li key={l.label}>
+                <Link to={l.to} className="text-sm text-body hover:text-brand">
+                  {l.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -67,9 +70,15 @@ export function LandingFooter() {
         <div className="flex flex-col gap-4">
           <h2 className="text-lg leading-[26px] font-semibold text-ink">Media Sosial</h2>
           <ul className="flex gap-2">
-            {socials.map((s) => (
+            {BRAND_SOCIALS.map((s) => (
               <li key={s.label}>
-                <a href="#" aria-label={s.label} className="flex size-10 items-center justify-center rounded-full bg-surface-highest text-brand hover:bg-surface-high">
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="flex size-10 items-center justify-center rounded-full bg-surface-highest text-brand hover:bg-surface-high"
+                >
                   <Icon icon={s.icon} className="size-[18px]" aria-hidden="true" />
                 </a>
               </li>
@@ -80,7 +89,7 @@ export function LandingFooter() {
 
       <div className="bg-surface-high px-6 py-4">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-body">© 2026 HuniYuk Indonesia. Hak Cipta Dilindungi.</p>
+          <p className="text-sm text-body">© {COPYRIGHT_YEAR} HuniYuk Indonesia. Hak Cipta Dilindungi.</p>
           <p className="flex items-center gap-1 text-2xs font-medium tracking-label text-body">
             <Icon icon="material-symbols:bolt" className="size-4 text-brand" aria-hidden="true" />
             Dirancang untuk Kemudahan Pencarian Kos

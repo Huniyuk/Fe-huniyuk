@@ -7,16 +7,11 @@ import type { DecideReservationPayload, ReservationTab } from '@/features/owner-
 
 export function useReservations() {
   const [tab, setTab] = useState<ReservationTab>('semua');
+  const [search, setSearch] = useState('');
 
   const allQuery = useQuery({
     queryKey: reservationKeys.list('semua'),
     queryFn: () => reservationsApi.list('semua'),
-  });
-
-  const filteredQuery = useQuery({
-    queryKey: reservationKeys.list(tab),
-    queryFn: () => reservationsApi.list(tab),
-    enabled: tab !== 'semua',
   });
 
   const allItems = useMemo(() => allQuery.data ?? [], [allQuery.data]);
@@ -31,11 +26,16 @@ export function useReservations() {
     [allItems],
   );
 
-  const items = tab === 'semua' ? allItems : (filteredQuery.data ?? []);
-  const isPending = tab === 'semua' ? allQuery.isPending : filteredQuery.isPending;
-  const isError = tab === 'semua' ? allQuery.isError : filteredQuery.isError;
+  const items = useMemo(() => {
+    const byTab = tab === 'semua' ? allItems : allItems.filter((r) => r.state === tab);
+    const q = search.trim().toLowerCase();
+    if (!q) return byTab;
+    return byTab.filter((r) =>
+      `${r.tenantName} ${r.kosName} ${r.roomName} ${r.phone ?? ''} ${r.note ?? ''}`.toLowerCase().includes(q),
+    );
+  }, [allItems, tab, search]);
 
-  return { isPending, isError, items, counts, tab, setTab };
+  return { isPending: allQuery.isPending, isError: allQuery.isError, items, counts, tab, setTab, search, setSearch };
 }
 
 export function useDecideReservation() {
@@ -43,5 +43,14 @@ export function useDecideReservation() {
   return useMutation({
     mutationFn: (payload: DecideReservationPayload) => reservationsApi.decide(payload),
     onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: reservationKeys.all }), qc.invalidateQueries({ queryKey: checkinKeys.all })]),
+  });
+}
+
+export function useKosRooms(kostId: string | null) {
+  return useQuery({
+    queryKey: reservationKeys.rooms(kostId ?? ''),
+    queryFn: () => reservationsApi.rooms(kostId ?? ''),
+    enabled: Boolean(kostId),
+    meta: { background: true },
   });
 }

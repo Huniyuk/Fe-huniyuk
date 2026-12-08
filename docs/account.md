@@ -10,8 +10,8 @@
 **Edit profil (`/profil`)**
 1. Pengguna membuka halaman profil. Form terisi dari data sesi (`GET /auth/me`).
 2. Form per role:
-   - **User:** nama, HP, email, bank, nomor rekening.
-   - **Owner:** field User + nama usaha & nama pemilik rekening.
+   - **User:** nama, HP, email. (Bagian rekening pengembalian deposit dihapus untuk penyewa.)
+   - **Owner:** nama, HP, email, nama usaha, bank, nomor rekening, dan nama pemilik rekening.
    - **Admin:** nama, HP, email & toggle 2FA.
 3. Pengguna boleh mengganti foto, lalu menekan **Simpan**.
 4. Sistem memanggil `PUT /auth/profile` tanpa OTP. Bila ada foto, request dikirim sebagai multipart lewat `POST`.

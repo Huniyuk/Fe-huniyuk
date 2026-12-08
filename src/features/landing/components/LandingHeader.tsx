@@ -28,6 +28,7 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
 
   const ctaLabel = isLoggedIn ? (roleNav?.label ?? 'Dashboard') : 'Masuk / Daftar';
   const ctaPath = isLoggedIn ? (roleNav?.path ?? PATHS.tenant) : PATHS.login;
+  const advertisePath = isLoggedIn && user?.role === ROLES.OWNER ? PATHS.ownerPropertyCreate : PATHS.register;
 
   const isActive = (l: NavLink) => {
     if (l.href.includes('#')) {
@@ -64,9 +65,9 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
         </nav>
 
         <div className="flex items-center gap-3">
-          <a href="#" className={cn(pill, 'hidden bg-aqua/20 py-2.5 text-brand hover:bg-aqua/35 sm:inline-flex')}>
+          <Link to={advertisePath} className={cn(pill, 'hidden bg-aqua/20 py-2.5 text-brand hover:bg-aqua/35 sm:inline-flex')}>
             Pasang Iklan Kos
-          </a>
+          </Link>
           <Link
             to={ctaPath}
             className={cn(pill, 'hidden bg-brand px-5 py-2.5 text-white shadow-[0_4px_7px_rgba(0,104,95,0.2)] hover:brightness-110 sm:inline-flex')}
@@ -112,10 +113,10 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
           ))}
         </nav>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:hidden">
-          <a href="#" className={cn(pill, 'bg-aqua/20 text-center text-brand')}>
+          <Link to={advertisePath} onClick={() => setOpen(false)} className={cn(pill, 'bg-aqua/20 text-center text-brand')}>
             Pasang Iklan Kos
-          </a>
-          <Link to={ctaPath} className={cn(pill, 'bg-brand text-center text-white')}>
+          </Link>
+          <Link to={ctaPath} onClick={() => setOpen(false)} className={cn(pill, 'bg-brand text-center text-white')}>
             {ctaLabel}
           </Link>
         </div>

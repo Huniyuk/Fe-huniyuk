@@ -13,7 +13,8 @@ export function addDaysIso(iso: string, days: number) {
 
 function parseDate(value: string | null | undefined): Date | null {
   if (!value) return null;
-  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value.replace(/^(\d{4}-\d{2}-\d{2})\s+/, '$1T');
+  const d = new Date(normalized);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
@@ -34,7 +35,7 @@ export const formatDateShort = (value: string | null | undefined) => {
 
 export const formatTime = (value: string | null | undefined) => {
   const d = parseDate(value);
-  return d && /T\d{2}:\d{2}/.test(value ?? '') ? `${TIME.format(d).replace('.', ':')} WIB` : null;
+  return d && /[T ]\d{2}:\d{2}/.test(value ?? '') ? `${TIME.format(d).replace('.', ':')} WIB` : null;
 };
 
 export const formatMonthYear = (value: string | null | undefined) => {

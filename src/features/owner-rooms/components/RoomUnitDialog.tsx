@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/shared/utils/cn';
 import { FormDialog } from '@/shared/components/feedback/FormDialog';
 import { dialogButton } from '@/shared/components/feedback/dialog-button';
 import { fieldControl, fieldError, fieldLabel } from '@/shared/components/form/form-styles';
+import { roomKeys } from '@/features/owner-rooms/api/rooms.keys';
 import { useOwnerKosOptions } from '@/features/owner-rooms/hooks/useRooms';
-import type { NewRoomPayload, RoomStatus } from '@/features/owner-rooms/types/room.type';
+import type { NewRoomPayload, OwnerKosOption, Room, RoomStatus } from '@/features/owner-rooms/types/room.type';
 
 interface RoomUnitDialogProps {
   loading: boolean;
@@ -15,6 +17,7 @@ interface RoomUnitDialogProps {
 const digits = (v: string) => v.replace(/\D/g, '');
 
 export function RoomUnitDialog({ loading, onClose, onSubmit }: RoomUnitDialogProps) {
+  const queryClient = useQueryClient();
   const kos = useOwnerKosOptions(true);
   const [kostId, setKostId] = useState('');
   const [name, setName] = useState('');
@@ -29,7 +32,14 @@ export function RoomUnitDialog({ loading, onClose, onSubmit }: RoomUnitDialogPro
   const [facilities, setFacilities] = useState('');
   const [tried, setTried] = useState(false);
 
-  const options = kos.data ?? [];
+  const options = useMemo(() => {
+    const map = new Map<string, OwnerKosOption>();
+    for (const o of kos.data ?? []) map.set(o.id, o);
+    for (const r of queryClient.getQueryData<Room[]>(roomKeys.list()) ?? []) {
+      if (r.kosId && !map.has(r.kosId)) map.set(r.kosId, { id: r.kosId, name: r.kosName });
+    }
+    return [...map.values()];
+  }, [kos.data, queryClient]);
   const selectedKos = kostId || (options.length === 1 ? options[0].id : '');
 
   const errors = {
@@ -98,14 +108,22 @@ export function RoomUnitDialog({ loading, onClose, onSubmit }: RoomUnitDialogPro
         <label htmlFor="unit-kos" className={fieldLabel}>
           Kos <span className="text-danger">*</span>
         </label>
-        <select id="unit-kos" value={selectedKos} onChange={(e) => setKostId(e.target.value)} disabled={kos.isPending} className={fieldControl}>
-          <option value="">{kos.isPending ? 'Memuat kos…' : options.length ? '-- Pilih Kos --' : 'Belum ada kos terdaftar'}</option>
+        <select id="unit-kos" value={selectedKos} onChange={(e) => setKostId(e.target.value)} disabled={kos.isPending && options.length === 0} className={fieldControl}>
+          <option value="">{kos.isPending && options.length === 0 ? 'Memuat kos…' : options.length ? '-- Pilih Kos --' : 'Belum ada kos terdaftar'}</option>
           {options.map((k) => (
             <option key={k.id} value={k.id}>
               {k.name}
             </option>
           ))}
         </select>
+        {kos.isError && (
+          <p className="flex items-center gap-2 text-2xs text-danger">
+            <span>Gagal memuat daftar kos terbaru.</span>
+            <button type="button" onClick={() => void kos.refetch()} className="font-semibold underline">
+              Coba lagi
+            </button>
+          </p>
+        )}
         {err('kos')}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">

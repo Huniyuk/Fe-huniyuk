@@ -1,20 +1,25 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
+import { useAuthStore } from '@/shared/stores/auth.store';
+import { cn } from '@/shared/utils/cn';
 import { getErrorMessage, notifyApiError } from '@/shared/utils/error-handler';
-import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { AppShell } from '@/features/account';
 import { NotificationCard } from '@/features/notifications/components/NotificationCard';
 import { NotificationFilters } from '@/features/notifications/components/NotificationFilters';
+import { notificationKeys } from '@/features/notifications/api/notifications.keys';
 import { GROUP_LABEL, GROUP_ORDER } from '@/features/notifications/data/notifications.data';
 import { useDeleteNotification, useMarkAllNotificationsRead, useMarkNotificationRead, useNotificationList } from '@/features/notifications/hooks/useNotifications';
-import type { NotificationFilters as Filters } from '@/features/notifications/types/notification.type';
+import type { NotificationFilters as Filters, NotificationPage } from '@/features/notifications/types/notification.type';
 
 const DEFAULT_FILTERS: Filters = { kategori: 'semua', status: 'semua', rentang: 'semua', search: '' };
 const ghostBtn =
   'flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-50';
 
 export function NotificationsView() {
+  const queryClient = useQueryClient();
+  const role = useAuthStore((s) => s.user?.role ?? 'penghuni_kos');
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [searchInput, setSearchInput] = useState('');
   const list = useNotificationList(filters);
@@ -23,18 +28,23 @@ export function NotificationsView() {
   const remove = useDeleteNotification();
 
   useEffect(() => {
-    document.title = 'Pusat Notifikasi | HuniYuk';
-  }, []);
-
-  useEffect(() => {
     const t = setTimeout(() => setFilters((f) => (f.search === searchInput ? f : { ...f, search: searchInput })), 400);
     return () => clearTimeout(t);
   }, [searchInput]);
 
-  const items = useMemo(() => (list.data?.pages ?? []).flatMap((p) => p.items), [list.data]);
+  const allCached = queryClient.getQueryData<InfiniteData<NotificationPage>>(notificationKeys.list(role, DEFAULT_FILTERS));
+  const rawItems = useMemo(() => (list.data?.pages ?? []).flatMap((p) => p.items), [list.data]);
+  const items = useMemo(() => {
+    if (rawItems.length > 0 || filters.kategori === 'semua' || !allCached) return rawItems;
+    const allItems = allCached.pages.flatMap((p) => p.items);
+    const byCategory = allItems.filter((n) => n.category === filters.kategori);
+    return byCategory.length > 0 ? byCategory : rawItems;
+  }, [rawItems, filters.kategori, allCached]);
+
   const firstPage = list.data?.pages[0];
-  const unread = firstPage?.unreadTotal ?? 0;
-  const counts = firstPage?.counts ?? { semua: 0 };
+  const allFirstPage = allCached?.pages[0];
+  const unread = firstPage?.unreadTotal ?? allFirstPage?.unreadTotal ?? 0;
+  const counts = (allFirstPage?.counts && Object.keys(allFirstPage.counts).length > 1 ? allFirstPage.counts : firstPage?.counts) ?? { semua: 0 };
 
   const onMarkAll = () =>
     markAll.mutate(undefined, { onSuccess: () => toast.success('Semua notifikasi ditandai sudah dibaca.'), onError: notifyApiError });
@@ -84,10 +94,8 @@ export function NotificationsView() {
             {fresh > 0 && <span className="text-xs font-semibold text-brand">{fresh} pesan baru</span>}
             <span aria-hidden="true" className="h-px flex-1 bg-line/60" />
           </div>
-          {group.map((n, i) => (
-            <MotionItem key={n.id} index={i % 15}>
-              <NotificationCard item={n} onRead={onRead} onDelete={onDelete} deleting={remove.isPending && remove.variables === n.id} />
-            </MotionItem>
+          {group.map((n) => (
+            <NotificationCard key={n.id} item={n} onRead={onRead} onDelete={onDelete} deleting={remove.isPending && remove.variables === n.id} />
           ))}
         </section>
       );
@@ -101,7 +109,13 @@ export function NotificationsView() {
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-extrabold text-ink sm:text-[34px]">Pusat Notifikasi</h1>
-              <span className="rounded-full bg-danger px-3 py-1 text-xs font-bold text-white shadow-sm" aria-live="polite">
+              <span
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-bold',
+                  unread > 0 ? 'bg-danger text-white shadow-sm' : 'bg-surface-mid text-muted',
+                )}
+                aria-live="polite"
+              >
                 {unread} Belum Dibaca
               </span>
             </div>
@@ -126,10 +140,13 @@ export function NotificationsView() {
         {body}
 
         {list.hasNextPage && (
-          <div className="flex justify-center pt-2">
+          <div className="flex flex-col items-center gap-2 pt-2">
+            {list.isFetchNextPageError && (
+              <p className="text-xs font-medium text-danger">Gagal memuat halaman berikutnya.</p>
+            )}
             <button type="button" onClick={() => void list.fetchNextPage()} disabled={list.isFetchingNextPage} className={`${ghostBtn} rounded-full px-6 py-3`}>
               <Icon icon="material-symbols:history" className="size-4" aria-hidden="true" />
-              {list.isFetchingNextPage ? 'Memuat…' : 'Muat Notifikasi Sebelumnya'}
+              {list.isFetchingNextPage ? 'Memuat…' : list.isFetchNextPageError ? 'Coba Muat Lagi' : 'Muat Notifikasi Sebelumnya'}
             </button>
           </div>
         )}

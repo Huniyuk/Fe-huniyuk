@@ -7,6 +7,9 @@ export type PaymentBadgeVariant = 'booking' | 'paid' | 'va';
 export interface ReservationItem {
   id: string;
   hasServerId: boolean;
+  kostId: string | null;
+  kamarId: string | null;
+  kosName: string;
   tenantName: string;
   avatarUrl: string | null;
   profileTag: string;
@@ -32,4 +35,10 @@ export interface DecideReservationPayload {
   id: string;
   state: Exclude<ReservationState, 'menunggu'>;
   alasanPenolakan?: string;
+  kamarId?: string;
+}
+export interface RoomChoice {
+  id: string;
+  label: string;
+  unitsLeft: number;
 }

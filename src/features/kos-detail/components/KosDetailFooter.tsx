@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { BRAND_EMAIL, BRAND_HOURS, COPYRIGHT_YEAR } from '@/shared/config/brand';
 import { PATHS } from '@/shared/config/paths';
 
 const explore = ['Kos Dekat Kampus', 'Kos Dekat Stasiun MRT & KRL', 'Kos Putri Eksklusif', 'Kos Pasutri & Campur', 'Promo Kos Spesial'];
@@ -64,11 +65,11 @@ export function KosDetailFooter() {
           <div className="flex flex-col gap-3">
             <h2 className={heading}>Hubungi Tim HuniYuk</h2>
             <p className="max-w-[220px] text-sm leading-6 text-body">
-              Layanan pelanggan siaga setiap hari 08.00 - 22.00 WIB untuk membantu proses check-in Anda.
+              Layanan pelanggan siaga {BRAND_HOURS} untuk membantu proses check-in Anda.
             </p>
-            <a href="mailto:support@huniyuk.id" className="flex items-center gap-1.5 text-sm text-ink hover:text-brand">
+            <a href={`mailto:${BRAND_EMAIL}`} className="flex items-center gap-1.5 text-sm text-ink hover:text-brand">
               <Icon icon="material-symbols:support-agent" className="size-4 text-brand-green" aria-hidden="true" />
-              support@huniyuk.id
+              {BRAND_EMAIL}
             </a>
             <p className="flex items-center gap-1.5 text-sm text-ink">
               <Icon icon="material-symbols:location-on-outline" className="size-4 text-brand-green" aria-hidden="true" />
@@ -80,7 +81,7 @@ export function KosDetailFooter() {
         <div className="flex flex-col gap-4 text-xs text-body sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-1.5">
             <Icon icon="material-symbols:shield-outline" className="size-4 text-brand-green" aria-hidden="true" />
-            © {new Date().getFullYear()} HuniYuk Indonesia. Hak Cipta Dilindungi Undang-Undang.
+            © {COPYRIGHT_YEAR} HuniYuk Indonesia. Hak Cipta Dilindungi Undang-Undang.
           </p>
           <ul className="flex flex-wrap gap-5">
             {legal.map((label) => (

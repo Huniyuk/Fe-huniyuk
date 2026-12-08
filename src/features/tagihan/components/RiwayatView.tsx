@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { PATHS } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
@@ -22,10 +22,6 @@ export function RiwayatView() {
   const { isPending, isError, error, refetch, isRefetching, isPlaceholderData } = r.query;
   const kuitansi = usePrintKuitansi();
   const [filterOpen, setFilterOpen] = useState(false);
-
-  useEffect(() => {
-    document.title = 'Riwayat Pembayaran | HuniYuk';
-  }, []);
 
   const onDownload = (t: Tagihan) => kuitansi.print(t.id);
 

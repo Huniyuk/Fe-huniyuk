@@ -11,6 +11,7 @@ import { getErrorMessage } from '@/shared/utils/error-handler';
 import { useCheckin, useDecideMovement } from '@/features/owner-checkin/hooks/useCheckin';
 import { MovementCard } from '@/features/owner-checkin/components/MovementCard';
 import { RejectMovementDialog } from '@/features/owner-checkin/components/RejectMovementDialog';
+import { ApproveReservationDialog } from '@/features/owner-reservations/components/ApproveReservationDialog';
 import type { MovementRequest, MovementTab } from '@/features/owner-checkin/types/checkin.type';
 
 const TABS: { value: MovementTab; label: string }[] = [
@@ -43,6 +44,7 @@ export function CheckinView() {
   const c = useCheckin();
   const decide = useDecideMovement();
   const [rejecting, setRejecting] = useState<MovementRequest | null>(null);
+  const [approving, setApproving] = useState<MovementRequest | null>(null);
 
   const run = (m: MovementRequest, ok: boolean, alasan?: string) =>
     decide.mutate(
@@ -55,7 +57,7 @@ export function CheckinView() {
         onError: (e) => toast.error(getErrorMessage(e)),
       },
     );
-  const onDecide = (m: MovementRequest, ok: boolean) => (ok ? run(m, true) : setRejecting(m));
+  const onDecide = (m: MovementRequest, ok: boolean) => (ok ? setApproving(m) : setRejecting(m));
   const busyId = decide.isPending ? `in-${decide.variables?.id ?? ''}` : null;
   const empty = !c.query.isPending && !c.query.isError && c.checkins.length + c.checkouts.length === 0;
 
@@ -91,6 +93,12 @@ export function CheckinView() {
         {c.query.isError && <p className="rounded-2xl bg-white p-10 text-center text-sm text-danger">{getErrorMessage(c.query.error)}</p>}
       </div>
 
+      {approving && (
+        <ApproveReservationDialog
+          target={{ id: approving.reservationId, kostId: approving.kostId, kamarId: approving.kamarId, tenantName: approving.tenant, kosName: approving.kosName }}
+          onClose={() => setApproving(null)}
+        />
+      )}
       {rejecting && <RejectMovementDialog item={rejecting} loading={decide.isPending} onClose={() => setRejecting(null)} onConfirm={(reason) => run(rejecting, false, reason)} />}
     </AppShell>
   );

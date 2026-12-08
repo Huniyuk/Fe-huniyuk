@@ -23,6 +23,8 @@ function base(r: ReservationApi) {
   const months = r.durasi_bulan ?? 1;
   return {
     reservationId: String(r.id),
+    kostId: r.kost_id ?? null,
+    kamarId: r.kamar_id ?? null,
     kosName: r.nama_kost?.trim() || 'Kos',
     tenant: r.nama_penyewa?.trim() || 'Penyewa',
     room,

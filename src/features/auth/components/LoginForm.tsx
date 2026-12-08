@@ -1,7 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation } from 'react-router-dom';
-import { Icon } from '@iconify/react';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { PATHS } from '@/shared/config/paths';
@@ -10,6 +9,7 @@ import { AuthLayout } from '@/features/auth/components/AuthLayout';
 import { AuthHeading, AuthTabs } from '@/features/auth/components/AuthHeader';
 import { CheckboxField, FormField, PasswordInput } from '@/features/auth/components/FormFields';
 import { useLogin } from '@/features/auth/hooks/useAuthMutations';
+import { GoogleButton } from '@/features/auth/components/GoogleButton';
 import { loginSchema, type LoginFormValues } from '@/features/auth/schemas/login.schema';
 
 interface LoginLocationState {
@@ -103,16 +103,7 @@ export function LoginForm() {
           <span className="h-px flex-1 bg-slate-200" />
         </div>
 
-        <Button
-          type="button"
-          variant="secondary"
-          disabled
-          title="Login Google belum tersedia di backend"
-          className="border border-slate-200 bg-white py-3 text-[15px] text-slate-700"
-        >
-          <Icon icon="logos:google-icon" className="size-4" aria-hidden="true" />
-          Masuk dengan Google
-        </Button>
+        <GoogleButton />
 
         <p className="text-center text-[13px] font-medium text-slate-500">
           Belum punya akun?{' '}

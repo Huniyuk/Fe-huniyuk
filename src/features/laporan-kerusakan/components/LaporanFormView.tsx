@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { PATHS } from '@/shared/config/paths';
@@ -19,10 +18,6 @@ const BACK_TO_LIST = PATHS.tenantComplaints;
 export function LaporanFormView() {
   const navigate = useNavigate();
   const f = useLaporanForm();
-
-  useEffect(() => {
-    document.title = 'Buat Laporan Kerusakan | HuniYuk';
-  }, []);
 
   const draft = f.result?.kind === 'draft';
 

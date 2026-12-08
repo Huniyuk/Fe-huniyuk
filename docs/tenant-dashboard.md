@@ -35,3 +35,6 @@ Nama & avatar di header diambil dari sesi login (`GET /auth/me`).
 - **Informasi Penting Kos:** nama, alamat, dan deskripsi kos aktif dari `GET /view-kost-details/{kost_id}`. Bila belum ada kos aktif, kartu menampilkan pesan kosong.
 - **Laporan:** BE kini memasang middleware `active.kost`. Penyewa tanpa kos aktif mendapat 403 dan halaman Laporan menampilkan `NoActiveKos`.
 - **Catatan:** data kamar diturunkan dari tagihan aktif. Backend belum punya endpoint "kamar saya", jadi kalau semua tagihan sudah lunas, detail kos tidak tampil.
+
+## Catatan Penyewa Tanpa Kos Aktif
+- `GET /tenant/damage-reports/dashboard-summary` membalas 403 untuk penyewa tanpa kos aktif. `laporanApi.dashboardSummary` memperlakukan 403 sebagai data kosong, jadi query tidak diulang dan overlay loading tidak tertahan.

@@ -73,11 +73,25 @@ export function HeroSection() {
 
             <h1
               id="hero-title"
-              className="max-w-[640px] text-[38px] leading-[1.12] font-extrabold tracking-[-0.03em] text-ink sm:text-5xl lg:text-[54px] lg:leading-[62px]"
+              className="max-w-[640px] text-[38px] leading-[1.22] font-extrabold tracking-[-0.03em] text-ink sm:text-5xl lg:text-[54px] lg:leading-[68px]"
             >
               Temukan Kos Impianmu yang{' '}
-              <span className="text-brand underline decoration-brand-green/55 decoration-wavy decoration-[3.5px] underline-offset-[10px]">
+              <span className="relative inline-block pb-1 text-brand">
                 Nyaman, Strategis,
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 240 12"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-2.5 w-full text-brand-green/60"
+                >
+                  <path
+                    d="M2 7C22 2 42 11 62 6C82 1 102 10 122 6C142 2 162 11 182 6C202 1 222 10 238 5"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </span>{' '}
               dan Terpercaya
             </h1>

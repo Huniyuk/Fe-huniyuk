@@ -16,7 +16,7 @@ const SPINNER_DELAY_MS = 250;
  */
 export function GlobalLoadingOverlay() {
   const mutating = useIsMutating({ predicate: (m) => m.meta?.background !== true }) > 0;
-  const fetching = useIsFetching({ predicate: (q) => q.state.data === undefined && q.meta?.background !== true }) > 0;
+  const fetching = useIsFetching({ predicate: (q) => q.state.data === undefined && q.meta?.blocking === true }) > 0;
   const busy = mutating || fetching;
   const [spinnerVisible, setSpinnerVisible] = useState(false);
 

@@ -11,9 +11,10 @@ interface PaymentMethodsProps {
   value: MetodePembayaran;
   onChange: (value: MetodePembayaran) => void;
   disabled?: boolean;
+  hasInstruction?: boolean;
 }
 
-export function PaymentMethods({ value, onChange, disabled }: PaymentMethodsProps) {
+export function PaymentMethods({ value, onChange, disabled, hasInstruction = false }: PaymentMethodsProps) {
   return (
     <Card aria-labelledby="kanal-pembayaran" className="flex flex-col gap-6 p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -71,7 +72,9 @@ export function PaymentMethods({ value, onChange, disabled }: PaymentMethodsProp
       </MotionGroup>
       <p className="flex items-center gap-2 text-2xs text-muted">
         <Icon icon="material-symbols:info-outline" className="size-4" aria-hidden="true" />
-        Nomor Virtual Account / kode QR dibuat otomatis setelah Anda menekan Bayar Sekarang.
+        {hasInstruction
+          ? 'Nomor Virtual Account / kode QR baru dibuat otomatis setelah Anda menekan Buat Ulang Instruksi Bayar.'
+          : 'Nomor Virtual Account / kode QR dibuat otomatis setelah Anda menekan Bayar Sekarang.'}
       </p>
     </Card>
   );

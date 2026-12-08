@@ -9,6 +9,8 @@ import { cn } from '@/shared/utils/cn';
 import { getErrorMessage } from '@/shared/utils/error-handler';
 import { useDecideReservation, useReservations } from '@/features/owner-reservations/hooks/useReservations';
 import { ReservationCard } from '@/features/owner-reservations/components/ReservationCard';
+import { ApproveReservationDialog } from '@/features/owner-reservations/components/ApproveReservationDialog';
+import { ReservationDetailDialog } from '@/features/owner-reservations/components/ReservationDetailDialog';
 import type { ReservationItem, ReservationTab } from '@/features/owner-reservations/types/reservations.type';
 
 const TABS: { value: ReservationTab; label: string }[] = [
@@ -19,23 +21,23 @@ const TABS: { value: ReservationTab; label: string }[] = [
 ];
 
 export function ReservationsView() {
-  const { isPending, isError, items, counts, tab, setTab } = useReservations();
+  const { isPending, isError, items, counts, tab, setTab, search, setSearch } = useReservations();
   const decide = useDecideReservation();
   const [rejecting, setRejecting] = useState<ReservationItem | null>(null);
   const [alasanPenolakan, setAlasanPenolakan] = useState('');
 
-  const handleDecision = (item: ReservationItem, approved: boolean, reason?: string) => {
+  const [approving, setApproving] = useState<ReservationItem | null>(null);
+  const [detail, setDetail] = useState<ReservationItem | null>(null);
+
+  const reject = (item: ReservationItem, reason: string) => {
+    if (!reason.trim()) return void toast.error('Alasan penolakan wajib diisi.');
     decide.mutate(
-      {
-        id: item.id,
-        state: approved ? 'disetujui' : 'ditolak',
-        alasanPenolakan: approved ? undefined : reason?.trim() || undefined,
-      },
+      { id: item.id, state: 'ditolak', alasanPenolakan: reason.trim() },
       {
         onSuccess: () => {
           setRejecting(null);
           setAlasanPenolakan('');
-          toast.success(`Reservasi ${item.tenantName} (${item.roomName}) ${approved ? 'disetujui' : 'ditolak'}.`);
+          toast.success(`Reservasi ${item.tenantName} ditolak.`);
         },
         onError: (err) => toast.error(getErrorMessage(err)),
       },
@@ -97,6 +99,22 @@ export function ReservationsView() {
             </div>
           </div>
 
+          <label className="relative max-w-md">
+            <span className="sr-only">Cari reservasi</span>
+            <Icon
+              icon="material-symbols:search"
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama calon penghuni, kos, nomor WA, atau catatan..."
+              className="w-full rounded-xl border border-slate-200 bg-surface-low py-2.5 pr-4 pl-10 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20"
+            />
+          </label>
+
           {isPending ? (
             <div role="status" aria-label="Memuat reservasi" className="flex flex-col gap-4">
               <div className="h-52 animate-pulse rounded-2xl bg-slate-100" />
@@ -117,7 +135,8 @@ export function ReservationsView() {
                   <ReservationCard
                     item={item}
                     busy={busyId === item.id}
-                    onApprove={() => handleDecision(item, true)}
+                    onDetail={() => setDetail(item)}
+                    onApprove={() => setApproving(item)}
                     onReject={() => {
                       setAlasanPenolakan('');
                       setRejecting(item);
@@ -164,7 +183,7 @@ export function ReservationsView() {
           setRejecting(null);
           setAlasanPenolakan('');
         }}
-        onConfirm={() => rejecting && handleDecision(rejecting, false, alasanPenolakan)}
+        onConfirm={() => rejecting && reject(rejecting, alasanPenolakan)}
         loading={decide.isPending}
         title="Tolak pengajuan reservasi?"
         confirmLabel="Tolak Reservasi"
@@ -176,7 +195,7 @@ export function ReservationsView() {
                 <strong>{rejecting.roomName}</strong> akan ditolak.
               </p>
               <label className="flex flex-col gap-1 text-left">
-                <span className="text-xs font-semibold text-ink">Alasan penolakan (opsional)</span>
+                <span className="text-xs font-semibold text-ink">Alasan penolakan (wajib, dikirim ke penyewa)</span>
                 <input
                   type="text"
                   value={alasanPenolakan}
@@ -191,6 +210,10 @@ export function ReservationsView() {
           )
         }
       />
+      {approving && (
+        <ApproveReservationDialog target={approving} onClose={() => setApproving(null)} />
+      )}
+      <ReservationDetailDialog item={detail} onClose={() => setDetail(null)} />
     </AppShell>
   );
 }

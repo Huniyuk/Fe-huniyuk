@@ -2,9 +2,21 @@ export interface FaqEntry {
   category: string;
   question: string;
   answer: string;
+  keywords?: string[];
 }
 
-export const popularKeywords = ['Booking Kos Baru', 'Jaminan Uang Kembali', 'Lapor Kerusakan AC', 'Registrasi Juragan', 'Perpanjang Sewa'];
+export interface PopularKeyword {
+  label: string;
+  query: string;
+}
+
+export const popularKeywords: PopularKeyword[] = [
+  { label: 'Booking Kos Baru', query: 'Booking Kos' },
+  { label: 'Jaminan Uang Kembali', query: 'Uang Kembali' },
+  { label: 'Lapor Kerusakan AC', query: 'Kerusakan AC' },
+  { label: 'Registrasi Juragan', query: 'Juragan Kos' },
+  { label: 'Perpanjang Sewa', query: 'Perpanjang Sewa' },
+];
 
 export const faqEntries: FaqEntry[] = [
   {
@@ -12,12 +24,21 @@ export const faqEntries: FaqEntry[] = [
     question: 'Bagaimana cara memesan kamar kos melalui HuniYuk?',
     answer:
       'Cari kos lewat kolom pencarian, buka detail kamar, lalu klik "Booking". Isi tanggal mulai sewa, pilih metode pembayaran, dan selesaikan pembayaran ke rekening escrow. Booking terkonfirmasi otomatis begitu pembayaran terverifikasi.',
+    keywords: ['Booking Kos Baru', 'pesan kamar'],
+  },
+  {
+    category: 'Pemesanan & Sewa',
+    question: 'Bagaimana cara memperpanjang masa sewa kamar kos?',
+    answer:
+      'Tagihan perpanjangan sewa diterbitkan otomatis sebelum masa sewa berakhir di menu "Tagihan & Pembayaran" pada dashboard penyewa. Anda cukup membayar tagihan tersebut via QRIS atau Virtual Account untuk memperpanjang masa sewa tanpa perlu reservasi ulang.',
+    keywords: ['Perpanjang Sewa', 'perpanjangan sewa'],
   },
   {
     category: 'Pembayaran & Escrow',
     question: 'Apakah uang sewa saya aman jika kamar tidak sesuai dengan foto?',
     answer:
       'Aman. Dana sewa ditahan di rekening escrow HuniYuk dan baru diteruskan ke pemilik setelah kamu check-in. Jika kamar berbeda dari deskripsi, ajukan komplain dalam 1×24 jam dan dana dikembalikan 100%.',
+    keywords: ['Jaminan Uang Kembali', 'refund'],
   },
   {
     category: 'Pembayaran & Escrow',
@@ -52,6 +73,7 @@ export const faqEntries: FaqEntry[] = [
     question: 'Bagaimana prosedur mendaftarkan properti kos saya ke HuniYuk & jadwal pencairan dana?',
     answer:
       'Daftar sebagai Pemilik Kos, lengkapi data properti dan dokumen legalitas, lalu tim kami menjadwalkan survei verifikasi. Dana sewa dicairkan ke rekening pemilik H+1 setelah penyewa check-in.',
+    keywords: ['Registrasi Juragan', 'daftar pemilik'],
   },
 ];
 

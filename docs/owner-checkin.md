@@ -30,7 +30,8 @@
 | Method | Endpoint | Dipakai untuk | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/owner/view-reservation?per_page=100` | Daftar permohonan | `data[]`: `ReservarsiResource` (`nama_penyewa`, `nama_kost`, `kamar`, `tanggal_masuk`, `tanggal_keluar`, `durasi_bulan`, `status`, `label_pembayaran`, `sudah_lunas`) |
-| `PATCH` | `/api/owner/update_status/{id}` | Setujui / tolak check-in | Body: `{ status: disetujui \| ditolak, alasan_penolakan }`. Alasan **wajib** bila ditolak |
+| `PATCH` | `/api/owner/update_status/{id}` | Setujui / tolak check-in | Body: `{ status: disetujui \| ditolak, alasan_penolakan, kamar_id }`. Alasan **wajib** bila ditolak. `kamar_id` **wajib** saat menyetujui bila kos punya data kamar |
+| `GET` | `/api/owner/kosts/{kostId}/rooms` | Pilihan kamar di dialog persetujuan | `sisa_unit` 0 ditampilkan nonaktif |
 
 Turunan data di FE (`api/checkin.mapper.ts`):
 - Reservasi `pending` → permohonan **check-in** menunggu persetujuan.
@@ -44,3 +45,7 @@ Turunan data di FE (`api/checkin.mapper.ts`):
 - Panel **Aktivitas Check-in / Check-out** di dashboard owner memakai query yang sama lewat `owner-dashboard/hooks/useOwnerMovements.ts` (3 item teratas).
 - **Catatan backend:** belum ada endpoint persetujuan check-out / pengembalian deposit, sehingga check-out hanya ditampilkan sebagai jadwal.
 
+## Persetujuan dengan Pemilihan Kamar
+- Halaman Reservasi (`/pemilik/reservasi`) dan Check-in memakai `owner-reservations/components/ApproveReservationDialog.tsx`.
+- Dialog memuat kamar kos terkait. Bila kos belum punya kamar, persetujuan dikirim tanpa `kamar_id`.
+- Penolakan di halaman Reservasi kini mewajibkan alasan (sesuai aturan BE `required_if:status,ditolak`).

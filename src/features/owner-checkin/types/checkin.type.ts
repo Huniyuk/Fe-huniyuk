@@ -13,6 +13,8 @@ export interface MovementCheck {
 export interface MovementRequest {
   id: string;
   reservationId: string;
+  kostId: string | null;
+  kamarId: string | null;
   kind: MovementKind;
   state: MovementState;
   schedule: string;

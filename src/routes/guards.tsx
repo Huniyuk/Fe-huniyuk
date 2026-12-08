@@ -13,10 +13,11 @@ interface FromState {
 export function RequireAuth({ roles, children }: { roles?: Role[]; children: ReactNode }) {
   const token = useAuthStore((s) => s.token);
   const user = useAuthStore((s) => s.user);
+  const endedByLogout = useAuthStore((s) => s.endedByLogout);
   const location = useLocation();
   const { isPending, isError } = useCurrentUser();
 
-  if (!token) return <Navigate to={PATHS.login} replace state={{ from: location.pathname } satisfies FromState} />;
+  if (!token) return <Navigate to={PATHS.login} replace state={endedByLogout ? undefined : ({ from: location.pathname } satisfies FromState)} />;
   if (!user && isPending) return <FullPageLoader />;
   if (!user && isError) return <Navigate to={PATHS.login} replace />;
   if (roles && user?.role && !roles.includes(user.role)) return <Navigate to={dashboardPathFor(user.role)} replace />;
@@ -32,7 +33,9 @@ export function GuestOnly({ children }: { children: ReactNode }) {
   if (token && !user && isPending) return <FullPageLoader />;
   if (token && user) {
     const from = (location.state as FromState | null)?.from;
-    return <Navigate to={from ?? dashboardPathFor(user.role)} replace />;
+    const home = dashboardPathFor(user.role);
+    const sameRoleArea = Boolean(from && from.startsWith(home));
+    return <Navigate to={sameRoleArea ? from! : home} replace />;
   }
   return children;
 }

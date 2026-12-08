@@ -28,6 +28,25 @@ export function useLogin() {
   });
 }
 
+export function useGoogleRedirect() {
+  return useMutation({
+    mutationFn: authApi.googleRedirectUrl,
+    onSuccess: (url) => window.location.assign(url),
+  });
+}
+
+export function useGoogleExchange() {
+  const storeSession = useStoreSession();
+  return useMutation({
+    mutationFn: async (code: string) => {
+      const result = await authApi.googleExchange(code);
+      if (!result.token) throw new Error('Server tidak mengirim token login Google.');
+      return result;
+    },
+    onSuccess: storeSession,
+  });
+}
+
 export function useRegister() {
   const storeSession = useStoreSession();
   return useMutation({
@@ -38,11 +57,11 @@ export function useRegister() {
 
 export function useLogout() {
   const queryClient = useQueryClient();
-  const clear = useAuthStore((s) => s.clear);
+  const logout = useAuthStore((s) => s.logout);
   return useMutation({
     mutationFn: () => authApi.logout(),
     onSettled: () => {
-      clear();
+      logout();
       queryClient.clear();
     },
   });

@@ -23,8 +23,14 @@ function readDraft(): PropertyFormValues {
 
 function writeDraft(v: PropertyFormValues | null) {
   try {
-    if (v) localStorage.setItem(DRAFT_KEY, JSON.stringify(v));
-    else localStorage.removeItem(DRAFT_KEY);
+    if (v) {
+      const { foto_file: _f, dokumen_sertifikat: _s, dokumen_pbb: _p, dokumen_ktp: _k, ...serializable } = v;
+      void _f;
+      void _s;
+      void _p;
+      void _k;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(serializable));
+    } else localStorage.removeItem(DRAFT_KEY);
   } catch {
     return;
   }

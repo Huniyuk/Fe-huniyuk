@@ -22,9 +22,10 @@ interface ReservationCardProps {
   busy: boolean;
   onApprove: () => void;
   onReject: () => void;
+  onDetail: () => void;
 }
 
-export function ReservationCard({ item, busy, onApprove, onReject }: ReservationCardProps) {
+export function ReservationCard({ item, busy, onApprove, onReject, onDetail }: ReservationCardProps) {
   const lock = { disabled: busy || !item.hasServerId, title: item.hasServerId ? undefined : 'ID reservasi belum tersedia dari server' };
   return (
     <article
@@ -127,7 +128,7 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
           <div key={c.label} className="flex flex-col gap-0.5">
             <dt className="text-2xs font-medium text-muted">{c.label}</dt>
             <dd className={cn('text-sm font-bold', c.accent ? 'text-brand' : 'text-ink')}>{c.value}</dd>
-            <dd className="text-xs text-muted">{c.sub}</dd>
+            {c.sub && c.sub !== c.value && <dd className="text-xs text-muted">{c.sub}</dd>}
           </div>
         ))}
       </dl>
@@ -151,7 +152,15 @@ export function ReservationCard({ item, busy, onApprove, onReject }: Reservation
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onDetail}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-slate-50"
+          >
+            <Icon icon="material-symbols:visibility-outline" className="size-4 text-brand" aria-hidden="true" />
+            Lihat Detail
+          </button>
           {item.phone && (
             <a
               href={waLink(item.phone)}

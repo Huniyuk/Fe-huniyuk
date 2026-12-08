@@ -19,7 +19,7 @@ const STATUS_MAP: Record<string, CurationStatus> = {
 
 export const curationStatusOf = (raw: string | null) => STATUS_MAP[(raw ?? '').toLowerCase()] ?? 'menunggu';
 
-const priceOf = (h: AdminKosApi['harga']): number | null => {
+export const priceOf = (h: AdminKosApi['harga']): number | null => {
   if (h && typeof h === 'object') return h.sewa_per_bulan ?? null;
   const n = Number(h);
   return Number.isFinite(n) && n > 0 ? n : null;

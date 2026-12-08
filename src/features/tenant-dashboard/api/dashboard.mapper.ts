@@ -109,6 +109,7 @@ export function buildBill(t: Tagihan | null): Bill | null {
   return {
     period: formatMonthYear(t.periodStart) ?? 'Tagihan Aktif',
     dueLabel: t.dueDate ? `Jatuh tempo ${formatDateShort(t.dueDate)}` : STATUS_META[t.status].label,
+    total: t.total,
     items: t.items.length ? t.items.map((i) => ({ label: i.label, amount: i.amount })) : [{ label: t.title, amount: t.total }],
     paymentMethods: METODE_OPTIONS.map((m) => m.label.replace(' Virtual Account', ' VA').replace(' Instant Pay', '')),
     note: 'Terverifikasi otomatis 24/7 tanpa perlu kirim struk fisik.',
