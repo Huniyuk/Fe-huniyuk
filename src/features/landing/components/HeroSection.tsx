@@ -46,7 +46,7 @@ export function HeroSection() {
       aria-labelledby="hero-title"
       className="relative overflow-hidden bg-[linear-gradient(110deg,#F4FBF9_0%,#F8FCFB_46%,#DCF5EC_82%,#CFF0E4_100%)] pt-8 pb-12 lg:pt-11 lg:pb-16"
     >
-     {/* Dekorasi 4 lingkaran mint sesuai referensi Figma */}
+      {/* Dekorasi 4 lingkaran mint sesuai referensi Figma */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-[62px] right-[30%] size-[140px] rounded-full bg-[#6CF8BB]/40"
@@ -76,20 +76,21 @@ export function HeroSection() {
               className="max-w-[640px] text-[38px] leading-[1.22] font-extrabold tracking-[-0.03em] text-ink sm:text-5xl lg:text-[54px] lg:leading-[68px]"
             >
               Temukan Kos Impianmu yang{' '}
-              <span className="relative inline-block pb-1 text-brand">
+              <span className="relative inline-block pb-1.5 text-brand">
                 Nyaman, Strategis,
                 <svg
                   aria-hidden="true"
-                  viewBox="0 0 240 12"
+                  viewBox="0 0 360 14"
                   fill="none"
                   preserveAspectRatio="none"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-2.5 w-full text-brand-green/60"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-3 w-full text-brand-light/55"
                 >
                   <path
-                    d="M2 7C22 2 42 11 62 6C82 1 102 10 122 6C142 2 162 11 182 6C202 1 222 10 238 5"
+                    d="M2 7 Q 7 2, 12 7 T 22 7 T 32 7 T 42 7 T 52 7 T 62 7 T 72 7 T 82 7 T 92 7 T 102 7 T 112 7 T 122 7 T 132 7 T 142 7 T 152 7 T 162 7 T 172 7 T 182 7 T 192 7 T 202 7 T 212 7 T 222 7 T 232 7 T 242 7 T 252 7 T 262 7 T 272 7 T 282 7 T 292 7 T 302 7 T 312 7 T 322 7 T 332 7 T 342 7 T 352 7 T 358 7"
                     stroke="currentColor"
-                    strokeWidth="3"
+                    strokeWidth="3.2"
                     strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
                 </svg>
               </span>{' '}
