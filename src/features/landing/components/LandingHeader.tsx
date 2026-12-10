@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { useSpring, animated } from '@react-spring/web';
 import { cn } from '@/shared/utils/cn';
 import { PATHS } from '@/shared/config/paths';
 import { ROLES } from '@/shared/types/role.type';
@@ -19,6 +20,13 @@ const ROLE_CONFIG: Record<string, { label: string; path: string }> = {
 
 export function LandingHeader({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [bursting, setBursting] = useState(false);
+
+  const navRef = useRef<HTMLElement>(null);
+  const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const burstTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const { pathname, hash } = useLocation();
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
@@ -30,17 +38,72 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
   const ctaPath = isLoggedIn ? (roleNav?.path ?? PATHS.tenant) : PATHS.login;
   const advertisePath = isLoggedIn && user?.role === ROLES.OWNER ? PATHS.ownerPropertyCreate : PATHS.register;
 
-  const isActive = (l: NavLink) => {
-    if (l.href.includes('#')) {
-      const targetHash = l.href.slice(l.href.indexOf('#'));
-      const targetPath = l.href.split('#')[0] || '/';
-      return pathname === targetPath && hash === targetHash;
+  const isActive = useCallback(
+    (l: NavLink) => {
+      if (l.href.includes('#')) {
+        const targetHash = l.href.slice(l.href.indexOf('#'));
+        const targetPath = l.href.split('#')[0] || '/';
+        return pathname === targetPath && hash === targetHash;
+      }
+      if (l.href === '/') {
+        const hasActiveHash = links.some((item) => item.href.includes('#') && item.href.endsWith(hash) && hash !== '');
+        return pathname === '/' && !hasActiveHash;
+      }
+      return pathname === l.href || pathname.startsWith(`${l.href}/`);
+    },
+    [links, pathname, hash],
+  );
+
+  const activeIndex = links.findIndex((l) => isActive(l));
+  const targetIndex = hoveredIdx !== null ? hoveredIdx : activeIndex;
+
+  // Spring untuk posisi X & lebar kapsul sliding pill
+  const [pillSpring, api] = useSpring(() => ({
+    x: 0,
+    width: 0,
+    opacity: 0,
+    config: { tension: 350, friction: 28 },
+  }));
+
+  // Spring untuk efek percikan titik-titik halus saat berpindah menu
+  const burstSpring = useSpring({
+    opacity: bursting ? 1 : 0,
+    scale: bursting ? 1.35 : 0.65,
+    config: { tension: 320, friction: 20 },
+  });
+
+  const syncPillPosition = useCallback(() => {
+    const navEl = navRef.current;
+    const targetEl = targetIndex >= 0 ? itemRefs.current[targetIndex] : null;
+
+    if (!navEl || !targetEl) {
+      api.start({ opacity: 0 });
+      return;
     }
-    if (l.href === '/') {
-      const hasActiveHash = links.some((item) => item.href.includes('#') && item.href.endsWith(hash) && hash !== '');
-      return pathname === '/' && !hasActiveHash;
-    }
-    return pathname === l.href || pathname.startsWith(`${l.href}/`);
+
+    const navRect = navEl.getBoundingClientRect();
+    const targetRect = targetEl.getBoundingClientRect();
+
+    api.start({
+      x: targetRect.left - navRect.left,
+      width: targetRect.width,
+      opacity: 1,
+    });
+  }, [targetIndex, api]);
+
+  useLayoutEffect(() => {
+    syncPillPosition();
+  }, [syncPillPosition, links]);
+
+  useEffect(() => {
+    window.addEventListener('resize', syncPillPosition);
+    return () => window.removeEventListener('resize', syncPillPosition);
+  }, [syncPillPosition]);
+
+  const triggerBurst = () => {
+    if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
+    setBursting(true);
+    burstTimerRef.current = setTimeout(() => setBursting(false), 260);
   };
 
   return (
@@ -51,17 +114,61 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
           <span className="text-2xl leading-8 font-semibold tracking-[-0.025em] text-brand">HuniYuk</span>
         </Link>
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
-          {links.map((l) => (
-            <NavAnchor
-              key={l.label}
-              href={l.href}
-              aria-current={isActive(l) ? 'page' : undefined}
-              className={cn(pill, isActive(l) ? 'bg-brand-light text-on-brand-light' : 'text-body hover:bg-surface-low hover:text-brand')}
+        {/* Desktop Nav dengan Sliding Pill + Micro Particles */}
+        <nav
+          ref={navRef}
+          onMouseLeave={() => setHoveredIdx(null)}
+          aria-label="Navigasi utama"
+          className="relative hidden items-center gap-1 lg:flex"
+        >
+          <animated.div
+            aria-hidden="true"
+            style={{
+              transform: pillSpring.x.to((x) => `translate3d(${x}px, 0, 0)`),
+              width: pillSpring.width,
+              opacity: pillSpring.opacity,
+            }}
+            className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-brand-light shadow-[0_4px_12px_rgba(0,104,95,0.2)]"
+          >
+            {/* Percikan titik halus di sudut kapsul */}
+            <animated.span
+              style={{
+                opacity: burstSpring.opacity,
+                transform: burstSpring.scale.to((s) => `scale(${s})`),
+              }}
+              className="absolute -top-1.5 right-1.5 flex items-center gap-1"
             >
-              {l.label}
-            </NavAnchor>
-          ))}
+              <span className="size-1.5 rounded-full bg-brand-light" />
+              <span className="mt-1.5 size-1 rounded-full bg-aqua" />
+            </animated.span>
+          </animated.div>
+
+          {links.map((l, idx) => {
+            const highlighted = idx === targetIndex;
+
+            return (
+              <NavAnchor
+                key={l.label}
+                ref={(el: HTMLAnchorElement | null) => {
+                  itemRefs.current[idx] = el;
+                }}
+                href={l.href}
+                onMouseEnter={() => {
+                  setHoveredIdx(idx);
+                  triggerBurst();
+                }}
+                onClick={triggerBurst}
+                aria-current={isActive(l) ? 'page' : undefined}
+                className={cn(
+                  pill,
+                  'relative z-10',
+                  highlighted ? 'text-on-brand-light' : 'text-body hover:text-brand',
+                )}
+              >
+                {l.label}
+              </NavAnchor>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-3">
