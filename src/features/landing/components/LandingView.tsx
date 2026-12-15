@@ -1,7 +1,6 @@
 import { LandingHeader } from '@/features/landing/components/LandingHeader';
 import { HeroSection } from '@/features/landing/components/HeroSection';
 import { CategorySection } from '@/features/landing/components/CategorySection';
-import { ListingSection } from '@/features/landing/components/ListingSection';
 import { AdvantageSection } from '@/features/landing/components/AdvantageSection';
 import { StepsSection } from '@/features/landing/components/StepsSection';
 import { TestimonialSection } from '@/features/landing/components/TestimonialSection';
@@ -17,7 +16,6 @@ export function LandingView() {
       <main>
         <HeroSection />
         <CategorySection />
-        <ListingSection />
         <AdvantageSection />
         <StepsSection />
         <TestimonialSection />

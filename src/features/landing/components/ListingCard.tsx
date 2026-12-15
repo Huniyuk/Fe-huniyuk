@@ -17,7 +17,14 @@ const FALLBACK_HIGHLIGHTS = [
   'Diskon 10% Bulan Ini',
 ];
 
-export function ListingCard({ listing, index = 0 }: { listing: KatalogItem; index?: number }) {
+interface ListingCardProps {
+  listing: KatalogItem;
+  index?: number;
+  featured?: boolean;
+  className?: string;
+}
+
+export function ListingCard({ listing, index = 0, featured = false, className }: ListingCardProps) {
   const [saved, setSaved] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -41,13 +48,22 @@ export function ListingCard({ listing, index = 0 }: { listing: KatalogItem; inde
       : FALLBACK_HIGHLIGHTS[index % FALLBACK_HIGHLIGHTS.length]);
 
   return (
-    <article className={cn('group flex h-full flex-col overflow-hidden rounded-3xl bg-white transition-shadow duration-300 hover:shadow-[0_24px_40px_-16px_rgba(0,104,95,0.3)]', chipShadow)}>
-      <div className="relative h-[227px] overflow-hidden bg-surface-mid">
+    <article
+      className={cn(
+        'group flex h-full flex-col overflow-hidden rounded-3xl bg-white transition-all duration-500',
+        featured
+          ? 'shadow-[0_24px_48px_-12px_rgba(0,104,95,0.28),0_8px_20px_-6px_rgba(0,104,95,0.12)]'
+          : 'shadow-[0_12px_28px_-8px_rgba(0,104,95,0.14),0_4px_12px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_20px_36px_-12px_rgba(0,104,95,0.24)]',
+        className,
+      )}
+    >
+      <div className={cn('relative overflow-hidden bg-surface-mid transition-all duration-500', featured ? 'h-[235px]' : 'h-[205px]')}>
         {listing.photo && !imgFailed ? (
           <img
             src={listing.photo}
             alt={listing.name}
             onError={() => setImgFailed(true)}
+            draggable={false}
             className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
           />
@@ -59,7 +75,9 @@ export function ListingCard({ listing, index = 0 }: { listing: KatalogItem; inde
         )}
         <div className="absolute top-4 left-4 flex flex-wrap gap-2">
           {listing.category && (
-            <span className={cn('rounded-full bg-brand-green px-3 py-1 text-2xs font-semibold tracking-label text-white', chipShadow)}>{listing.category}</span>
+            <span className={cn('rounded-full bg-brand-green px-3 py-1 text-2xs font-semibold tracking-label text-white', chipShadow)}>
+              {listing.category}
+            </span>
           )}
           {listing.verified && (
             <span className={cn('flex items-center gap-1 rounded-full bg-brand px-3 py-1 text-2xs font-semibold tracking-label text-white', chipShadow)}>
@@ -70,7 +88,10 @@ export function ListingCard({ listing, index = 0 }: { listing: KatalogItem; inde
         </div>
         <button
           type="button"
-          onClick={() => setSaved((v) => !v)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSaved((v) => !v);
+          }}
           aria-pressed={saved}
           aria-label={saved ? 'Hapus dari favorit' : 'Simpan ke favorit'}
           className={cn('absolute top-4 right-4 flex size-9 items-center justify-center rounded-full bg-surface/90 text-danger', chipShadow)}
@@ -124,7 +145,10 @@ export function ListingCard({ listing, index = 0 }: { listing: KatalogItem; inde
             {listing.price > 0 && <span className="text-2xs font-medium tracking-label text-body">/ bln</span>}
           </p>
         </div>
-        <Link to={kosDetailPath(listing.id)} className="shrink-0 rounded-xl bg-brand px-4 py-2.5 text-xs leading-4 font-bold tracking-[0.02em] text-white transition hover:brightness-110">
+        <Link
+          to={kosDetailPath(listing.id)}
+          className="shrink-0 rounded-xl bg-brand px-4 py-2.5 text-xs leading-4 font-bold tracking-[0.02em] text-white transition hover:brightness-110"
+        >
           Lihat Detail
         </Link>
       </div>

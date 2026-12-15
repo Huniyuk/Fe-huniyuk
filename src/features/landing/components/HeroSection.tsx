@@ -2,24 +2,21 @@ import { Fragment } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/shared/utils/cn';
 import { HeroSearch } from '@/features/landing/components/HeroSearch';
-import { useKatalogStats, useUlasan } from '@/features/katalog';
+import { useUlasan } from '@/features/katalog';
 import type { HeroMetric } from '@/features/landing/types/landing.type';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { SafeImage } from '@/shared/components/ui/SafeImage';
 
 function useHeroMetrics(): HeroMetric[] {
-  const { total, isPending } = useKatalogStats();
   const { data: ulasan } = useUlasan();
   const reviews = ulasan ?? [];
   const avg = reviews.length ? reviews.reduce((s, u) => s + u.rating, 0) / reviews.length : null;
-
-  const formattedTotal = isPending ? '15.000+' : total > 0 ? `${total.toLocaleString('id-ID')}+` : '15.000+';
 
   return [
     {
       icon: 'material-symbols:apartment',
       tone: 'bg-aqua/40',
-      value: formattedTotal,
+      value: '15.000+',
       label: 'Kos Aktif Tersebar',
     },
     {
@@ -63,6 +60,7 @@ export function HeroSection() {
         aria-hidden="true"
         className="pointer-events-none absolute -right-[42px] size-[120px] rounded-full bg-[#6CF8BB]/40"
       />
+
       <div className="relative mx-auto flex max-w-[1280px] flex-col px-4 sm:px-6 lg:px-12">
         <div className="relative grid items-end gap-4 lg:grid-cols-12">
           <MotionItem className="z-10 flex flex-col gap-5 pb-6 lg:col-span-7 lg:pb-12">
@@ -71,31 +69,37 @@ export function HeroSection() {
               Platform Pencarian Kos #1 di Indonesia
             </p>
 
-            <h1
-              id="hero-title"
-              className="max-w-[640px] text-[38px] leading-[1.22] font-extrabold tracking-[-0.03em] text-ink sm:text-5xl lg:text-[54px] lg:leading-[68px]"
-            >
-              Temukan Kos Impianmu yang{' '}
-              <span className="relative inline-block pb-1.5 text-brand">
-                Nyaman, Strategis,
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 360 14"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-3 w-full text-brand-light/55"
-                >
-                  <path
-                    d="M2 7 Q 7 2, 12 7 T 22 7 T 32 7 T 42 7 T 52 7 T 62 7 T 72 7 T 82 7 T 92 7 T 102 7 T 112 7 T 122 7 T 132 7 T 142 7 T 152 7 T 162 7 T 172 7 T 182 7 T 192 7 T 202 7 T 212 7 T 222 7 T 232 7 T 242 7 T 252 7 T 262 7 T 272 7 T 282 7 T 292 7 T 302 7 T 312 7 T 322 7 T 332 7 T 342 7 T 352 7 T 358 7"
-                    stroke="currentColor"
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>{' '}
-              dan Terpercaya
-            </h1>
+            <div>
+              <h1
+                id="hero-title"
+                className="max-w-[640px] text-[38px] leading-[1.22] font-extrabold tracking-[-0.03em] text-ink sm:text-5xl lg:text-[54px] lg:leading-[68px]"
+              >
+                Temukan Kos Impianmu yang{' '}
+                <span className="relative inline-block pb-1.5 text-brand">
+                  Nyaman, Strategis,
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 360 14"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-3 w-full text-brand-light/55"
+                  >
+                    <path
+                      d="M2 7 Q 7 2, 12 7 T 22 7 T 32 7 T 42 7 T 52 7 T 62 7 T 72 7 T 82 7 T 92 7 T 102 7 T 112 7 T 122 7 T 132 7 T 142 7 T 152 7 T 162 7 T 172 7 T 182 7 T 192 7 T 202 7 T 212 7 T 222 7 T 232 7 T 242 7 T 252 7 T 262 7 T 272 7 T 282 7 T 292 7 T 302 7 T 312 7 T 322 7 T 332 7 T 342 7 T 352 7 T 358 7"
+                      stroke="currentColor"
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>{' '}
+                dan Terpercaya
+              </h1>
+              <div aria-hidden="true" className="mt-3 flex items-center gap-1.5">
+                <span className="h-1 w-10 rounded-full bg-brand" />
+                <span className="h-1 w-2.5 rounded-full bg-brand/45" />
+              </div>
+            </div>
 
             <p className="max-w-[560px] text-base leading-7 text-body sm:text-[17px]">
               Ribuan pilihan kos mahasiswa dan karyawan terverifikasi di berbagai kota besar Indonesia dengan
