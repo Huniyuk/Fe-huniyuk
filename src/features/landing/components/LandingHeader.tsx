@@ -36,7 +36,6 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
 
   const ctaLabel = isLoggedIn ? (roleNav?.label ?? 'Dashboard') : 'Masuk / Daftar';
   const ctaPath = isLoggedIn ? (roleNav?.path ?? PATHS.tenant) : PATHS.login;
-  const advertisePath = isLoggedIn && user?.role === ROLES.OWNER ? PATHS.ownerPropertyCreate : PATHS.register;
 
   const isActive = useCallback(
     (l: NavLink) => {
@@ -57,7 +56,6 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
   const activeIndex = links.findIndex((l) => isActive(l));
   const targetIndex = hoveredIdx !== null ? hoveredIdx : activeIndex;
 
-  // Spring untuk posisi X & lebar kapsul sliding pill
   const [pillSpring, api] = useSpring(() => ({
     x: 0,
     width: 0,
@@ -65,7 +63,6 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
     config: { tension: 350, friction: 28 },
   }));
 
-  // Spring untuk efek percikan titik-titik halus saat berpindah menu
   const burstSpring = useSpring({
     opacity: bursting ? 1 : 0,
     scale: bursting ? 1.35 : 0.65,
@@ -107,7 +104,7 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-surface/85 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 bg-surface/85 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-12">
         <Link to={PATHS.home} className="flex items-center gap-3">
           <img src="/images/huniyuk-logo.webp" alt="" className="size-8 object-cover" />
@@ -130,7 +127,6 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
             }}
             className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-brand-light shadow-[0_4px_12px_rgba(0,104,95,0.2)]"
           >
-            {/* Percikan titik halus di sudut kapsul */}
             <animated.span
               style={{
                 opacity: burstSpring.opacity,
@@ -172,25 +168,22 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link to={advertisePath} className={cn(pill, 'hidden bg-aqua/20 py-2.5 text-brand hover:bg-aqua/35 sm:inline-flex')}>
-            Pasang Iklan Kos
-          </Link>
           <Link
             to={ctaPath}
-            className={cn(pill, 'hidden bg-brand px-5 py-2.5 text-white shadow-[0_4px_7px_rgba(0,104,95,0.2)] hover:brightness-110 sm:inline-flex')}
+            className={cn(pill, 'hidden bg-brand px-6 py-2.5 text-white shadow-[0_4px_7px_rgba(0,104,95,0.2)] hover:brightness-110 sm:inline-flex')}
           >
             {ctaLabel}
           </Link>
           <Link
             to={ctaPath}
             aria-label="Akun"
-            className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-brand text-white"
+            className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-brand text-white"
           >
             <SafeImage
               src={user?.avatarUrl}
               alt={user?.name || 'Akun'}
               className="size-full object-cover"
-              fallback={<Icon icon="material-symbols:person" className="size-4" aria-hidden="true" />}
+              fallback={<Icon icon="material-symbols:person-outline" className="size-5" aria-hidden="true" />}
             />
           </Link>
           <button
@@ -219,11 +212,8 @@ export function LandingHeader({ links }: { links: NavLink[] }) {
             </NavAnchor>
           ))}
         </nav>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:hidden">
-          <Link to={advertisePath} onClick={() => setOpen(false)} className={cn(pill, 'bg-aqua/20 text-center text-brand')}>
-            Pasang Iklan Kos
-          </Link>
-          <Link to={ctaPath} onClick={() => setOpen(false)} className={cn(pill, 'bg-brand text-center text-white')}>
+        <div className="mt-3 sm:hidden">
+          <Link to={ctaPath} onClick={() => setOpen(false)} className={cn(pill, 'block w-full bg-brand text-center text-white')}>
             {ctaLabel}
           </Link>
         </div>

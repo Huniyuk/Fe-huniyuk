@@ -8,11 +8,11 @@ const perks = ['Pendaftaran 100% Gratis', 'Foto Kamar Gratis oleh Tim Kami', 'Pe
 
 export function CtaSection() {
   return (
-    <section aria-labelledby="cta-title" className="bg-surface px-4 py-16 sm:px-6 lg:px-12 lg:py-24">
+    <section aria-labelledby="cta-title" className="bg-white px-4 py-16 sm:px-6 lg:px-12 lg:py-24">
       <MotionItem
         distance={40}
         hover
-        className="relative mx-auto max-w-[1184px] overflow-hidden rounded-[40px] bg-[linear-gradient(159deg,var(--color-brand)_0%,var(--color-brand-light)_50%,var(--color-brand-green)_100%)] px-8 pt-10 pb-0 shadow-[0_25px_50px_-12px_rgba(0,104,95,0.25)] sm:px-12 sm:pt-12 lg:px-16 lg:py-16"
+        className="relative mx-auto max-w-[1184px] overflow-hidden rounded-[36px] bg-[linear-gradient(135deg,#0B6B5C_0%,#138D75_55%,#1E8449_100%)] px-8 pt-10 pb-0 shadow-[0_25px_50px_-12px_rgba(11,107,92,0.3)] sm:px-12 sm:pt-12 lg:px-16 lg:py-16"
       >
         <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-mint/20 blur-[64px]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-20 size-80 rounded-full bg-aqua/20 blur-[40px]" />
@@ -26,12 +26,12 @@ export function CtaSection() {
 
             <h2
               id="cta-title"
-              className="text-[34px] leading-[1.15] font-extrabold tracking-[-0.03em] text-white sm:text-5xl lg:text-[52px] lg:leading-[60px]"
+              className="text-3xl leading-[1.15] font-extrabold tracking-[-0.03em] text-white sm:text-4xl lg:text-[48px] lg:leading-[56px]"
             >
               Punya Kamar Kos Kosong? Pasang Iklan Sekarang!
             </h2>
 
-            <p className="max-w-[620px] text-base leading-7 text-on-brand-light sm:text-lg">
+            <p className="max-w-[600px] text-sm leading-relaxed text-white/90 sm:text-base">
               Raih ribuan penyewa terpercaya dalam hitungan hari. Dapatkan dashboard pengelolaan kamar pintar, foto
               kamar profesional cuma-cuma, dan sistem auto-billing langsung ke nomor penyewa.
             </p>
@@ -48,9 +48,9 @@ export function CtaSection() {
             <div className="pt-3">
               <Link
                 to={PATHS.register}
-                className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-2xl bg-mint px-8 py-4 text-base font-bold whitespace-nowrap text-on-mint shadow-[0_20px_25px_-5px_rgba(0,0,0,0.12),0_8px_10px_-6px_rgba(0,0,0,0.1)] transition hover:brightness-105 sm:text-lg"
+                className="inline-flex min-h-13 items-center justify-center gap-2.5 rounded-2xl bg-[#6EE7B7] px-7 py-3.5 text-sm font-bold whitespace-nowrap text-[#064E3B] shadow-[0_16px_28px_-6px_rgba(0,0,0,0.2)] transition hover:brightness-105 sm:text-base"
               >
-                <Icon icon="material-symbols:add-business-outline" className="size-6" aria-hidden="true" />
+                <Icon icon="material-symbols:add-business-outline" className="size-5" aria-hidden="true" />
                 Daftarkan Kos Gratis
               </Link>
             </div>
@@ -60,7 +60,7 @@ export function CtaSection() {
             <SafeImage
               src="/images/landing/cta-building.webp"
               alt="Ilustrasi bangunan kos modern HuniYuk"
-              className="w-full max-w-[380px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.18)] lg:-mb-16 lg:max-w-[430px]"
+              className="w-full max-w-[380px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)] lg:-mb-16 lg:max-w-[430px]"
               fallback={<div className="hidden" />}
             />
           </div>

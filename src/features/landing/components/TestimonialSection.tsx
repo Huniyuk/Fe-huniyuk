@@ -5,7 +5,7 @@ import { MotionGroup } from '@/shared/components/motion/MotionGroup';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { initialsOf } from '@/shared/utils/initials';
 
-const MAX_REVIEWS = 6;
+const MAX_REVIEWS = 3;
 
 const FALLBACK_REVIEWS = [
   {
@@ -40,7 +40,7 @@ export function TestimonialSection() {
   const reviews = apiReviews.length > 0 ? apiReviews : FALLBACK_REVIEWS;
 
   return (
-    <section aria-labelledby="testimoni-title" className="bg-surface py-16 lg:py-28">
+    <section aria-labelledby="testimoni-title" className="bg-white py-16 lg:py-28">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-14 px-4 sm:px-6 lg:px-12">
         <SectionHeading
           id="testimoni-title"
@@ -51,31 +51,31 @@ export function TestimonialSection() {
           description="Lebih dari 40.000 mahasiswa dan pekerja kantoran telah menghemat waktu serta terhindar dari kos mengecewakan melalui HuniYuk."
         />
 
-        <MotionGroup as="ul" className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <MotionGroup as="ul" className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
           {reviews.map((u, i) => (
             <MotionItem as="li" index={i} hover key={u.id}>
-              <figure className="flex h-full flex-col overflow-hidden rounded-3xl bg-surface-low drop-shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
-                <div className="flex flex-1 flex-col gap-4 p-8 pb-6">
-                  <div className="flex text-brand" role="img" aria-label={`Rating ${u.rating} dari 5`}>
+              <figure className="flex h-full flex-col overflow-hidden rounded-3xl bg-[#F4F6FD] transition-shadow duration-300 hover:shadow-[0_18px_36px_-12px_rgba(0,104,95,0.14)]">
+                <div className="flex flex-1 flex-col gap-4 p-7 pb-6">
+                  <div className="flex gap-0.5 text-brand" role="img" aria-label={`Rating ${u.rating} dari 5`}>
                     {Array.from({ length: 5 }, (_, idx) => (
                       <Icon
                         key={idx}
                         icon={idx < Math.round(u.rating) ? 'material-symbols:star-rounded' : 'material-symbols:star-outline-rounded'}
-                        className="size-[17px]"
+                        className="size-5"
                         aria-hidden="true"
                       />
                     ))}
                   </div>
-                  <blockquote className="text-base leading-[26px] text-ink italic">“{u.comment}”</blockquote>
+                  <blockquote className="text-sm leading-[25px] text-ink italic sm:text-[15px]">“{u.comment}”</blockquote>
                 </div>
-                <figcaption className="flex items-center gap-4 bg-surface-high/40 px-6 pt-4 pb-6">
-                  <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
+                <figcaption className="flex items-center gap-3.5 bg-[#EAEFFA] px-7 py-4">
+                  <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white shadow-xs">
                     {initialsOf(u.userName)}
                   </span>
                   <span className="flex flex-col">
-                    <span className="text-lg leading-[26px] font-bold text-ink">{u.userName}</span>
+                    <span className="text-base leading-snug font-bold text-ink">{u.userName}</span>
                     {u.kosName && (
-                      <span className="text-2xs font-medium tracking-label text-body">
+                      <span className="text-2xs font-medium text-body">
                         {apiReviews.length > 0 ? `Penghuni ${u.kosName}` : u.kosName}
                       </span>
                     )}
