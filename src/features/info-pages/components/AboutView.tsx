@@ -5,37 +5,35 @@ import { InfoLayout } from '@/features/info-pages/components/InfoLayout';
 import { AboutHero } from '@/features/info-pages/components/about/AboutHero';
 import { AboutStory } from '@/features/info-pages/components/about/AboutStory';
 import { AboutVisionMission } from '@/features/info-pages/components/about/AboutVisionMission';
-import { AboutValues } from '@/features/info-pages/components/about/AboutValues';
-import { AboutPillars } from '@/features/info-pages/components/about/AboutPillars';
+import { FeatureGrid } from '@/features/info-pages/components/about/FeatureGrid';
+import { coreValues, servicePillars } from '@/features/info-pages/data/about.data';
 
 function AboutCta() {
   return (
-    <section aria-labelledby="cta-title" className="bg-surface-low px-4 pt-4 pb-16 sm:px-6 lg:px-10">
-      <div className="relative mx-auto flex max-w-[968px] flex-col items-start justify-between gap-6 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#00685F_0%,#005049_55%,#00685F_100%)] p-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] sm:p-10 lg:flex-row lg:items-center">
-        <div aria-hidden="true" className="pointer-events-none absolute -top-12 -right-12 size-60 rounded-full bg-white/10 blur-2xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 left-1/3 size-52 rounded-full bg-mint-bright/20 blur-2xl" />
-
-        <div className="relative flex max-w-[540px] flex-col gap-3">
-          <p className="flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-2xs font-semibold text-white backdrop-blur-sm">
-            <Icon icon="material-symbols:auto-awesome" className="size-3.5" aria-hidden="true" />
+    <section aria-labelledby="cta-title" className="bg-[#F3F4FC] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+      <div className="relative mx-auto flex max-w-[1160px] flex-col justify-between gap-8 overflow-hidden rounded-3xl bg-[linear-gradient(135deg,#00685F_0%,#0B7B6F_52%,#00524A_100%)] p-8 shadow-[0_24px_48px_-14px_rgba(0,104,95,0.35)] sm:p-12 lg:flex-row lg:items-center">
+        <div className="relative flex max-w-[640px] flex-col gap-4">
+          <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-2xs font-semibold text-teal-50 backdrop-blur-xs">
+            <Icon icon="material-symbols:stars-outline" className="size-3.5" aria-hidden="true" />
             Langkah Nyata Hari Ini
           </p>
-          <h2 id="cta-title" className="text-2xl leading-8 font-extrabold text-white sm:text-[28px] sm:leading-9">
+          <h2 id="cta-title" className="text-2xl leading-[1.28] font-extrabold text-white sm:text-[34px]">
             Siap Menemukan Kos Impian atau Mengembangkan Bisnis Kos Anda?
           </h2>
-          <p className="text-sm leading-6 text-teal-50/90">
-            Bergabunglah dengan puluhan ribu anak kos yang tenang dan ratusan Juragan Kos yang telah menikmati kemudahan
-            pencatatan otomatis bersama HuniYuk.
+          <p className="text-sm leading-6 text-teal-50/90 sm:text-[15px]">
+            Bergabunglah dengan puluhan ribu anak kos yang tenang dan ratusan Juragan Kos yang telah menikmati kemudahan pencatatan otomatis bersama HuniYuk.
           </p>
         </div>
 
-        <Link
-          to={`${PATHS.home}#rekomendasi`}
-          className="relative flex shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-7 py-3 text-sm font-bold text-brand shadow-md transition hover:bg-teal-50"
-        >
-          <Icon icon="material-symbols:search" className="size-4" aria-hidden="true" />
-          Jelajahi Kos Pilihan
-        </Link>
+        <div className="relative shrink-0">
+          <Link
+            to={`${PATHS.home}#rekomendasi`}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-sm font-extrabold text-brand shadow-[0_12px_24px_-6px_rgba(0,0,0,0.2)] transition hover:bg-teal-50 sm:w-auto"
+          >
+            <Icon icon="material-symbols:search" className="size-4" aria-hidden="true" />
+            Jelajahi Kos Pilihan
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -47,8 +45,22 @@ export function AboutView() {
       <AboutHero />
       <AboutStory />
       <AboutVisionMission />
-      <AboutValues />
-      <AboutPillars />
+      <FeatureGrid
+        id="values-title"
+        eyebrow="Prinsip Kerja"
+        title="Nilai-Nilai Inti yang Menjiwai Setiap Langkah"
+        description="Empat pilar integritas yang mendasari setiap interaksi antara tim HuniYuk, pencari kamar, dan pemilik properti."
+        items={coreValues}
+        variant="staggered"
+      />
+      <FeatureGrid
+        id="pillars-title"
+        eyebrow="Komitmen Layanan & Ekosistem Terpadu"
+        title="Kenapa Ribuan Anak Kos & Pemilik Memilih HuniYuk"
+        description="Standar kualitas hunian terdepan yang dirancang untuk kenyamanan jangka panjang tanpa rasa khawatir."
+        items={servicePillars}
+        variant="rows"
+      />
       <AboutCta />
     </InfoLayout>
   );

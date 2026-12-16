@@ -39,7 +39,7 @@ export function LoginForm() {
 
   return (
     <AuthLayout>
-      <div className="flex flex-col gap-6 py-2">
+      <div className="flex flex-col gap-3.5">
         <AuthTabs />
 
         <AuthHeading title="Selamat Datang Kembali!">
@@ -47,21 +47,21 @@ export function LoginForm() {
         </AuthHeading>
 
         {(state.registered || state.passwordReset) && (
-          <div role="status" className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">
+          <div role="status" className="rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs text-teal-800">
             {state.passwordReset
               ? 'Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.'
               : 'Akun berhasil dibuat. Silakan masuk.'}
           </div>
         )}
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+        <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
           <FormField id="login-email" label="Email atau nomor telepon" required error={errors.email?.message}>
             <Input
               id="login-email"
               type="text"
               autoComplete="email"
               placeholder="contoh@email.com atau 0812xxxx"
-              className="py-3.5 text-[15px]"
+              className="py-2.5 text-sm"
               aria-invalid={Boolean(errors.email)}
               {...register('email')}
             />
@@ -73,7 +73,7 @@ export function LoginForm() {
             required
             error={errors.password?.message}
             aside={
-              <Link to={PATHS.forgotPassword} className="text-[13px] font-semibold text-[#0F8A7C] hover:underline">
+              <Link to={PATHS.forgotPassword} className="text-xs font-semibold text-[#0F8A7C] hover:underline">
                 Lupa kata sandi?
               </Link>
             }
@@ -82,7 +82,7 @@ export function LoginForm() {
               id="login-password"
               autoComplete="current-password"
               placeholder="Minimal 8 karakter"
-              className="py-3.5 text-[15px]"
+              className="py-2.5 text-sm"
               aria-invalid={Boolean(errors.password)}
               {...register('password')}
             />
@@ -92,20 +92,20 @@ export function LoginForm() {
             Ingat saya di perangkat ini
           </CheckboxField>
 
-          <Button type="submit" disabled={login.isPending} className="bg-[#0F8A7C] py-3.5 text-[15px] hover:bg-[#0B7266]">
+          <Button type="submit" disabled={login.isPending} className="bg-[#0F8A7C] py-2.5 text-sm hover:bg-[#0B7266]">
             {login.isPending ? 'Memproses…' : 'Masuk Sekarang'}
           </Button>
         </form>
 
         <div className="flex items-center gap-3" role="separator">
           <span className="h-px flex-1 bg-slate-200" />
-          <span className="text-xs font-semibold tracking-[0.05em] text-slate-400 uppercase">Atau masuk dengan</span>
+          <span className="text-[11px] font-semibold tracking-[0.05em] text-slate-400 uppercase">Atau masuk dengan</span>
           <span className="h-px flex-1 bg-slate-200" />
         </div>
 
         <GoogleButton />
 
-        <p className="text-center text-[13px] font-medium text-slate-500">
+        <p className="text-center text-xs font-medium text-slate-500">
           Belum punya akun?{' '}
           <Link to={PATHS.register} className="font-bold text-[#0F8A7C] hover:underline">
             Daftar gratis sekarang

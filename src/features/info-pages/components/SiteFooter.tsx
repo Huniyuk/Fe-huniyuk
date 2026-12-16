@@ -1,138 +1,154 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
-import { BRAND_SOCIALS, COPYRIGHT_YEAR } from '@/shared/config/brand';
 import { PATHS } from '@/shared/config/paths';
 
-const jelajahiLinks = [
-  { label: 'Kos Dekat Kampus', to: `${PATHS.home}#rekomendasi` },
-  { label: 'Kos Dekat Stasiun / MRT', to: `${PATHS.home}#rekomendasi` },
-  { label: 'Kos Putri Eksklusif', to: `${PATHS.home}?tipe=Kos%20Putri#rekomendasi` },
-  { label: 'Kos Campur Modern', to: `${PATHS.home}?tipe=Kos%20Campur#rekomendasi` },
-  { label: 'Kos Harian & Bulanan', to: `${PATHS.home}#rekomendasi` },
+const explore = [
+  'Kos Dekat Kampus',
+  'Kos Dekat Stasiun / MRT',
+  'Kos Putri Eksklusif',
+  'Kos Campur Modern',
+  'Kos Harian & Bulanan',
 ];
 
-const perusahaanLinks = [
+const company = [
   { label: 'Tentang Kami', to: PATHS.about },
-  { label: 'Testimoni Penyewa', to: `${PATHS.home}#testimoni-title` },
+  { label: 'Testimoni Penyewa', to: `${PATHS.home}#testimoni` },
   { label: 'Pusat Bantuan & FAQ', to: PATHS.faq },
   { label: 'Karir', to: PATHS.about },
   { label: 'Syarat & Ketentuan', to: PATHS.faq },
   { label: 'Kebijakan Privasi', to: PATHS.faq },
 ];
 
-const headingClass = 'pb-3 text-base font-bold text-white';
+const socials = [
+  { label: 'TikTok', icon: 'ic:baseline-tiktok', href: 'https://tiktok.com' },
+  { label: 'X', icon: 'ri:twitter-x-fill', href: 'https://x.com' },
+  { label: 'Instagram', icon: 'mdi:instagram', href: 'https://instagram.com' },
+];
+
+const linkClass = 'text-sm leading-5 text-teal-100/90 transition hover:text-white';
 
 export function SiteFooter() {
   return (
-    <footer className="rounded-t-[32px] bg-brand pt-14 text-white lg:rounded-t-[48px]">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 pb-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="flex flex-col gap-4 lg:col-span-4">
-          <Link to={PATHS.home} className="flex w-fit items-center gap-2.5">
-            <Icon icon="material-symbols:home-work-outline-rounded" className="size-8 text-white" aria-hidden="true" />
-            <span className="text-2xl font-extrabold tracking-tight text-white">HuniYuk</span>
-          </Link>
+    <footer className="bg-[#F3F4FC]">
+      <div className="rounded-t-[40px] bg-[#00685F] text-white sm:rounded-t-[48px]">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-6 pt-11 pb-8 sm:px-8 lg:px-12">
+          {/* Grid 4 Kolom Utama */}
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12">
+            {/* Kolom 1: Brand & Kontak */}
+            <div className="flex flex-col gap-3.5 lg:col-span-5">
+              <Link to={PATHS.home} className="inline-flex w-fit items-center gap-2.5">
+                <span className="flex size-8 items-center justify-center rounded-lg border-2 border-white text-white">
+                  <Icon icon="material-symbols:home-rounded" className="size-5" aria-hidden="true" />
+                </span>
+                <span className="text-xl font-extrabold tracking-tight text-white">HuniYuk</span>
+              </Link>
 
-          <p className="max-w-xs text-xs leading-relaxed text-white/80 sm:text-sm">
-            Platform pencarian hunian kos terverifikasi, nyaman, dan transparan di seluruh kota pendidikan dan pusat bisnis
-            Indonesia.
-          </p>
+              <p className="max-w-[360px] text-sm leading-relaxed text-teal-100/90">
+                Platform pencarian hunian kos terverifikasi, nyaman, dan transparan di seluruh kota pendidikan dan pusat bisnis Indonesia.
+              </p>
 
-          <ul className="mt-1 flex flex-col gap-2.5 text-xs text-white/85">
-            <li className="flex items-start gap-2">
-              <Icon icon="material-symbols:location-on-outline" className="mt-0.5 size-4 shrink-0 text-mint" aria-hidden="true" />
-              <span>Gedung Graha Paramita Lt. 8, Jl. TB Simatupang No. 42, Cilandak, Jakarta Selatan 12430</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Icon icon="material-symbols:call-outline" className="size-4 shrink-0 text-mint" aria-hidden="true" />
-              <a href="tel:+622150829900" className="hover:text-white">
-                +62 (021) 5082-9900
-              </a>
-            </li>
-            <li className="flex items-center gap-2">
-              <Icon icon="material-symbols:mail-outline" className="size-4 shrink-0 text-mint" aria-hidden="true" />
-              <a href="mailto:halo@huniyuk.id" className="hover:text-white">
-                halo@huniyuk.id
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <nav aria-label="Jelajahi kos" className="flex flex-col lg:col-span-3">
-          <h2 className={headingClass}>Jelajahi Kos</h2>
-          <ul className="flex flex-col gap-2.5">
-            {jelajahiLinks.map((l) => (
-              <li key={l.label}>
-                <Link to={l.to} className="text-xs text-white/80 transition hover:text-white sm:text-sm">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav aria-label="Perusahaan" className="flex flex-col lg:col-span-2">
-          <h2 className={headingClass}>Perusahaan</h2>
-          <ul className="flex flex-col gap-2.5">
-            {perusahaanLinks.map((l) => (
-              <li key={l.label}>
-                <Link to={l.to} className="text-xs text-white/80 transition hover:text-white sm:text-sm">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="flex flex-col gap-4 lg:col-span-3">
-          <div>
-            <h2 className={headingClass}>Untuk Pemilik Kos</h2>
-            <p className="text-xs leading-relaxed text-white/80">
-              Maksimalkan okupansi kos Anda dengan sistem kurasi foto dan verifikasi instan kami.
-            </p>
-            <Link
-              to={PATHS.register}
-              className="mt-4 flex w-full items-center justify-center rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-brand shadow-sm transition hover:bg-mint-bright"
-            >
-              Gabung Mitra Pemilik
-            </Link>
-          </div>
-
-          <div className="pt-2">
-            <h3 className="pb-2.5 text-sm font-bold text-white">Ikuti Kami</h3>
-            <ul className="flex gap-2.5">
-              {BRAND_SOCIALS.map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.label}
-                    className="flex size-9 items-center justify-center rounded-lg bg-white text-brand transition hover:scale-105 hover:bg-mint-bright"
-                  >
-                    <Icon icon={s.icon} className="size-4" aria-hidden="true" />
-                  </a>
+              <ul className="flex flex-col gap-2 pt-0.5 text-sm text-teal-100/95">
+                <li className="flex items-start gap-2.5">
+                  <Icon
+                    icon="material-symbols:location-on-outline"
+                    className="mt-0.5 size-4 shrink-0 text-teal-200"
+                    aria-hidden="true"
+                  />
+                  <span className="max-w-[330px] leading-snug">
+                    Gedung Graha Paramita Lt. 8, Jl. TB Simatupang No. 42, Cilandak, Jakarta Selatan 12430
+                  </span>
                 </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
+                <li className="flex items-center gap-2.5">
+                  <Icon icon="material-symbols:call-outline" className="size-4 shrink-0 text-teal-200" aria-hidden="true" />
+                  <span>+62 (021) 5082-9900</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Icon icon="material-symbols:mail-outline" className="size-4 shrink-0 text-teal-200" aria-hidden="true" />
+                  <span>halo@huniyuk.id</span>
+                </li>
+              </ul>
+            </div>
 
-      <div className="border-t border-white/15 px-4 py-5 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-3 text-xs text-white/75 sm:flex-row">
-          <p>© {COPYRIGHT_YEAR} HuniYuk (PT Ruang Huni Indonesia). Seluruh hak cipta dilindungi undang-undang.</p>
-          <div className="flex items-center gap-3">
-            <Link to={PATHS.faq} className="hover:text-white">
-              Privasi
-            </Link>
-            <span aria-hidden="true">•</span>
-            <Link to={PATHS.faq} className="hover:text-white">
-              Ketentuan Layanan
-            </Link>
-            <span aria-hidden="true">•</span>
-            <Link to={PATHS.faq} className="hover:text-white">
-              Bantuan
-            </Link>
+            {/* Kolom 2: Jelajahi Kos */}
+            <nav aria-label="Jelajahi kos" className="flex flex-col gap-3 lg:col-span-2">
+              <h2 className="text-base font-bold text-white">Jelajahi Kos</h2>
+              <ul className="flex flex-col gap-2">
+                {explore.map((label) => (
+                  <li key={label}>
+                    <Link to={`${PATHS.home}#rekomendasi`} className={linkClass}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* Kolom 3: Perusahaan */}
+            <nav aria-label="Perusahaan" className="flex flex-col gap-3 lg:col-span-2">
+              <h2 className="text-base font-bold text-white">Perusahaan</h2>
+              <ul className="flex flex-col gap-2">
+                {company.map((item) => (
+                  <li key={item.label}>
+                    <Link to={item.to} className={linkClass}>
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* Kolom 4: Untuk Pemilik Kos & Ikuti Kami */}
+            <div className="flex flex-col gap-5 lg:col-span-3">
+              <div className="flex flex-col gap-3">
+                <h2 className="text-base font-bold text-white">Untuk Pemilik Kos</h2>
+                <p className="text-sm leading-relaxed text-teal-100/90">
+                  Maksimalkan okupansi kos Anda dengan sistem kurasi foto dan verifikasi instan kami.
+                </p>
+                <Link
+                  to={PATHS.register}
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-[#C4F9E2] px-6 py-2.5 text-sm font-bold text-[#00685F] transition hover:bg-white sm:w-fit sm:px-7"
+                >
+                  Gabung Mitra Pemilik
+                </Link>
+              </div>
+
+              <div className="flex flex-col gap-2.5">
+                <h3 className="text-base font-bold text-white">Ikuti Kami</h3>
+                <ul className="flex items-center gap-3">
+                  {socials.map((s) => (
+                    <li key={s.label}>
+                      <a
+                        href={s.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={s.label}
+                        className="flex size-10 items-center justify-center rounded-xl bg-white text-[#00685F] transition hover:bg-teal-50"
+                      >
+                        <Icon icon={s.icon} className="size-5" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Baris Copyright & Legal */}
+          <div className="flex flex-col gap-2 pt-2 text-xs text-teal-100/85 sm:flex-row sm:items-center sm:justify-between sm:text-sm">
+            <p>© 2025 HuniYuk (PT Ruang Huni Indonesia). Seluruh hak cipta dilindungi undang-undang.</p>
+            <nav aria-label="Tautan legal" className="flex flex-wrap items-center gap-3">
+              <Link to={PATHS.faq} className="transition hover:text-white">
+                Privasi
+              </Link>
+              <span aria-hidden="true" className="text-teal-200/60">•</span>
+              <Link to={PATHS.faq} className="transition hover:text-white">
+                Ketentuan Layanan
+              </Link>
+              <span aria-hidden="true" className="text-teal-200/60">•</span>
+              <Link to={PATHS.faq} className="transition hover:text-white">
+                Bantuan
+              </Link>
+            </nav>
           </div>
         </div>
       </div>
