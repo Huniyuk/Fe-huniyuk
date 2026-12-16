@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { PATHS } from '@/shared/config/paths';
 import { getErrorMessage } from '@/shared/utils/error-handler';
+import { formatRupiah } from '@/shared/utils/format-currency';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
 import { WelcomeBanner, bannerActionClass } from '@/shared/components/layout/WelcomeBanner';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -11,13 +12,40 @@ import { AppShell } from '@/features/account';
 import { ActiveBill } from '@/features/tagihan/components/ActiveBill';
 import { BillingInfoCards, HistoryBanner } from '@/features/tagihan/components/BillingInfoCards';
 import { InvoiceSkeleton, StatePanel } from '@/features/tagihan/components/TagihanStates';
+import { usePrintKuitansi } from '@/features/tagihan/hooks/usePrintKuitansi';
 import { useTagihanAktif } from '@/features/tagihan/hooks/useTagihan';
+import type { Tagihan } from '@/features/tagihan/types/tagihan.type';
 
 export function TagihanView() {
   const { data: tagihan, isPending, isError, error, refetch, isRefetching } = useTagihanAktif();
+  const [paidBill, setPaidBill] = useState<Tagihan | null>(null);
+  const kuitansi = usePrintKuitansi();
 
   let body: ReactNode;
-  if (isPending) {
+  if (paidBill) {
+    body = (
+      <StatePanel
+        icon="material-symbols:check-circle"
+        title="Pembayaran Berhasil!"
+        description={`Tagihan ${paidBill.invoiceNumber} sebesar ${formatRupiah(paidBill.total)} telah terverifikasi lunas.`}
+        action={
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button variant="brand" onClick={() => kuitansi.print(paidBill.id)} disabled={kuitansi.pendingId === paidBill.id}>
+              <Icon icon="material-symbols:receipt-long-outline" className="size-4" aria-hidden="true" />
+              {kuitansi.pendingId === paidBill.id ? 'Menyiapkan…' : 'Unduh Kuitansi'}
+            </Button>
+            <Link
+              to={PATHS.tenantBillingHistory}
+              className="flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:border-brand hover:text-brand"
+            >
+              <Icon icon="material-symbols:history" className="size-4" aria-hidden="true" />
+              Lihat Riwayat Pembayaran
+            </Link>
+          </div>
+        }
+      />
+    );
+  } else if (isPending) {
     body = <InvoiceSkeleton />;
   } else if (isError) {
     body = (
@@ -41,7 +69,7 @@ export function TagihanView() {
       />
     );
   } else {
-    body = <ActiveBill tagihan={tagihan} />;
+    body = <ActiveBill tagihan={tagihan} onPaymentSuccess={setPaidBill} />;
   }
 
   return (

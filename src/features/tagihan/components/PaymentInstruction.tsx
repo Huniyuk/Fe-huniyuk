@@ -98,10 +98,16 @@ export function PaymentInstruction({ transaction: tx, total, onCheckStatus, chec
         <p className="rounded-xl bg-surface-low p-4 text-sm text-body">Instruksi pembayaran sedang disiapkan. Tekan cek status beberapa saat lagi.</p>
       )}
 
-      <Button variant="outline" onClick={onCheckStatus} disabled={checking}>
-        <Icon icon="material-symbols:refresh" className="size-5" aria-hidden="true" />
-        {checking ? 'Mengecek…' : 'Saya Sudah Bayar, Cek Status'}
-      </Button>
+      <div className="flex flex-col gap-2">
+        <p className="flex items-center justify-center gap-2 text-xs text-body">
+          <span className="size-2 animate-pulse rounded-full bg-brand" aria-hidden="true" />
+          Status pembayaran diperiksa otomatis. Halaman akan langsung berubah setelah lunas.
+        </p>
+        <Button variant="outline" onClick={onCheckStatus} disabled={checking}>
+          <Icon icon="material-symbols:refresh" className="size-5" aria-hidden="true" />
+          {checking ? 'Mengecek…' : 'Saya Sudah Bayar, Cek Status'}
+        </Button>
+      </div>
     </Card>
   );
 }
