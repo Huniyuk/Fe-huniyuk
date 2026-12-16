@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { notifyApiError } from '@/shared/utils/error-handler';
+import { tagihanApi } from '@/features/tagihan/api/tagihan.api';
+import { tagihanKeys } from '@/features/tagihan/api/tagihan.keys';
 import { InvoiceCard } from '@/features/tagihan/components/InvoiceCard';
 import { PaymentInstruction } from '@/features/tagihan/components/PaymentInstruction';
 import { PaymentMethods } from '@/features/tagihan/components/PaymentMethods';
@@ -13,8 +16,11 @@ import { MotionItem } from '@/shared/components/motion/MotionItem';
 
 const isMetode = (v: string | null | undefined): v is MetodePembayaran => METODE_OPTIONS.some((m) => m.value === v);
 
-export function ActiveBill({ tagihan }: { tagihan: Tagihan }) {
+export function ActiveBill({ tagihan, onPaymentSuccess }: { tagihan: Tagihan; onPaymentSuccess?: (paid: Tagihan) => void }) {
   const [metode, setMetode] = useState<MetodePembayaran>(() => (isMetode(tagihan.transaction?.method) ? tagihan.transaction.method : 'bca_va'));
+  const queryClient = useQueryClient();
+  const isPollingRef = useRef(false);
+  const notifiedPaidRef = useRef(false);
   const checkout = useCheckoutTagihan();
   const cekStatus = useCekStatusTagihan();
   const kuitansi = usePrintKuitansi();
@@ -23,11 +29,38 @@ export function ActiveBill({ tagihan }: { tagihan: Tagihan }) {
   const paid = tagihan.status === 'lunas';
   const instruction = paid ? null : (checkout.data?.transaction ?? (tagihan.status === 'diproses' ? tagihan.transaction : null));
 
+  useEffect(() => {
+    if (!instruction || paid) return;
+
+    const timer = window.setInterval(async () => {
+      if (isPollingRef.current || notifiedPaidRef.current) return;
+      isPollingRef.current = true;
+      try {
+        const updated = await tagihanApi.status(tagihan.id);
+        if (updated?.status === 'lunas' && !notifiedPaidRef.current) {
+          notifiedPaidRef.current = true;
+          toast.success('Pembayaran berhasil terverifikasi!');
+          void queryClient.invalidateQueries({ queryKey: tagihanKeys.all });
+          onPaymentSuccess?.(updated);
+        }
+      } catch {
+        // Polling berjalan diam-diam; error sementara tidak perlu mengganggu user.
+      } finally {
+        isPollingRef.current = false;
+      }
+    }, 4000);
+
+    return () => window.clearInterval(timer);
+  }, [instruction, paid, tagihan.id, queryClient, onPaymentSuccess]);
+
   const pay = () =>
     checkout.mutate(
       { id: tagihan.id, metode },
       {
-        onSuccess: () => toast.success('Instruksi pembayaran dibuat. Selesaikan pembayaran sebelum batas waktu.'),
+        onSuccess: () => {
+          notifiedPaidRef.current = false;
+          toast.success('Instruksi pembayaran dibuat. Selesaikan pembayaran sebelum batas waktu.');
+        },
         onError: notifyApiError,
       },
     );
@@ -36,8 +69,15 @@ export function ActiveBill({ tagihan }: { tagihan: Tagihan }) {
     cekStatus.mutate(tagihan.id, {
       onSuccess: (updated) => {
         const s = updated?.status ?? tagihan.status;
-        if (s === 'lunas') toast.success('Pembayaran terverifikasi. Terima kasih!');
-        else toast.info(`Status tagihan: ${STATUS_META[s].label}.`);
+        if (s === 'lunas') {
+          if (!notifiedPaidRef.current) {
+            notifiedPaidRef.current = true;
+            toast.success('Pembayaran terverifikasi. Terima kasih!');
+          }
+          if (updated) onPaymentSuccess?.(updated);
+        } else {
+          toast.info(`Status tagihan: ${STATUS_META[s].label}.`);
+        }
       },
       onError: notifyApiError,
     });
