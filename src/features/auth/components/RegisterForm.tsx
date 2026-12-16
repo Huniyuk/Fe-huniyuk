@@ -54,13 +54,13 @@ export function RegisterForm() {
 
         <AuthHeading title="Daftar">Buat akun baru untuk mengakses semua fitur HuniYuk.</AuthHeading>
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-2.5" noValidate>
+        <form onSubmit={onSubmit} className="flex flex-col gap-2" noValidate>
           <FormField id="reg-name" label="Nama Pengguna" required error={errors.name?.message}>
             <Input
               id="reg-name"
               autoComplete="name"
               placeholder="Masukkan nama pengguna"
-              className="py-2.5 text-sm"
+              className="py-2 text-sm"
               aria-invalid={Boolean(errors.name)}
               {...register('name')}
             />
@@ -72,7 +72,7 @@ export function RegisterForm() {
               type="email"
               autoComplete="email"
               placeholder="Masukkan alamat e-mail"
-              className="py-2.5 text-sm"
+              className="py-2 text-sm"
               aria-invalid={Boolean(errors.email)}
               {...register('email')}
             />
@@ -83,7 +83,7 @@ export function RegisterForm() {
               id="reg-password"
               autoComplete="new-password"
               placeholder="Masukkan kata sandi"
-              className="py-2.5 text-sm"
+              className="py-2 text-sm"
               aria-invalid={Boolean(errors.password)}
               {...register('password')}
             />
@@ -94,7 +94,7 @@ export function RegisterForm() {
               id="reg-confirm"
               autoComplete="new-password"
               placeholder="Konfirmasi kata sandi"
-              className="py-2.5 text-sm"
+              className="py-2 text-sm"
               aria-invalid={Boolean(errors.password_confirmation)}
               {...register('password_confirmation')}
             />

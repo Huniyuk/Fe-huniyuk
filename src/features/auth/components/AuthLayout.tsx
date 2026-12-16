@@ -17,7 +17,7 @@ function AuthLogo({ className }: { className?: string }) {
 
 function LegalNote() {
   return (
-    <p className="relative z-10 mx-auto w-full max-w-[380px] border-t border-slate-100 px-2 pt-2.5 text-center text-[11px] leading-4 text-slate-400">
+    <p className="relative z-10 mx-auto w-full max-w-[380px] border-t border-slate-100 px-2 pt-2 text-center text-[11px] leading-4 text-slate-400">
       Dengan melanjutkan, Anda menyetujui{' '}
       <Link to={PATHS.faq} className="underline hover:text-slate-600">
         Syarat &amp; Ketentuan
@@ -34,7 +34,6 @@ function LegalNote() {
 function DecorativeCircles() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-     
       <span className="absolute -top-6 right-[14%] size-28 rounded-full bg-emerald-200/40 sm:size-36" />
       <span className="absolute top-3 right-[33%] size-14 rounded-full bg-emerald-300/35 sm:size-16" />
 
@@ -58,10 +57,10 @@ interface AuthLayoutProps {
 export function AuthLayout({ children, showLegal = true, logoAlign = 'start' }: AuthLayoutProps) {
   return (
     <div className="grid min-h-dvh w-full bg-white lg:h-dvh lg:grid-cols-12 lg:overflow-hidden">
-      <main className="relative flex min-h-dvh flex-col justify-between gap-2 overflow-y-auto px-6 py-5 sm:px-10 sm:py-6 lg:col-span-6 lg:h-dvh lg:min-h-0 lg:overflow-hidden lg:px-12 lg:py-4 xl:px-16 xl:py-5">
+      <main className="relative flex min-h-dvh flex-col justify-between gap-2 overflow-y-auto px-6 py-4 sm:px-10 sm:py-5 lg:col-span-6 lg:h-dvh lg:min-h-0 lg:overflow-hidden lg:px-10 lg:py-4 xl:px-14 xl:py-5">
         <DecorativeCircles />
         <AuthLogo className={cn(logoAlign === 'center' && 'self-center lg:self-start')} />
-        <div className="relative z-10 mx-auto my-auto w-full max-w-[470px]">{children}</div>
+        <div className="relative z-10 mx-auto my-auto w-full max-w-[390px]">{children}</div>
         {showLegal ? <LegalNote /> : <span aria-hidden="true" />}
       </main>
       <AuthHero />
