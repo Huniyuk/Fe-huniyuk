@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { PATHS } from '@/shared/config/paths';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { WelcomeBanner, bannerActionClass } from '@/shared/components/layout/WelcomeBanner';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { ResultDialog } from '@/shared/components/feedback/dialogs';
@@ -24,21 +25,18 @@ export function LaporanFormView() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-[1296px] flex-col gap-6 px-4 py-8 sm:px-8 lg:py-10">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex max-w-[720px] flex-col gap-3">
-            <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.tenant }, { label: 'Laporan & Keluhan', to: BACK_TO_LIST }, { label: 'Buat Laporan Baru' }]} />
-            <h1 className="text-2xl leading-tight font-extrabold text-ink sm:text-[32px]">Formulir Laporan Kendala &amp; Kerusakan Kamar</h1>
-            <p className="text-sm leading-6 text-body">
-              Sampaikan kendala fasilitas kamar Anda dengan detail agar tim teknisi HuniYuk dapat segera menindaklanjuti dan menjadwalkan perbaikan secara terstruktur.
-            </p>
-          </div>
-          <Link
-            to={BACK_TO_LIST}
-            className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand lg:self-auto"
-          >
-            <Icon icon="material-symbols:arrow-back" className="size-4" aria-hidden="true" />
-            Kembali ke Daftar Laporan
-          </Link>
+        <div className="flex flex-col gap-3">
+          <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.tenant }, { label: 'Laporan & Keluhan', to: BACK_TO_LIST }, { label: 'Buat Laporan Baru' }]} />
+          <WelcomeBanner
+            title="Formulir Laporan Kendala & Kerusakan Kamar"
+            description="Sampaikan kendala fasilitas kamar Anda dengan detail agar tim teknisi HuniYuk dapat segera menindaklanjuti dan menjadwalkan perbaikan secara terstruktur."
+            actions={
+              <Link to={BACK_TO_LIST} className={bannerActionClass.light}>
+                <Icon icon="material-symbols:arrow-back" className="size-4" aria-hidden="true" />
+                Kembali ke Daftar Laporan
+              </Link>
+            }
+          />
         </div>
 
         <form noValidate onSubmit={f.submit('sent')} className="flex flex-col gap-6">

@@ -15,7 +15,7 @@ import type { NotificationFilters as Filters, NotificationPage } from '@/feature
 
 const DEFAULT_FILTERS: Filters = { kategori: 'semua', status: 'semua', rentang: 'semua', search: '' };
 const ghostBtn =
-  'flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-50';
+  'flex items-center gap-2 rounded-xl border border-transparent bg-surface-mid px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-surface-high disabled:cursor-not-allowed disabled:opacity-50';
 
 export function NotificationsView() {
   const queryClient = useQueryClient();
@@ -111,11 +111,12 @@ export function NotificationsView() {
               <h1 className="text-3xl font-extrabold text-ink sm:text-[34px]">Pusat Notifikasi</h1>
               <span
                 className={cn(
-                  'rounded-full px-3 py-1 text-xs font-bold',
-                  unread > 0 ? 'bg-danger text-white shadow-sm' : 'bg-surface-mid text-muted',
+                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
+                  unread > 0 ? 'bg-mint-bright text-on-mint-bright' : 'bg-surface-mid text-muted',
                 )}
                 aria-live="polite"
               >
+                {unread > 0 && <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />}
                 {unread} Belum Dibaca
               </span>
             </div>

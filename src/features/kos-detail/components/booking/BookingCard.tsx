@@ -171,7 +171,7 @@ export function BookingCard({ kosId, pricing, owner, kosName }: BookingCardProps
       <ResultDialog
         open={submitted}
         onClose={() => setSubmitted(false)}
-        variant="saved"
+        variant="booking"
         title="Pengajuan sewa terkirim!"
         description={`Pemilik kos akan meninjau pengajuan Anda. Setelah disetujui, tagihan ${formatRupiah(total)} terbit di menu Tagihan & Pembayaran.`}
       />

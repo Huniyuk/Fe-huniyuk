@@ -49,8 +49,8 @@ export function ActionDialog({ open, onClose, illustration, title, description, 
             </button>
 
             {illustration ? (
-              <div className="flex h-[146px] items-start justify-center pb-4">
-                <img src={illustration} alt="" className="size-[130px]" />
+              <div className="flex h-[136px] items-center justify-center pb-4">
+                <img src={illustration} alt="" className="size-[116px] object-contain" />
               </div>
             ) : (
               <div className="h-6" aria-hidden="true" />
