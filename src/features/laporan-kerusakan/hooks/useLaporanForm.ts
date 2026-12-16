@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { getValidationErrors, handleFormError } from '@/shared/utils/error-handler';
 import { useTagihanAktif } from '@/features/tagihan';
+import { tenantDashboardApi, tenantDashboardKeys } from '@/features/tenant-dashboard/api/tenant-dashboard.api';
 import { useCreateLaporan, useKosOptions } from '@/features/laporan-kerusakan/hooks/useLaporan';
 import { laporanSchema, type LaporanFormValues } from '@/features/laporan-kerusakan/schemas/laporan.schema';
 
@@ -15,6 +17,11 @@ export type LaporanResult = { kind: SubmitKind; ticket: string | null } | null;
 export function useLaporanForm() {
   const user = useAuthStore((s) => s.user);
   const kosOptions = useKosOptions();
+  const dashboard = useQuery({
+    queryKey: tenantDashboardKeys.summary(),
+    queryFn: tenantDashboardApi.summary,
+    meta: { silent: true },
+  });
   const tagihan = useTagihanAktif({ silent: true });
   const create = useCreateLaporan();
   const [files, setFiles] = useState<File[]>([]);
@@ -29,17 +36,27 @@ export function useLaporanForm() {
   const { handleSubmit, setValue, setError, getValues, control } = form;
   const kostId = useWatch({ control, name: 'kost_id' });
 
+  const statusKamar = dashboard.data?.status_kamar;
+
   useEffect(() => {
     if (getValues('kost_id')) return;
+    const activeKosId = statusKamar?.aktif ? statusKamar.kost_id : null;
     const fromBill = tagihan.data?.kosId;
     const options = kosOptions.data ?? [];
-    const preset = fromBill && options.some((k) => k.id === fromBill) ? fromBill : options.length === 1 ? options[0].id : null;
+    const preferred = activeKosId ?? fromBill;
+    const preset = preferred && options.some((k) => k.id === preferred) ? preferred : options.length === 1 ? options[0].id : null;
     if (preset) setValue('kost_id', preset);
-    if (tagihan.data?.roomNumber && !getValues('kamar_nomor')) setValue('kamar_nomor', tagihan.data.roomNumber);
-  }, [tagihan.data, kosOptions.data, getValues, setValue]);
+    const roomNumber = (statusKamar?.aktif ? statusKamar.nomor_kamar : null) ?? tagihan.data?.roomNumber;
+    if (roomNumber && !getValues('kamar_nomor')) setValue('kamar_nomor', roomNumber);
+  }, [statusKamar, tagihan.data, kosOptions.data, getValues, setValue]);
 
   const selectedKos = kosOptions.data?.find((k) => k.id === kostId);
-  const roomLine = [tagihan.data?.roomName, selectedKos?.name ?? tagihan.data?.kosName].filter(Boolean).join(' • ');
+  const roomLine = [
+    (statusKamar?.aktif ? statusKamar.nama_kamar : null) ?? tagihan.data?.roomName,
+    selectedKos?.name ?? (statusKamar?.aktif ? statusKamar.nama_kost : null) ?? tagihan.data?.kosName,
+  ]
+    .filter(Boolean)
+    .join(' • ');
 
   const submit = (kind: SubmitKind) =>
     handleSubmit((values) => {
