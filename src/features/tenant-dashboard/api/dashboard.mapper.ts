@@ -4,6 +4,7 @@ import { kategoriMeta, type LaporanApi, type LaporanCounters } from '@/features/
 import { METODE_OPTIONS, STATUS_META, methodMeta, periodText, type Tagihan } from '@/features/tagihan';
 import type { KosDetail } from '@/features/kos-detail';
 import type { BadgeTone } from '@/shared/components/ui/Badge';
+import type { TenantDashboardSummary } from '@/features/tenant-dashboard/api/tenant-dashboard.api';
 import type { ActivityItem, Bill, ImportantInfo, RoomDetail, StatItem } from '@/features/tenant-dashboard/types/tenant-dashboard.type';
 
 const LAPORAN_STATUS: Record<LaporanApi['status'], { label: string; tone: BadgeTone }> = {
@@ -15,42 +16,71 @@ const LAPORAN_STATUS: Record<LaporanApi['status'], { label: string; tone: BadgeT
 };
 
 const ticketLabel = (l: LaporanApi) => (l.nomor_tiket ? ` - Tiket #${l.nomor_tiket}` : '');
-function leaseProgress(t: Tagihan | null) {
+function leaseProgress(summary: TenantDashboardSummary | null, t: Tagihan | null) {
+  const s = summary?.sisa_masa_sewa;
+  if (s) {
+    return {
+      left: s.sisa_hari,
+      percent: s.persentase_terlewati,
+      periodEnd: s.tanggal_keluar,
+      periodLabel: s.periode ? `Periode ${s.periode}` : undefined,
+      expired: s.sudah_berakhir,
+    };
+  }
   if (!t?.periodStart || !t.periodEnd) return null;
   const start = new Date(t.periodStart).getTime();
   const end = new Date(t.periodEnd).getTime();
   const left = daysUntil(t.periodEnd) ?? 0;
   const percent = end > start ? Math.min(100, Math.max(0, Math.round(((Date.now() - start) / (end - start)) * 100))) : 0;
-  return { left, percent };
+  const label = periodText(t);
+  return { left, percent, periodEnd: t.periodEnd, periodLabel: label ? `Periode ${label}` : undefined, expired: left <= 0 };
 }
 
-export function buildStats(t: Tagihan | null, counters: LaporanCounters | null, latestActive: LaporanApi | null, kos: KosDetail | null): StatItem[] {
-  const lease = leaseProgress(t);
+export function buildStats(
+  summary: TenantDashboardSummary | null,
+  t: Tagihan | null,
+  counters: LaporanCounters | null,
+  latestActive: LaporanApi | null,
+  kos: KosDetail | null,
+): StatItem[] {
+  const statusKamar = summary?.status_kamar;
+  const isActive = Boolean(statusKamar?.aktif || t);
+  const isPending = Boolean(!isActive && statusKamar?.badge === 'Pending');
+  const lease = leaseProgress(summary, t);
   const activeTickets = (counters?.sedang_diproses ?? 0) + (counters?.menunggu ?? 0);
   const billStatus = t ? STATUS_META[t.status] : null;
   const category = kos?.specs.find((s) => s.label === 'Kategori')?.value;
+
+  const roomLabel = statusKamar?.ringkasan_lokasi
+    || [statusKamar?.nama_kost ?? t?.kosName, statusKamar?.nama_kamar ?? (statusKamar?.nomor_kamar ? `Kamar ${statusKamar.nomor_kamar}` : t?.roomName)]
+      .filter(Boolean)
+      .join(' • ');
 
   return [
     {
       id: 'status',
       icon: 'material-symbols:king-bed',
       tone: 'teal',
-      badge: t ? { label: 'Aktif', tone: 'success', dot: true, weight: 'medium' } : { label: 'Belum Ada Data', tone: 'neutral' },
+      badge: isActive
+        ? { label: statusKamar?.badge ?? 'Aktif', tone: 'success', dot: true, weight: 'medium' }
+        : isPending
+          ? { label: 'Menunggu Persetujuan', tone: 'alert', dot: true, weight: 'medium' }
+          : { label: 'Belum Ada Data', tone: 'neutral' },
       label: 'Status Kamar',
-      value: t ? 'Aktif Menyewa' : 'Belum Ada Sewa Aktif',
+      value: isActive ? 'Aktif Menyewa' : isPending ? 'Menunggu Persetujuan' : 'Belum Ada Sewa Aktif',
       valueSize: 'md',
-      description: t ? [t.kosName, t.roomName].filter(Boolean).join(' • ') || 'Data kamar dari tagihan aktif' : 'Data kamar muncul setelah pengelola menerbitkan tagihan.',
-      footer: { type: 'tag', label: category ?? 'Penghuni HuniYuk' },
+      description: roomLabel || (isPending ? 'Pengajuan sewa sedang ditinjau pengelola.' : 'Data kamar muncul setelah pengajuan sewa disetujui.'),
+      footer: { type: 'tag', label: statusKamar?.tipe_kamar ?? category ?? 'Penghuni HuniYuk' },
     },
     {
       id: 'lease',
       icon: 'material-symbols:schedule-outline',
       tone: 'indigo',
-      meta: t && periodText(t) ? `Periode ${periodText(t)}` : undefined,
+      meta: lease?.periodLabel,
       label: 'Sisa Masa Sewa',
       value: lease ? (lease.left > 0 ? `${lease.left} Hari Lagi` : 'Periode Berakhir') : '-',
       valueSize: 'lg',
-      description: t?.periodEnd ? `Berakhir: ${formatDateLong(t.periodEnd)}` : 'Periode sewa belum tersedia',
+      description: lease?.periodEnd ? `Berakhir: ${formatDateLong(lease.periodEnd)}` : 'Periode sewa belum tersedia',
       footer: {
         type: 'progress',
         percent: lease?.percent ?? 0,
@@ -84,15 +114,16 @@ export function buildStats(t: Tagihan | null, counters: LaporanCounters | null, 
   ];
 }
 
-export function buildRoom(t: Tagihan | null, kos: KosDetail | null): RoomDetail | null {
-  if (!t && !kos) return null;
-  const name = kos?.name ?? t?.kosName ?? 'Kos Saya';
+export function buildRoom(summary: TenantDashboardSummary | null, t: Tagihan | null, kos: KosDetail | null): RoomDetail | null {
+  const statusKamar = summary?.status_kamar;
+  if (!statusKamar?.aktif && !statusKamar?.kost_id && !t && !kos) return null;
+  const name = kos?.name ?? statusKamar?.nama_kost ?? t?.kosName ?? 'Kos Saya';
   return {
-    number: t?.roomNumber ?? '-',
+    number: statusKamar?.nomor_kamar ?? t?.roomNumber ?? '-',
     photo: kos?.photos[0]?.src ?? null,
     photoAlt: `Foto ${name}`,
     verifiedLabel: kos?.verified ? 'Terverifikasi HuniYuk' : 'Menunggu Verifikasi',
-    category: kos?.specs.find((s) => s.label === 'Kategori')?.value ?? 'Kos',
+    category: kos?.specs.find((s) => s.label === 'Kategori')?.value ?? statusKamar?.tipe_kamar ?? 'Kos',
     name,
     address: kos?.address ?? 'Alamat belum tersedia',
     facilities: (kos?.facilities ?? []).map((f) => ({ icon: f.icon, label: f.title })),
