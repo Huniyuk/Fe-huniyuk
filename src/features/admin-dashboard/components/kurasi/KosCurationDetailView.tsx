@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { WelcomeBanner, bannerActionClass } from '@/shared/components/layout/WelcomeBanner';
 import { SafeImage } from '@/shared/components/ui/SafeImage';
 import { ResultDialog } from '@/shared/components/feedback/dialogs';
 import { PATHS } from '@/shared/config/paths';
@@ -14,10 +15,10 @@ import { CurationDetailLeft } from '@/features/admin-dashboard/components/kurasi
 import { CurationDetailRight } from '@/features/admin-dashboard/components/kurasi/CurationDetailRight';
 import type { CurationDecision } from '@/features/admin-dashboard/types/admin-curation.type';
 
-const RESULT: Record<CurationDecision, { title: string; text: string; variant: 'secured' | 'saved' }> = {
+const RESULT: Record<CurationDecision, { title: string; text: string; variant: 'secured' | 'saved' | 'rejected' }> = {
   terverifikasi: { title: 'Properti Disetujui & Dipublikasikan!', text: 'Listing kos telah aktif dan tampil di katalog HuniYuk.', variant: 'secured' },
   perlu_revisi: { title: 'Permintaan Revisi Terkirim', text: 'Catatan revisi telah dikirim ke pemilik kos untuk diperbaiki.', variant: 'saved' },
-  ditolak: { title: 'Pengajuan Ditolak', text: 'Status pengajuan properti kos telah diperbarui.', variant: 'saved' },
+  ditolak: { title: 'Pengajuan Ditolak', text: 'Status pengajuan properti kos telah diperbarui.', variant: 'rejected' },
 };
 
 function Shell({ children }: { children: ReactNode }) {
@@ -77,36 +78,43 @@ export function KosCurationDetailView() {
     <Shell>
       <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.admin }, { label: 'Verifikasi Properti Kos', to: PATHS.adminKos }, { label: `Detail Properti (${item.name})` }]} />
 
-      <div className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-xs sm:p-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex max-w-xl flex-col gap-2">
-          <h1 className="text-2xl leading-tight font-extrabold text-ink sm:text-[28px]">Detail Properti: {item.name}</h1>
-          <CurationStatusPill status={item.status} className="self-start" />
-          <p className="text-sm text-body">
-            Pengajuan properti oleh <strong className="font-semibold text-ink">{item.owner ?? 'pemilik kos'}</strong> untuk ditinjau sebelum tampil di katalog HuniYuk.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 self-start lg:self-center">
-          <button
-            type="button"
-            disabled={verify.isPending || (item.status === 'revisi' && note.trim() === (item.note ?? ''))}
-            onClick={() => submitDecision('perlu_revisi')}
-            className="inline-flex items-center gap-2 rounded-xl border border-danger/25 bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger-ink transition hover:bg-danger/15 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Icon icon="material-symbols:edit-document-outline" className="size-4" aria-hidden="true" />
-            {item.status === 'terverifikasi' ? 'Cabut / Minta Revisi' : 'Minta Revisi'}
-          </button>
-          <button
-            type="button"
-            disabled={verify.isPending || item.status === 'terverifikasi'}
-            onClick={() => submitDecision('terverifikasi')}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Icon icon="material-symbols:check-circle-outline" className="size-4" aria-hidden="true" />
-            {item.status === 'terverifikasi' ? 'Sudah Terverifikasi' : 'Setujui & Publikasikan'}
-          </button>
-        </div>
-      </div>
+      <WelcomeBanner
+        actionsStack
+        title={`Detail Properti: ${item.name}`}
+        meta={
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <CurationStatusPill status={item.status} />
+            <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-body">Mitra Baru</span>
+          </div>
+        }
+        description={
+          <>
+            Pengajuan properti oleh <strong className="font-semibold text-white">{item.owner ?? 'pemilik kos'}</strong> untuk ditinjau sebelum tampil di katalog HuniYuk.
+          </>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              disabled={verify.isPending || (item.status === 'revisi' && note.trim() === (item.note ?? ''))}
+              onClick={() => submitDecision('perlu_revisi')}
+              className={bannerActionClass.danger}
+            >
+              <Icon icon="material-symbols:edit-document-outline" className="size-4" aria-hidden="true" />
+              {item.status === 'terverifikasi' ? 'Cabut / Minta Revisi' : 'Minta Revisi'}
+            </button>
+            <button
+              type="button"
+              disabled={verify.isPending || item.status === 'terverifikasi'}
+              onClick={() => submitDecision('terverifikasi')}
+              className={bannerActionClass.primary}
+            >
+              <Icon icon="material-symbols:check-circle-outline" className="size-4" aria-hidden="true" />
+              {item.status === 'terverifikasi' ? 'Sudah Terverifikasi' : 'Setujui & Publikasikan'}
+            </button>
+          </>
+        }
+      />
 
       <section className="grid gap-4 lg:grid-cols-3">
         <div className="relative h-64 overflow-hidden rounded-2xl bg-surface-mid sm:h-80 lg:col-span-2">

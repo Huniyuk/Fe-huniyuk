@@ -11,7 +11,7 @@ import type { ReportDialog } from '@/features/owner-dashboard/types/owner-report
 type Done = 'reject' | 'assign' | 'complete';
 
 const RESULT = {
-  reject: { variant: 'deleted', title: 'Laporan Ditolak', text: 'Penghuni sudah diberi tahu beserta alasan penolakannya.' },
+  reject: { variant: 'rejected', title: 'Laporan Ditolak', text: 'Penghuni sudah diberi tahu beserta alasan penolakannya.' },
   assign: { variant: 'processing', title: 'Teknisi Ditugaskan', text: 'Status laporan kini Sedang Dikerjakan dan penghuni menerima notifikasi.' },
   complete: { variant: 'saved', title: 'Tiket Ditutup', text: 'Laporan ditandai selesai diperbaiki dan penghuni menerima notifikasi.' },
 } as const;

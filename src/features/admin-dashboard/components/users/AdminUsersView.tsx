@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { WelcomeBanner } from '@/shared/components/layout/WelcomeBanner';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { PATHS } from '@/shared/config/paths';
 import { useAdminUsers } from '@/features/admin-dashboard/hooks/useAdminUsers';
@@ -28,19 +29,17 @@ export function AdminUsersView() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.admin }, { label: 'Kelola Akun & Pengguna' }]} />
-
-        <div className="flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand/12 text-brand">
-            <Icon icon="material-symbols:manage-accounts-outline" className="size-6" aria-hidden="true" />
-          </span>
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-[28px]">Kelola Akun &amp; Pengguna</h1>
-              <span className="rounded-full bg-brand/10 px-3 py-0.5 text-[11px] font-bold tracking-wide text-brand uppercase">{n(counts.semua)} Total Akun</span>
-            </div>
-            <p className="mt-1.5 text-sm leading-relaxed text-body">Direktori seluruh akun pengguna HuniYuk: penyewa, pemilik kos, dan tim admin.</p>
-          </div>
+        <div className="flex flex-col gap-3">
+          <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.admin }, { label: 'Kelola Akun & Pengguna' }]} />
+          <WelcomeBanner
+            title="Kelola Akun & Pengguna"
+            titleBadge={
+              <span className="rounded-full bg-white px-3 py-0.5 text-[11px] font-bold tracking-wide text-brand uppercase">
+                {n(counts.semua)} Total Akun
+              </span>
+            }
+            description="Pusat kontrol dan direktori seluruh akun pengguna platform HuniYuk. Kelola data penyewa aktif, verifikasi kepemilikan juragan kos, penanganan fraud akun, dan hak akses staf pengelola."
+          />
         </div>
 
         <section className="grid gap-4 md:grid-cols-3">

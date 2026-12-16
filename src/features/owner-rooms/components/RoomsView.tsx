@@ -4,6 +4,7 @@ import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { WelcomeBanner, bannerActionClass } from '@/shared/components/layout/WelcomeBanner';
 import { MotionGroup } from '@/shared/components/motion/MotionGroup';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { Pagination } from '@/shared/components/ui/Pagination';
@@ -51,35 +52,35 @@ export function RoomsView() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-col gap-2">
-            <Breadcrumb items={[{ label: 'Dashboard Owner', to: PATHS.owner }, { label: `Katalog Kamar (${r.total} Tipe • ${r.totalUnits} Unit)` }]} />
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-[32px] sm:leading-tight">
-                Katalog &amp; Inventaris Kamar
-              </h1>
-              <span className="rounded-full bg-mint-bright px-2.5 py-1 text-xs font-bold text-on-mint-bright shadow-2xs">
-                {r.total} Tipe • {r.totalUnits} Total Unit
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-aqua px-2.5 py-1 text-2xs font-semibold text-[#00201d]">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
-                Gedung Aktif
-              </span>
-            </div>
-            <p className="max-w-3xl text-sm text-body sm:text-base">
-              Kelola status ketersediaan, pemeliharaan fisik, dan monitoring seluruh kamar kos secara terpusat.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link to={PATHS.ownerPropertyCreate} className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-xs hover:bg-surface-low">
-              <Icon icon="material-symbols:domain-add-outline" className="size-5" aria-hidden="true" />
-              Daftarkan Kos Baru
-            </Link>
-            <button type="button" onClick={() => setAdding(true)} className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110">
-              <Icon icon="material-symbols:add" className="size-5" aria-hidden="true" />
-              Tambah Kamar
-            </button>
-          </div>
+        <div className="flex flex-col gap-3">
+          <Breadcrumb items={[{ label: 'Dashboard Owner', to: PATHS.owner }, { label: `Katalog Kamar (${r.total} Tipe • ${r.totalUnits} Unit)` }]} />
+          <WelcomeBanner
+            title="Katalog & Inventaris Kamar"
+            titleBadge={
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-mint-bright px-2.5 py-0.5 text-[11px] font-bold text-on-mint-bright">
+                  {r.total} Tipe • {r.totalUnits} Total Unit
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-aqua px-2.5 py-0.5 text-[11px] font-semibold text-[#00201D]">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+                  Gedung Aktif
+                </span>
+              </div>
+            }
+            description="Kelola status ketersediaan, pemeliharaan fisik, dan monitoring seluruh kamar kos secara terpusat."
+            actions={
+              <>
+                <Link to={PATHS.ownerPropertyCreate} className={bannerActionClass.light}>
+                  <Icon icon="material-symbols:domain-add-outline" className="size-4" aria-hidden="true" />
+                  Daftarkan Kos Baru
+                </Link>
+                <button type="button" onClick={() => setAdding(true)} className={bannerActionClass.primary}>
+                  <Icon icon="material-symbols:add" className="size-4" aria-hidden="true" />
+                  Tambah Kamar
+                </button>
+              </>
+            }
+          />
         </div>
 
         <RoomsToolbar

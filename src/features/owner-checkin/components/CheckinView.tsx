@@ -3,6 +3,7 @@ import { Icon } from '@iconify/react';
 import { toast } from 'sonner';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { WelcomeBanner } from '@/shared/components/layout/WelcomeBanner';
 import { MotionGroup } from '@/shared/components/motion/MotionGroup';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { PATHS } from '@/shared/config/paths';
@@ -64,10 +65,12 @@ export function CheckinView() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.owner }, { label: 'Operasional & Tamu' }, { label: 'Persetujuan Check-in & Check-out' }]} />
-          <h1 className="text-2xl font-extrabold text-ink sm:text-title">Pusat Persetujuan Check-in & Check-out</h1>
-          <p className="max-w-3xl text-sm text-body">Setujui atau tolak pengajuan sewa yang masuk, lalu pantau jadwal check-out penghuni dalam 30 hari ke depan.</p>
+          <WelcomeBanner
+            title="Pusat Persetujuan Check-in & Check-out"
+            description="Setujui atau tolak pengajuan sewa yang masuk, lalu pantau jadwal check-out penghuni dalam 30 hari ke depan."
+          />
         </div>
 
         <div className="flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-xs sm:p-4 lg:flex-row lg:items-center">

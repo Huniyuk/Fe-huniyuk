@@ -24,7 +24,13 @@ export function ConfirmDialog({
   loading = false,
 }: ConfirmDialogProps) {
   return (
-    <ActionDialog open={open} onClose={onClose} title={title} description={description}>
+    <ActionDialog
+      open={open}
+      onClose={onClose}
+      illustration="/images/mascots/mascot-question.webp"
+      title={title}
+      description={description}
+    >
       <button type="button" onClick={onClose} className={dialogButton.outline}>
         {cancelLabel}
       </button>
@@ -36,11 +42,14 @@ export function ConfirmDialog({
 }
 
 const RESULTS = {
-  deleted: { illustration: '/images/illustrations/deleted.svg', action: 'Tutup Jendela', outline: true },
-  saved: { illustration: '/images/illustrations/saved.svg', action: 'Oke, Mengerti', outline: false },
-  secured: { illustration: '/images/illustrations/secured.svg', action: 'Selesai', outline: false },
-  resolved: { illustration: '/images/illustrations/resolved.svg', action: 'Beri Ulasan Teknisi', outline: false },
-  processing: { illustration: '/images/illustrations/resolved.svg', action: 'Pantau Status Tiket', outline: false },
+  deleted: { illustration: '/images/mascots/mascot-cheer.webp', action: 'Tutup Jendela', outline: true },
+  saved: { illustration: '/images/mascots/mascot-sparkle.webp', action: 'Selesai', outline: false },
+  secured: { illustration: '/images/mascots/mascot-sparkle.webp', action: 'Mengerti', outline: false },
+  resolved: { illustration: '/images/mascots/mascot-sparkle.webp', action: 'Beri Ulasan Teknisi', outline: false },
+  processing: { illustration: '/images/mascots/mascot-clipboard.webp', action: 'Pantau Status Tiket', outline: false },
+  booking: { illustration: '/images/mascots/mascot-key.webp', action: 'Lihat Pengajuan', outline: false },
+  rejected: { illustration: '/images/mascots/mascot-cry.webp', action: 'Mengerti', outline: false },
+  approved: { illustration: '/images/mascots/mascot-cheer.webp', action: 'Lihat Reservasi', outline: false },
 } as const;
 
 export type ResultVariant = keyof typeof RESULTS;

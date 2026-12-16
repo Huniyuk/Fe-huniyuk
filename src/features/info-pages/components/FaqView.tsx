@@ -25,15 +25,18 @@ export function FaqView() {
     <InfoLayout title="Bantuan & FAQ">
       <FaqHero query={query} onQueryChange={setQuery} />
 
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-16 px-4 pb-20 sm:px-6 lg:px-10">
-        <section id="daftar-faq" aria-labelledby="faq-list-title" className="grid scroll-mt-28 grid-cols-1 gap-8 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-12 px-4 pt-6 pb-20 sm:px-6 lg:px-8">
+        <TrustPillars />
+
+        <section
+          id="daftar-faq"
+          aria-labelledby="faq-list-title"
+          className="grid scroll-mt-28 grid-cols-1 gap-8 lg:grid-cols-[360px_minmax(0,1fr)]"
+        >
           <div className="min-w-0 lg:order-2">
-            <div className="flex items-end justify-between gap-4 pb-5">
-              <h2 id="faq-list-title" className="text-2xl font-extrabold text-ink">
-                Pertanyaan yang Sering Diajukan
-              </h2>
-              <span className="shrink-0 text-sm text-muted">{filtered.length} topik</span>
-            </div>
+            <h2 id="faq-list-title" className="sr-only">
+              Pertanyaan yang Sering Diajukan
+            </h2>
             <FaqList entries={filtered} query={deferred} onReset={() => setQuery('')} />
           </div>
           <div className="min-w-0 lg:order-1">
@@ -43,7 +46,6 @@ export function FaqView() {
 
         <LiveAssistance />
         <FeedbackWidget />
-        <TrustPillars />
       </div>
     </InfoLayout>
   );
