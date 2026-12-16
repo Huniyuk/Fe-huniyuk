@@ -3,6 +3,7 @@ import { Icon } from '@iconify/react';
 
 import { Header } from '@/shared/components/layout/Header';
 import { Footer } from '@/shared/components/layout/Footer';
+import { WelcomeBanner, bannerActionClass } from '@/shared/components/layout/WelcomeBanner';
 import { toHeaderUser } from '@/shared/utils/header-user';
 import { FOOTER_LINKS } from '@/shared/config/footer-links';
 
@@ -42,48 +43,35 @@ export function TenantComplaintsView() {
 
       <main className="flex-1 pt-16 xl:pt-20">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:gap-7 lg:px-12 lg:py-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <nav className="mb-2.5 flex items-center gap-1.5 text-xs text-muted">
-                <Link
-                  to={PATHS.tenant}
-                  className="inline-flex items-center gap-1 transition hover:text-ink"
-                >
-                  <Icon
-                    icon="material-symbols:home-outline-rounded"
-                    className="size-4"
-                    aria-hidden="true"
-                  />
-                  <span>Dashboard</span>
+          <div className="flex flex-col gap-3">
+            <nav className="flex items-center gap-1.5 text-xs text-muted">
+              <Link
+                to={PATHS.tenant}
+                className="inline-flex items-center gap-1 transition hover:text-ink"
+              >
+                <Icon
+                  icon="material-symbols:home-outline-rounded"
+                  className="size-4"
+                  aria-hidden="true"
+                />
+                <span>Dashboard</span>
+              </Link>
+              <span>/</span>
+              <span className="font-semibold text-brand">
+                Laporan &amp; Keluhan
+              </span>
+            </nav>
+
+            <WelcomeBanner
+              title="Laporan & Keluhan Kamar"
+              description="Sampaikan kendala fasilitas kamar atau area hunian kos Anda. Tim teknisi dan pengelola siap menangani laporan Anda secara tanggap, transparan, dan bergaransi penuh."
+              actions={
+                <Link to={PATHS.tenantComplaintCreate} className={bannerActionClass.primary}>
+                  <Icon icon="material-symbols:add-circle-rounded" className="size-5" aria-hidden="true" />
+                  <span>Buat Laporan Baru</span>
                 </Link>
-                <span>/</span>
-                <span className="font-semibold text-brand">
-                  Laporan & Keluhan
-                </span>
-              </nav>
-
-              <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[30px]">
-                Laporan & Keluhan Kamar
-              </h1>
-
-              <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-muted sm:text-sm">
-                Sampaikan kendala fasilitas kamar atau area hunian kos Anda. Tim
-                teknisi dan pengelola siap menangani laporan Anda secara tanggap,
-                transparan, dan bergaransi penuh.
-              </p>
-            </div>
-
-            <Link
-              to={PATHS.tenantComplaintCreate}
-              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-xl bg-brand px-5 py-3 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 sm:self-center sm:text-sm"
-            >
-              <Icon
-                icon="material-symbols:add-circle-rounded"
-                className="size-5"
-                aria-hidden="true"
-              />
-              <span>Buat Laporan Baru</span>
-            </Link>
+              }
+            />
           </div>
 
           <ComplaintSummary counts={counts} />

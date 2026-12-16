@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { WelcomeBanner, bannerActionClass } from '@/shared/components/layout/WelcomeBanner';
 import { ResultDialog } from '@/shared/components/feedback/dialogs';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { PATHS } from '@/shared/config/paths';
@@ -14,10 +15,10 @@ import { CurationRow } from '@/features/admin-dashboard/components/kurasi/Curati
 import { CurationReviewDialog } from '@/features/admin-dashboard/components/kurasi/CurationReviewDialog';
 import type { CurationDecision, CurationRowData } from '@/features/admin-dashboard/types/admin-curation.type';
 
-const RESULT: Record<CurationDecision, { title: string; text: string; variant: 'secured' | 'saved' | 'deleted' }> = {
+const RESULT: Record<CurationDecision, { title: string; text: string; variant: 'secured' | 'saved' | 'rejected' }> = {
   terverifikasi: { title: 'Kos Terverifikasi!', text: 'Listing sudah tampil di katalog publik HuniYuk.', variant: 'secured' },
   perlu_revisi: { title: 'Permintaan Revisi Terkirim', text: 'Pemilik kos akan melengkapi data sesuai catatan Anda.', variant: 'saved' },
-  ditolak: { title: 'Listing Ditolak', text: 'Status listing diperbarui menjadi ditolak.', variant: 'deleted' },
+  ditolak: { title: 'Listing Ditolak', text: 'Status listing diperbarui menjadi ditolak.', variant: 'rejected' },
 };
 
 const clock = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
@@ -91,23 +92,23 @@ export function KosCurationView() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex max-w-3xl flex-col gap-2">
-            <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.admin }, { label: 'Manajemen Kemitraan', to: `${PATHS.admin}#kemitraan` }, { label: 'Verifikasi Properti Kos' }]} />
-            <h1 className="text-2xl font-extrabold text-ink sm:text-title">Verifikasi & Kurasi Properti Kos</h1>
-            <p className="text-sm text-body">
-              Tinjau pendaftaran listing kos baru, periksa keabsahan bukti kepemilikan bangunan/sertifikat, foto kamar, serta kelayakan fasilitas sebelum dipublikasikan di platform HuniYuk.
-            </p>
-          </div>
-          <button
-            type="button"
-            disabled={c.visible.length === 0}
-            onClick={() => downloadCsv(curationCsv(c.visible))}
-            className="flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-xs transition hover:bg-surface-low disabled:opacity-50 lg:self-auto"
-          >
-            <Icon icon="material-symbols:download" className="size-5" aria-hidden="true" />
-            Ekspor Data Listing (CSV)
-          </button>
+        <div className="flex flex-col gap-3">
+          <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.admin }, { label: 'Manajemen Kemitraan', to: `${PATHS.admin}#kemitraan` }, { label: 'Verifikasi Properti Kos' }]} />
+          <WelcomeBanner
+            title="Verifikasi & Kurasi Properti Kos"
+            description="Tinjau pendaftaran listing kos baru, periksa keabsahan bukti kepemilikan bangunan/sertifikat, foto kamar, serta kelayakan fasilitas sebelum dipublikasikan di platform HuniYuk."
+            actions={
+              <button
+                type="button"
+                disabled={c.visible.length === 0}
+                onClick={() => downloadCsv(curationCsv(c.visible))}
+                className={bannerActionClass.light}
+              >
+                <Icon icon="material-symbols:download" className="size-5" aria-hidden="true" />
+                Ekspor Data Listing (CSV)
+              </button>
+            }
+          />
         </div>
 
         <section aria-labelledby="kurasi-title" className="flex flex-col gap-5 rounded-2xl bg-white p-5 shadow-xs sm:p-6">

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { WelcomeBanner, bannerActionClass } from '@/shared/components/layout/WelcomeBanner';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { PATHS } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
@@ -74,34 +75,43 @@ export function AdminTransactionsView() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.admin }, { label: 'Monitoring Transaksi' }]} />
-
-        <section className="flex flex-col justify-between gap-4 rounded-3xl border border-slate-200/70 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:p-8">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-[32px]">Monitoring Transaksi Pembayaran</h1>
-            <p className="mt-2 max-w-2xl text-sm text-body">Pantau pembayaran tagihan sewa penghuni melalui Midtrans: instruksi bayar, status pelunasan, dan transaksi yang kedaluwarsa.</p>
-          </div>
-          <button
-            type="button"
-            disabled={filtered.length === 0}
-            onClick={() => {
-              const csv = [
-                ['Order ID', 'Tanggal', 'Penghuni', 'Kos', 'Pemilik', 'Nominal', 'Metode', 'Status'],
-                ...filtered.map((t) => [t.orderId, t.createdAt ?? '-', t.tenantName, t.kosName, t.ownerName ?? '-', String(t.amount), t.method, t.status]),
-              ]
-                .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
-                .join('\n');
-              const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-              const a = Object.assign(document.createElement('a'), { href: url, download: 'transaksi-huniyuk.csv' });
-              a.click();
-              URL.revokeObjectURL(url);
-            }}
-            className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-ink transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
-          >
-            <Icon icon="material-symbols:download" className="size-4 text-brand-green" aria-hidden="true" />
-            Unduh Laporan (CSV)
-          </button>
-        </section>
+        <div className="flex flex-col gap-3">
+          <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.admin }, { label: 'Monitoring Transaksi' }]} />
+          <WelcomeBanner
+            eyebrow={
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-aqua px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-on-aqua uppercase">
+                  ESCROW LEDGER HUB
+                </span>
+                <span className="text-[11px] font-medium text-white/85">• ID Lisensi Escrow: ESC-HY-2025-JKT</span>
+              </div>
+            }
+            title="Monitoring Transaksi & Rekening Bersama (Escrow)"
+            description="Pantau arus kas sewa kos masuk, verifikasi pencairan dana ke pemilik kos, dan rekonsiliasi pembayaran otomatis secara real-time."
+            actions={
+              <button
+                type="button"
+                disabled={filtered.length === 0}
+                onClick={() => {
+                  const csv = [
+                    ['Order ID', 'Tanggal', 'Penghuni', 'Kos', 'Pemilik', 'Nominal', 'Metode', 'Status'],
+                    ...filtered.map((t) => [t.orderId, t.createdAt ?? '-', t.tenantName, t.kosName, t.ownerName ?? '-', String(t.amount), t.method, t.status]),
+                  ]
+                    .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+                    .join('\n');
+                  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+                  const a = Object.assign(document.createElement('a'), { href: url, download: 'transaksi-huniyuk.csv' });
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className={bannerActionClass.primary}
+              >
+                <Icon icon="material-symbols:download" className="size-4" aria-hidden="true" />
+                Unduh Laporan Keuangan (CSV)
+              </button>
+            }
+          />
+        </div>
 
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map((c) => (

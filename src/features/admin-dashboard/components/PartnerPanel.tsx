@@ -134,7 +134,7 @@ export function PartnerPanel() {
       <ResultDialog
         open={dialog?.kind === 'rejected'}
         onClose={() => setDialog(null)}
-        variant="deleted"
+        variant="rejected"
         title="Kos berhasil ditolak!"
         description="Status verifikasi diperbarui dan kos disembunyikan dari katalog."
       />

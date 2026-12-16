@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { WelcomeBanner, bannerActionClass } from '@/shared/components/layout/WelcomeBanner';
 import { MotionGroup } from '@/shared/components/motion/MotionGroup';
 import { MotionItem } from '@/shared/components/motion/MotionItem';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { PATHS } from '@/shared/config/paths';
-import { cn } from '@/shared/utils/cn';
 import { getErrorMessage } from '@/shared/utils/error-handler';
 import { useOwnerReports } from '@/features/owner-dashboard/hooks/useOwnerReports';
 import { ReportCard } from '@/features/owner-dashboard/components/laporan/ReportCard';
@@ -14,8 +14,6 @@ import { ReportToolbar } from '@/features/owner-dashboard/components/laporan/Rep
 import { ReportFilterModal } from '@/features/owner-dashboard/components/laporan/ReportFilterModal';
 import { ReportDialogs } from '@/features/owner-dashboard/components/laporan/ReportDialogs';
 import type { ReportDialog } from '@/features/owner-dashboard/types/owner-report.type';
-
-const headBtn = 'flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition';
 
 export function OwnerReportsView() {
   const r = useOwnerReports();
@@ -70,18 +68,25 @@ export function OwnerReportsView() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-[1080px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-col gap-2">
-            <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.owner }, { label: 'Laporan Kerusakan' }]} />
-            <h1 className="text-2xl font-extrabold text-ink sm:text-title">Manajemen & Penanganan Laporan Kerusakan</h1>
-            <p className="max-w-2xl text-sm text-body">Tinjau keluhan penghuni, tugaskan teknisi, dan pantau proses perbaikan fasilitas kos hingga tuntas.</p>
-          </div>
-          <div className="flex flex-wrap gap-2 print:hidden">
-            <button type="button" onClick={() => window.print()} className={cn(headBtn, 'bg-white text-ink shadow-xs hover:bg-surface-low')}>
-              <Icon icon="material-symbols:print-outline" className="size-5" aria-hidden="true" />
-              Cetak Rekap Laporan
-            </button>
-          </div>
+        <div className="flex flex-col gap-3">
+          <Breadcrumb items={[{ label: 'Dashboard', to: PATHS.owner }, { label: 'Laporan Kerusakan' }]} />
+          <WelcomeBanner
+            actionsStack
+            title="Manajemen & Penanganan Laporan Kerusakan"
+            description="Pantau keluhan fasilitas penghuni kos, tugaskan teknisi/tukang, dan tindak lanjuti laporan dengan aksi cepat."
+            actions={
+              <div className="flex flex-col gap-2.5 sm:items-end print:hidden">
+                <button type="button" onClick={() => setFilterOpen(true)} className={bannerActionClass.primary}>
+                  <Icon icon="material-symbols:filter-alt-outline" className="size-4" aria-hidden="true" />
+                  Filter Kategori Kerusakan
+                </button>
+                <button type="button" onClick={() => window.print()} className={bannerActionClass.light}>
+                  <Icon icon="material-symbols:print-outline" className="size-4" aria-hidden="true" />
+                  Cetak Rekap Laporan
+                </button>
+              </div>
+            }
+          />
         </div>
 
         <ReportToolbar

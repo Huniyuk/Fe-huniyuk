@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { AppShell } from '@/features/account';
 import { Breadcrumb } from '@/shared/components/layout/Breadcrumb';
+import { WelcomeBanner } from '@/shared/components/layout/WelcomeBanner';
 import { SafeImage } from '@/shared/components/ui/SafeImage';
 import { PATHS } from '@/shared/config/paths';
 import { cn } from '@/shared/utils/cn';
@@ -42,23 +43,33 @@ export function RoomDetailView() {
   return (
     <AppShell>
       <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <Breadcrumb items={[{ label: 'Dashboard Owner', to: PATHS.owner }, { label: 'Total kamar', to: PATHS.ownerRooms }, { label: `Detail ${room.name}` }]} />
-        <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-xs sm:p-6">
-          <Link to={PATHS.ownerRooms} className="flex items-center gap-1 self-start text-xs font-semibold text-brand hover:underline">
-            <Icon icon="material-symbols:arrow-back" className="size-4" aria-hidden="true" />
-            Kembali ke Daftar Kamar
-          </Link>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-extrabold text-ink">{room.name}</h1>
-              <p className="text-xs text-body">{[room.number && `No. ${room.number}`, room.type, room.kosName, room.address].filter(Boolean).join(' • ')}</p>
-              <p className="mt-1 text-sm font-semibold text-brand">Tarif Sewa: {formatRupiah(room.price)} / bulan</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {room.tickets.length > 0 && <span className="rounded-full bg-danger-soft px-3 py-1 text-xs font-semibold text-danger-ink">{room.tickets.length} Tiket Perbaikan</span>}
-              <span className={cn('rounded-full px-3 py-1 text-xs font-semibold', s.className)}>{s.label}</span>
-            </div>
-          </div>
+        <div className="flex flex-col gap-3">
+          <Breadcrumb items={[{ label: 'Dashboard Owner', to: PATHS.owner }, { label: 'Total kamar', to: PATHS.ownerRooms }, { label: `Detail ${room.name}` }]} />
+          <WelcomeBanner
+            actionsStack
+            eyebrow={
+              <Link
+                to={PATHS.ownerRooms}
+                className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-body shadow-xs transition hover:text-brand"
+              >
+                <Icon icon="material-symbols:arrow-back" className="size-3.5" aria-hidden="true" />
+                Kembali ke Daftar Kamar
+              </Link>
+            }
+            title={room.name}
+            description={[room.number && `No. ${room.number}`, room.type, room.kosName, room.address].filter(Boolean).join(' • ')}
+            meta={<p className="text-xs font-bold text-mint-bright sm:text-sm">Tarif Sewa: {formatRupiah(room.price)} / bulan</p>}
+            actions={
+              <>
+                <span className={cn('rounded-full px-3 py-1 text-xs font-semibold shadow-xs', s.className)}>{s.label}</span>
+                {room.tickets.length > 0 && (
+                  <span className="rounded-full bg-danger-soft px-3 py-1 text-xs font-bold text-danger-ink shadow-xs">
+                    {room.tickets.length} Tiket Perbaikan
+                  </span>
+                )}
+              </>
+            }
+          />
         </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
