@@ -51,7 +51,7 @@ export function toProfilePayload(v: ProfileFormLike): ProfilePayload {
   return {
     name: v.name.trim(),
     email: v.email.trim(),
-    phone: filled(v.phone),
+    phone_number: filled(v.phone),
     business_name: filled(v.businessName),
     bank_name: filled(v.bankName),
     account_number: filled(v.accountNumber),

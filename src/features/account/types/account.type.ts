@@ -5,7 +5,7 @@ export interface MessageResponse {
 export interface ProfilePayload {
   name: string;
   email: string;
-  phone?: string;
+  phone_number?: string;
   business_name?: string;
   bank_name?: string;
   account_number?: string;

@@ -24,12 +24,12 @@ export function useProfileSave(avatar: File | null) {
       return;
     }
     const user = useAuthStore.getState().user;
-    if (user) {
+        if (user) {
       useAuthStore.getState().setUser({
         ...user,
         name: payload.name,
         email: payload.email,
-        phone: payload.phone ?? null,
+        phone: payload.phone_number ?? null,
         ...('bankName' in values && { bankName: payload.bank_name ?? null, accountNumber: payload.account_number ?? null }),
         ...('businessName' in values && { businessName: payload.business_name ?? null, accountHolder: payload.account_holder ?? null }),
       });
