@@ -55,12 +55,12 @@ export function LoginForm() {
         )}
 
         <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
-          <FormField id="login-email" label="Email atau nomor telepon" required error={errors.email?.message}>
+          <FormField id="login-email" label="Email" required error={errors.email?.message}>
             <Input
               id="login-email"
-              type="text"
+              type="email"
               autoComplete="email"
-              placeholder="contoh@email.com atau 0812xxxx"
+              placeholder="contoh@email.com"
               className="py-2.5 text-sm"
               aria-invalid={Boolean(errors.email)}
               {...register('email')}
